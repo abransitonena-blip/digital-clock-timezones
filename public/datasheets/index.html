@@ -48,6 +48,7 @@
   .nombre { margin: 0; color: var(--suave); font-size: .9rem; }
   .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
   .etiqueta { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: .75rem; color: var(--suave); }
+  .etiqueta.es { color: var(--ok); font-weight: 600; }
   .etiqueta.cat { color: var(--acento); font-weight: 600; }
   .desc { margin: 0; font-size: .88rem; }
   dl.specs { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .82rem; }
@@ -78,12 +79,12 @@
     <div class="cabecera">
       <div>
         <h1>Biblioteca de hojas de datos</h1>
-        <p class="sub">Hojas técnicas de componentes en español: busca, consulta, descarga y guarda las tuyas.</p>
+        <p class="sub">Hojas técnicas de componentes: busca, consulta, descarga y guarda las tuyas. Las de fabricantes vienen en inglés; las traducidas se marcan “Español”.</p>
       </div>
       <button class="primario" id="btnAgregar" type="button">＋ Agregar hoja de datos</button>
     </div>
     <div class="filtros">
-      <input id="q" type="search" placeholder="Buscar por número de parte, nombre, fabricante…" aria-label="Buscar">
+      <input id="q" type="search" placeholder="Buscar: número de parte, balastro, DMX, capacitor…" aria-label="Buscar">
       <select id="fCategoria" aria-label="Categoría"><option value="">Todas las categorías</option></select>
       <select id="fFabricante" aria-label="Fabricante"><option value="">Todos los fabricantes</option></select>
       <select id="fProyecto" aria-label="Proyecto"><option value="">Todos los proyectos</option></select>
@@ -209,7 +210,9 @@
       h.categoria && el("span", { class: "etiqueta cat", text: h.categoria }),
       h.fabricante && el("span", { class: "etiqueta", text: h.fabricante }),
       h.proyecto && el("span", { class: "etiqueta", text: "Proyecto: " + h.proyecto }),
+      h.idioma && el("span", { class: "etiqueta" + (h.idioma === "Español" ? " es" : ""), text: h.idioma }),
       h.version && el("span", { class: "etiqueta", text: h.version }),
+      (h.etiquetas || []).map((t) => el("span", { class: "etiqueta", text: "#" + t })),
       h.paginas && el("span", { class: "etiqueta", text: h.paginas + " págs." }),
       h.propia && el("span", { class: "etiqueta", text: "Guardada en este navegador" }));
 
@@ -256,7 +259,7 @@
     const c = $("fCategoria").value, f = $("fFabricante").value, p = $("fProyecto").value;
     const vistas = lista.filter((h) =>
       (!c || h.categoria === c) && (!f || h.fabricante === f) && (!p || h.proyecto === p) &&
-      (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.proyecto, h.descripcion].join(" ").toLowerCase().includes(q)));
+      (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.proyecto, h.descripcion, h.idioma, (h.etiquetas || []).join(" ")].join(" ").toLowerCase().includes(q)));
 
     $("rejilla").replaceChildren(...vistas.map(tarjeta));
     $("vacio").hidden = vistas.length > 0;
