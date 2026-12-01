@@ -23,7 +23,7 @@ for pn, page in enumerate(doc):
         p = c.most_common(1)[0][0] if c else (255, 255, 255)
         return tuple(v / 255 for v in p[:3])
     for b, bb, es, m in ops:
-        page.add_redact_annot(pymupdf.Rect(bb[0]-0.6, bb[1]-0.3, bb[2]+0.6, bb[3]+0.3), fill=fondo(bb))
+        hh = min(bb[3] - bb[1], b["size"] * 1.2); page.add_redact_annot(pymupdf.Rect(bb[0] + 0.5, bb[1] + 0.3 * hh, bb[2] - 0.5, bb[3] - 0.3 * hh), fill=fondo(bb))
     page.apply_redactions(images=0, graphics=0)
     otros = [ln["bbox"] for x in bl for ln in x["lines"]]
     try:
