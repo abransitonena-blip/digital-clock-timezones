@@ -3,325 +3,390 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biblioteca de hojas de datos</title>
+</head>
+<body>
+<script src="catalog.js"></script>
+<title>Biblioteca de Hojas de Datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
+  /* Concepto: banco de laboratorio. Papel gris verdoso, tinta casi negra, cobre como acento (pistas de PCB) y verde de placa para lo "completo". */
   :root {
-    --bg: #f4f5f7; --panel: #ffffff; --texto: #1b1f27; --suave: #5b6472; --linea: #dfe3e9;
-    --acento: #0b6bcb; --acento-txt: #ffffff; --chip: #e9eef6; --peligro: #c0392b; --ok: #1e8e5a;
-    --sombra: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+    --bg: #eceff0; --panel: #ffffff; --tinta: #101c1a; --suave: #56645f; --linea: #d3dad8; --hielo: #e4eae8;
+    --cobre: #b85418; --cobre-suave: #f6e6dc; --placa: #0e5a45; --placa-suave: #d9efe7; --aviso: #8a5a14;
+    --sombra: 0 1px 0 rgba(16,28,26,.04), 0 8px 24px -12px rgba(16,28,26,.25);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #12151a; --panel: #1b2027; --texto: #e8ebf0; --suave: #9aa4b2; --linea: #2c333d;
-      --acento: #4c9bff; --acento-txt: #08121f; --chip: #252c36; --peligro: #ff7b6b; --ok: #4cc38a;
-      --sombra: 0 1px 2px rgba(0,0,0,.4);
-    }
-  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0c1312; --panel: #141e1c; --tinta: #e6eeeb; --suave: #92a39d; --linea: #263431; --hielo: #1b2724;
+    --cobre: #e8854b; --cobre-suave: #2c1e15; --placa: #58c9a3; --placa-suave: #11302a; --aviso: #e0b062; --sombra: 0 1px 0 rgba(0,0,0,.4); color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #0c1312; --panel: #141e1c; --tinta: #e6eeeb; --suave: #92a39d; --linea: #263431; --hielo: #1b2724;
+    --cobre: #e8854b; --cobre-suave: #2c1e15; --placa: #58c9a3; --placa-suave: #11302a; --aviso: #e0b062; --sombra: 0 1px 0 rgba(0,0,0,.4); color-scheme: dark; }
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--texto);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { background: var(--panel); border-bottom: 1px solid var(--linea); }
-  .envoltura { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-  .cabecera { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 18px 0; }
-  h1 { font-size: 1.35rem; margin: 0; }
-  .sub { color: var(--suave); margin: 2px 0 0; font-size: .9rem; }
-  button, .btn { font: inherit; cursor: pointer; border: 1px solid var(--linea); background: var(--panel); color: var(--texto);
-    padding: 8px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-  button:hover, .btn:hover { border-color: var(--acento); }
-  .primario { background: var(--acento); color: var(--acento-txt); border-color: var(--acento); font-weight: 600; }
-  .peligro { color: var(--peligro); }
-  .filtros { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 0; }
-  input, select, textarea { font: inherit; color: var(--texto); background: var(--bg); border: 1px solid var(--linea);
-    border-radius: 8px; padding: 8px 10px; width: 100%; }
-  .filtros input { flex: 1 1 260px; width: auto; }
-  .filtros select { flex: 0 1 190px; width: auto; }
-  main { padding: 18px 0 48px; }
-  .conteo { color: var(--suave); font-size: .85rem; margin-bottom: 12px; }
-  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra);
-    display: flex; flex-direction: column; overflow: hidden; }
-  .miniatura { height: 170px; background: var(--chip); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .miniatura img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .miniatura .pdf-ico { font-size: 2.4rem; color: var(--suave); font-weight: 700; letter-spacing: .05em; }
-  .cuerpo { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .parte { font-size: 1.1rem; font-weight: 700; margin: 0; word-break: break-word; }
-  .nombre { margin: 0; color: var(--suave); font-size: .9rem; }
-  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
-  .etiqueta { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: .75rem; color: var(--suave); }
-  .etiqueta.es { color: var(--ok); font-weight: 600; }
-  .etiqueta.cat { color: var(--acento); font-weight: 600; }
-  .desc { margin: 0; font-size: .88rem; }
-  dl.specs { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .82rem; }
-  dl.specs dt { color: var(--suave); }
-  dl.specs dd { margin: 0; font-weight: 600; text-align: right; }
-  details { font-size: .85rem; } summary { cursor: pointer; color: var(--acento); font-weight: 600; } details ul { margin: 6px 0 6px 18px; padding: 0; }
-  .acciones { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linea); flex-wrap: wrap; }
-  .acciones .btn, .acciones button { padding: 6px 12px; font-size: .88rem; }
-  .vacio { text-align: center; color: var(--suave); padding: 48px 0; }
-  .aviso { background: var(--chip); border-radius: 10px; padding: 10px 14px; font-size: .85rem; color: var(--suave); margin-bottom: 16px; }
-  dialog { border: 1px solid var(--linea); border-radius: 14px; background: var(--panel); color: var(--texto);
-    width: min(560px, calc(100vw - 24px)); padding: 0; }
+  body { margin: 0; background: var(--bg); color: var(--tinta); font: 15px/1.5 var(--sans); }
+  .caja { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  button, .btn { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  button:hover { border-color: var(--cobre); }
+  button:focus-visible, input:focus-visible, select:focus-visible, .tarjeta:focus-visible { outline: 2px solid var(--cobre); outline-offset: 2px; }
+  .pri { background: var(--placa); color: #fff; border-color: var(--placa); font-weight: 600; }
+  :root[data-theme="dark"] .pri, :root:not([data-theme="light"]) .pri { color: #06150f; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .pri { color: #fff; } }
+  input, select { font: inherit; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 9px 12px; width: 100%; }
+  header.top { background: var(--tinta); color: var(--bg); }
+  .cabeza { padding-block: 26px 22px; display: grid; gap: 18px; }
+  .marca { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+  .lema { margin: 6px 0 0; max-width: 56ch; opacity: .75; }
+  .cifras { display: flex; gap: 22px; flex-wrap: wrap; font-family: var(--mono); }
+  .cifras b { display: block; font-size: 1.5rem; font-weight: 600; color: #f0a070; }
+  .cifras span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+  .barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linea); padding-block: 12px; display: grid; gap: 10px; }
+  .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .fila > input[type=search] { flex: 1 1 260px; width: auto; }
+  .fila > select { flex: 0 1 170px; width: auto; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .chip { flex: 0 0 auto; border-radius: 999px; padding: 5px 12px; font-size: .82rem; gap: 6px; }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--suave)); display: inline-block; }
+  .chip small { color: var(--suave); font-family: var(--mono); }
+  .chip[aria-pressed="true"] { background: var(--tinta); color: var(--bg); border-color: var(--tinta); }
+  .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
+  .interr { display: inline-flex; gap: 8px; align-items: center; font-size: .86rem; color: var(--suave); cursor: pointer; }
+  .interr input { width: auto; }
+  main { padding-block: 20px 60px; }
+  .conteo { color: var(--suave); font-size: .84rem; margin-bottom: 14px; font-family: var(--mono); }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; box-shadow: var(--sombra); text-align: left; padding: 0; min-width: 0; }
+  .tarjeta:hover { border-color: var(--c, var(--cobre)); }
+  .foto { position: relative; height: 150px; background: var(--hielo); overflow: hidden; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .96; }
+  .foto .cat { position: absolute; left: 10px; top: 10px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 4px 9px 4px 6px; font-size: .74rem; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .foto .cat svg { width: 18px; height: 18px; color: var(--c); }
+  .cuerpo { padding: 12px 14px 14px; display: grid; gap: 8px; min-width: 0; }
+  .parte { font-family: var(--mono); font-size: 1.12rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+  .nom { margin: 0; color: var(--suave); font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mini { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini span { font-family: var(--mono); font-size: .74rem; background: var(--hielo); border-radius: 6px; padding: 2px 7px; }
+  .estado { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .ins { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--hielo); color: var(--suave); }
+  .ins.ok { background: var(--placa-suave); color: var(--placa); }
+  .ins.fi { background: var(--cobre-suave); color: var(--cobre); }
+  .vacio { text-align: center; color: var(--suave); padding: 60px 0; }
+  /* detalle */
+  #detalle { position: fixed; inset: 0; z-index: 40; background: rgba(8,14,13,.55); display: flex; justify-content: flex-end; }
+  #detalle .hoja { width: min(780px, 100%); height: 100%; background: var(--bg); overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); box-shadow: -20px 0 50px -20px rgba(0,0,0,.5); }
+  .dh { background: var(--tinta); color: var(--bg); padding: 18px max(18px, env(safe-area-inset-right, 0px)) 22px max(18px, env(safe-area-inset-left, 0px)); position: relative; }
+  .dh .cerrar { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); top: 14px; background: transparent; color: inherit; border-color: rgba(255,255,255,.3); }
+  .dh .etq { display: inline-flex; gap: 8px; align-items: center; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #f0a070; font-weight: 600; }
+  .dh .etq svg { width: 22px; height: 22px; }
+  .dh h2 { font-family: var(--mono); font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 8px 0 2px; font-weight: 600; overflow-wrap: anywhere; padding-right: 90px; }
+  .dh p { margin: 0; opacity: .8; max-width: 60ch; }
+  .grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+  .grande { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 10px 12px; }
+  .grande b { display: block; font-family: var(--mono); font-size: 1.25rem; font-weight: 600; color: #f6c2a2; overflow-wrap: anywhere; }
+  .grande span { font-size: .72rem; opacity: .7; }
+  .dc { padding: 18px max(18px, env(safe-area-inset-right, 0px)) 40px max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 22px; }
+  .docs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sec h3 { margin: 0 0 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; color: var(--suave); }
+  .sec p { margin: 0; max-width: 70ch; }
+  .sec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; max-width: 70ch; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+  table.dt td { padding: 8px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  table.dt tr:last-child td { border-bottom: 0; }
+  table.dt td:first-child { color: var(--suave); width: 42%; }
+  table.dt td:last-child { font-family: var(--mono); font-weight: 500; }
+  .pines { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
+  @media (max-width: 520px) { .pines { grid-template-columns: 1fr; } }
+  .pines svg { width: 100%; height: auto; max-height: 260px; color: var(--tinta); }
+  .leyenda { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .9rem; }
+  .leyenda li { display: flex; gap: 10px; align-items: baseline; }
+  .leyenda b { font-family: var(--mono); background: var(--cobre-suave); color: var(--cobre); border-radius: 6px; min-width: 28px; text-align: center; padding: 0 6px; }
+  .uso { background: var(--placa-suave); border-radius: 12px; padding: 12px 14px; color: var(--tinta); }
+  .uso h3 { color: var(--placa); }
+  .nota { background: var(--cobre-suave); border-radius: 12px; padding: 12px 14px; }
+  .nota h3 { color: var(--aviso); }
+  .rel { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rel button { font-family: var(--mono); font-size: .84rem; padding: 5px 10px; }
+  /* visor */
+  #visor { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
+  #visor header { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--linea); }
+  #visorTitulo { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #visorEstado { color: var(--suave); font-size: .8rem; white-space: nowrap; font-family: var(--mono); }
+  #paginas { flex: 1; overflow: auto; padding: 10px max(8px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--hielo); }
+  #paginas .hoja { width: 100%; max-width: 900px; background: #fff; box-shadow: var(--sombra); }
+  #paginas canvas { display: block; width: 100%; height: auto; }
+  #paginas .msg { color: var(--suave); padding: 24px 12px; text-align: center; }
+  dialog { border: 1px solid var(--linea); border-radius: 14px; background: var(--panel); color: var(--tinta); width: min(560px, calc(100vw - 24px)); padding: 0; }
   dialog::backdrop { background: rgba(0,0,0,.5); }
   dialog form { padding: 20px; display: grid; gap: 12px; }
   dialog h2 { margin: 0; font-size: 1.15rem; }
   label { display: grid; gap: 4px; font-size: .85rem; color: var(--suave); }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 480px) { .dos { grid-template-columns: 1fr; } }
-  .pie-form { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-  .error { color: var(--peligro); font-size: .85rem; min-height: 1.2em; }
-  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--texto); color: var(--bg);
-    padding: 10px 18px; border-radius: 10px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .pie-form { display: flex; justify-content: flex-end; gap: 8px; }
+  .error { color: #c0392b; font-size: .85rem; min-height: 1.2em; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80; }
   .toast.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-</head>
-<body>
-<header>
-  <div class="envoltura">
-    <div class="cabecera">
-      <div>
-        <h1>Biblioteca de hojas de datos</h1>
-        <p class="sub">Hojas técnicas de componentes para placas, balastros, capacitores y cabezales móviles. Cada hoja de fabricante (en inglés) trae su <strong>ficha resumida en español</strong>.</p>
-      </div>
-      <button class="primario" id="btnAgregar" type="button">＋ Agregar hoja de datos</button>
-    </div>
-    <div class="filtros">
-      <input id="q" type="search" placeholder="Buscar: número de parte, balastro, DMX, capacitor…" aria-label="Buscar">
-      <select id="fCategoria" aria-label="Categoría"><option value="">Todas las categorías</option></select>
-      <select id="fFabricante" aria-label="Fabricante"><option value="">Todos los fabricantes</option></select>
-      <select id="fProyecto" aria-label="Proyecto"><option value="">Todos los proyectos</option></select>
-    </div>
-  </div>
-</header>
 
-<main class="envoltura">
-  <div class="aviso" id="aviso">
-    Las hojas que subes con el botón “Agregar” se guardan <strong>solo en este navegador</strong>.
-    Para que queden en el sitio para todos, copia el PDF a <code>public/datasheets/pdf/</code> y registra la hoja en <code>catalog.js</code>.
+<header class="top"><div class="caja cabeza">
+  <div class="marca">
+    <div>
+      <h1>Biblioteca de hojas de datos</h1>
+      <p class="lema">Componentes de tus placas, balastros, capacitores y cabezales móviles. Cada uno con su hoja original, una ficha en español y, donde ya está lista, la traducción completa.</p>
+    </div>
+    <div class="cifras" id="cifras"></div>
   </div>
+</div></header>
+<div class="barra"><div class="caja" style="display:grid;gap:10px">
+  <div class="fila">
+    <input id="q" type="search" placeholder="Buscar: parte, balastro, DMX, capacitor, MOSFET…" aria-label="Buscar">
+    <select id="fFab" aria-label="Fabricante"><option value="">Todos los fabricantes</option></select>
+    <select id="orden" aria-label="Orden"><option value="parte">Orden: número de parte</option><option value="trad">Traducidas primero</option><option value="pag">Menos páginas primero</option></select>
+    <label class="interr"><input type="checkbox" id="soloEs"> Solo traducción completa</label>
+    <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+</div></div>
+<main class="caja">
   <div class="conteo" id="conteo" aria-live="polite"></div>
   <div class="rejilla" id="rejilla"></div>
-  <div class="vacio" id="vacio" hidden>No hay hojas de datos que coincidan con la búsqueda.</div>
+  <div class="vacio" id="vacio" hidden>No hay hojas que coincidan con la búsqueda.</div>
 </main>
 
+<div id="detalle" hidden><div class="hoja" id="hojaDetalle" role="dialog" aria-modal="true" aria-label="Detalle del componente"></div></div>
+<div id="visor" hidden>
+  <header><button type="button" id="visorCerrar">✕ Cerrar</button><span id="visorTitulo"></span><span id="visorEstado"></span></header>
+  <div id="paginas"></div>
+</div>
 <dialog id="dlg">
   <form id="form" method="dialog">
     <h2>Agregar hoja de datos</h2>
-    <label>Archivo PDF *
-      <input type="file" id="fArchivo" accept="application/pdf,.pdf" required>
-    </label>
-    <div class="dos">
-      <label>Número de parte *
-        <input id="fParte" required maxlength="60" placeholder="Ej. NCEP40T13GU">
-      </label>
-      <label>Fabricante
-        <input id="fFab" maxlength="60" list="listaFab" placeholder="Ej. Stelpro">
-        <datalist id="listaFab"></datalist>
-      </label>
-    </div>
-    <label>Nombre o descripción corta
-      <input id="fNombre" maxlength="120" placeholder="Ej. Termostato electrónico de pared">
-    </label>
-    <div class="dos">
-      <label>Categoría
-        <input id="fCat" maxlength="40" list="listaCat" placeholder="Ej. MOSFET, Termostato, Sensor">
-        <datalist id="listaCat"></datalist>
-      </label>
-      <label>Proyecto
-        <input id="fProy" maxlength="60" list="listaProy" placeholder="Ej. Stelpro">
-        <datalist id="listaProy"></datalist>
-      </label>
-    </div>
-    <label>Notas
-      <textarea id="fDesc" rows="3" maxlength="600" placeholder="Para qué se usa, voltaje, observaciones…"></textarea>
-    </label>
+    <label>Archivo PDF *<input type="file" id="fArchivo" accept="application/pdf,.pdf" required></label>
+    <div class="dos"><label>Número de parte *<input id="fParte" required maxlength="60" placeholder="Ej. NCEP40T13GU"></label><label>Fabricante<input id="fFabr" maxlength="60" placeholder="Ej. Stelpro"></label></div>
+    <label>Nombre o descripción corta<input id="fNombre" maxlength="120" placeholder="Ej. Termostato electrónico de pared"></label>
+    <div class="dos"><label>Categoría<input id="fCat" maxlength="40" placeholder="Ej. MOSFET, Termostato"></label><label>Proyecto<input id="fProy" maxlength="60" placeholder="Ej. Stelpro"></label></div>
     <div class="error" id="error" role="alert"></div>
-    <div class="pie-form">
-      <button type="button" id="btnCancelar">Cancelar</button>
-      <button type="submit" class="primario">Guardar</button>
-    </div>
+    <div class="pie-form"><button type="button" id="btnCancelar">Cancelar</button><button type="submit" class="pri">Guardar</button></div>
   </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="catalog.js"></script>
 <script>
+window.CATALOGO = window.CATALOGO || [];
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const DB_NOMBRE = "hojas-de-datos", TIENDA = "hojas";
   const MAX_MB = 25;
-  let propias = [];           // hojas subidas por el usuario (IndexedDB)
-  let urlsBlob = new Map();   // id -> object URL
+  /* ---------- datos extra (patillas, usos, equivalentes) ---------- */
+  const T92 = (a, b, c) => ({ pq: "TO-92", pines: [a, b, c] });
+  const T220 = (a, b, c) => ({ pq: "TO-220", pines: [a, b, c] });
+  const AX = () => ({ pq: "AXIAL", pines: ["Cátodo (banda)", "Ánodo"] });
+  const EXTRA = {
+    "2n7000": { ...T92("Fuente (S)", "Compuerta (G)", "Drenaje (D)"), uso: "Q5 en la placa de potencia AP-0.1.", eq: ["irlz44n"] },
+    "2n2222a": { ...T92("Colector", "Base", "Emisor"), eq: ["2n3904", "bc547"] },
+    "2n3904": { ...T92("Emisor", "Base", "Colector"), eq: ["2n3906", "bc547"], nota: "Es NPN; su complementario PNP es el 2N3906." },
+    "2n3906": { ...T92("Emisor", "Base", "Colector"), eq: ["2n3904"], nota: "Es PNP; su complementario NPN es el 2N3904." },
+    "bc547": { ...T92("Colector", "Base", "Emisor"), eq: ["2n3904", "2n2222a"], nota: "La hoja cubre BC546, BC547 y BC548: difieren en la tensión máxima (65, 45 y 30 V)." },
+    "tip120": { ...T220("Base", "Colector", "Emisor"), eq: ["uln2003a"], nota: "Es un Darlington: la caída de saturación es de hasta 2 V a 3 A, así que disipa más calor que un MOSFET." },
+    "irlz44n": { ...T220("Compuerta (G)", "Drenaje (D)", "Fuente (S)"), uso: "Q1 a Q4 en la placa de potencia AP-0.1 (canales de LED).", eq: ["irfz44n"], nota: "La \"L\" importa: es de nivel lógico y conduce bien con 5 V. El IRFZ44N sin L no." },
+    "irfz44n": { ...T220("Compuerta (G)", "Drenaje (D)", "Fuente (S)"), eq: ["irlz44n", "irf540n"], nota: "Necesita unos 10 V en la compuerta; no sirve para excitarlo directo desde 5 V." },
+    "irf540n": { ...T220("Compuerta (G)", "Drenaje (D)", "Fuente (S)"), eq: ["irfz44n"] },
+    "irf840": { ...T220("Compuerta (G)", "Drenaje (D)", "Fuente (S)"), eq: ["irf540n"], nota: "Soporta 500 V: es el tipo de MOSFET que se ve en fuentes y balastros conectados a la red." },
+    "l78xx": { ...T220("Entrada", "Tierra", "Salida"), uso: "Regulador de 5 V (LM7805) en las placas.", eq: ["mc7800", "ld1117", "lm2596"] },
+    "mc7800": { ...T220("Entrada", "Tierra", "Salida"), eq: ["l78xx"] },
+    "lm317": { ...T220("Ajuste (ADJ)", "Salida", "Entrada"), eq: ["l78xx", "lm2596"] },
+    "1n4001": { ...AX(), uso: "El 1N4007 aparece en las listas de materiales del proyecto.", eq: ["1n5408"], nota: "La hoja cubre del 1N4001 al 1N4007: solo cambia la tensión inversa (50 a 1000 V)." },
+    "1n4148": { ...AX(), uso: "D3 en la placa de potencia AP-0.1.", eq: ["1n5819"] },
+    "1n5408": { ...AX(), eq: ["1n4001"] },
+    "1n5819": { ...AX(), eq: ["1n4148", "1n4001"], nota: "Diodo Schottky: cae menos de 0.6 V, ideal en fuentes de bajo voltaje." },
+    "ne555": { pq: "DIP", pines: ["GND", "TRIG (disparo)", "OUT (salida)", "RESET", "CTRL (control)", "THRES (umbral)", "DISCH (descarga)", "VCC"], uso: "Reloj del secuenciador de LED en la placa base de 12 V.", eq: ["cd4017b"] },
+    "cd4017b": { pq: "DIP", pines: ["Q5", "Q1", "Q0", "Q2", "Q6", "Q7", "Q3", "VSS (GND)", "Q8", "Q4", "Q9", "CARRY OUT", "CLOCK INHIBIT", "CLOCK", "RESET", "VDD"], uso: "Contador de las flechas secuenciales (salidas Q0 a Q9).", eq: ["ne555"] },
+    "lm358": { pq: "DIP", pines: ["Salida 1", "Entrada 1 −", "Entrada 1 +", "GND", "Entrada 2 +", "Entrada 2 −", "Salida 2", "VCC"], eq: ["lm324", "tl072"] },
+    "sn75176b": { pq: "DIP", pines: ["R (recepción)", "RE̅ (habilita rx)", "DE (habilita tx)", "D (transmisión)", "GND", "A", "B", "VCC"], nota: "Interfaz RS-485 típica de DMX512 en cabezales móviles.", eq: [] },
+    "24lc256": { pq: "DIP", pines: ["A0", "A1", "A2", "VSS (GND)", "SDA", "SCL", "WP", "VCC"], eq: [] },
+    "uln2003a": { pq: "DIP", pines: ["Entrada 1", "Entrada 2", "Entrada 3", "Entrada 4", "Entrada 5", "Entrada 6", "Entrada 7", "GND", "COM (diodos)", "Salida 7", "Salida 6", "Salida 5", "Salida 4", "Salida 3", "Salida 2", "Salida 1"], eq: ["tip120"], nota: "Maneja motores paso a paso pequeños y relevadores desde un microcontrolador." },
+    "sn74hc595": { pq: "DIP", pines: ["QB", "QC", "QD", "QE", "QF", "QG", "QH", "GND", "QH′ (serie)", "SRCLR", "SRCLK", "RCLK", "OE̅", "SER (datos)", "QA", "VCC"], eq: [] },
+    "tsop382": { uso: "Equivale al receptor VS1838B (38 kHz) del control remoto IR del proyecto.", eq: ["tcrt5000"] },
+    "atmega328p": { uso: "Cerebro del cabezal en la placa AP-0.1 (chip suelto).", eq: ["atmega2560", "atmega32u4", "attiny85"] },
+    "esp32-c3": { uso: "Controlador con Wi-Fi de la placa AP-0.2 (app web y actualización OTA).", eq: ["esp32", "esp8266"] },
+    "lm2596": { uso: "Regulador reductor para bajar 12–24 V.", eq: ["lm2576", "l78xx"] },
+    "tcst2103": { nota: "Interruptor óptico de ranura: sirve para detectar la posición de origen (home) en cabezales móviles.", eq: ["tcrt5000", "a3144"] },
+    "tcrt5000": { eq: ["tcst2103"] },
+    "a4988": { nota: "Driver de motor paso a paso con micropasos hasta 1/16 y entradas STEP/DIR.", eq: ["drv8825", "l298"] },
+    "drv8825": { eq: ["a4988"] },
+    "l6574": { nota: "Controlador de balastro para lámparas fluorescentes con precalentamiento y atenuación.", eq: ["l6599", "l6562"] },
+    "uc3842": { eq: ["uc3845", "tl494"] }, "uc3845": { eq: ["uc3842"] }
+  };
+  /* ---------- categorías: color e icono ---------- */
+  const COL = { "MOSFET": "#b85418", "Transistor": "#a8791a", "Diodo": "#7a3fb0", "Capacitor": "#1c6fb5", "Regulador": "#0e7a5c", "Microcontrolador": "#2c4a9a", "Circuito integrado": "#3f6b8c", "Driver": "#b0357a", "Sensor": "#0b8b8b", "Triac / SCR": "#a33a2a", "Fuente conmutada": "#6b6a1f", "Balastro / Fuente": "#8a5a14", "Protección": "#6f7a1f", "Comunicación": "#1d7a9e", "Optoacoplador": "#5b4bb0", "Memoria": "#4b7a2a" };
+  const ICO = {
+    "MOSFET": '<path d="M5 4v16M9 6v3M9 10.5v3M9 15v3M9 7.5h6V3M9 16.5h6v4M9 12h3"/>',
+    "Transistor": '<circle cx="13" cy="12" r="8"/><path d="M4 12h6M10 7v10M10 10l6-4M10 14l6 4"/>',
+    "Diodo": '<path d="M3 12h5M16 12h5M8 6l8 6-8 6zM16 6v12"/>',
+    "Capacitor": '<path d="M3 12h7M14 12h7M10 5v14M14 5v14"/>',
+    "Regulador": '<rect x="5" y="4" width="14" height="10" rx="1"/><path d="M8 14v6M12 14v6M16 14v6"/>',
+    "Microcontrolador": '<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>',
+    "Circuito integrado": '<rect x="6" y="4" width="12" height="16" rx="1"/><path d="M3 8h3M3 12h3M3 16h3M18 8h3M18 12h3M18 16h3M10 4a2 2 0 0 0 4 0"/>',
+    "Driver": '<rect x="4" y="6" width="9" height="12" rx="1"/><circle cx="18" cy="12" r="3.5"/><path d="M13 12h1.5"/>',
+    "Sensor": '<path d="M12 18v3M7 14a7 7 0 0 1 10 0M4 10.5a11 11 0 0 1 16 0"/><circle cx="12" cy="16" r="1.2"/>',
+    "Triac / SCR": '<path d="M3 12h4M17 12h4M7 6l5 6-5 6zM17 6l-5 6 5 6M12 18v3"/>',
+    "Fuente conmutada": '<path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
+    "Balastro / Fuente": '<path d="M12 3v3M8 21h8M9 6h6l1 7a4 4 0 0 1-8 0zM12 17v4"/>',
+    "Protección": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/>',
+    "Comunicación": '<path d="M4 8h16M4 16h16M8 4v16M16 4v16"/>',
+    "Optoacoplador": '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 9v6M8 12h4M15 10l3 2-3 2"/>',
+    "Memoria": '<rect x="4" y="7" width="16" height="10" rx="1"/><path d="M8 7v10M12 7v10M16 7v10"/>'
+  };
+  const colDe = (c) => COL[c] || "#56645f";
+  const svgIco = (c) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[c] || '<rect x="5" y="5" width="14" height="14" rx="2"/>') + '</svg>';
 
-  /* ---------- IndexedDB ---------- */
-  function abrirDB() {
-    return new Promise((ok, fallo) => {
-      if (!window.indexedDB) return fallo(new Error("Sin IndexedDB"));
-      const r = indexedDB.open(DB_NOMBRE, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore(TIENDA, { keyPath: "id" });
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => fallo(r.error);
-    });
-  }
-  async function dbOp(modo, fn) {
-    const db = await abrirDB();
-    return new Promise((ok, fallo) => {
-      const tx = db.transaction(TIENDA, modo);
-      const req = fn(tx.objectStore(TIENDA));
-      tx.oncomplete = () => { db.close(); ok(req && req.result); };
-      tx.onerror = tx.onabort = () => { db.close(); fallo(tx.error); };
-    });
-  }
-  const dbTodas = () => dbOp("readonly", (s) => s.getAll());
-  const dbGuardar = (o) => dbOp("readwrite", (s) => s.put(o));
-  const dbBorrar = (id) => dbOp("readwrite", (s) => s.delete(id));
-
-  /* ---------- Datos ---------- */
-  const texto = (s) => (s == null ? "" : String(s));
-  function todas() {
-    const base = (window.CATALOGO || []).map((h) => ({ ...h, propia: false }));
-    const mias = propias.map((h) => ({ ...h, propia: true }));
-    return base.concat(mias).sort((a, b) => texto(a.parte).localeCompare(texto(b.parte), "es"));
-  }
-  function urlPdf(h) {
-    if (!h.propia) return h.archivo;
-    if (!urlsBlob.has(h.id)) urlsBlob.set(h.id, URL.createObjectURL(h.blob));
-    return urlsBlob.get(h.id);
-  }
-  function nombreDescarga(h) {
-    return h.propia ? h.archivoNombre || h.parte + ".pdf" : h.archivo.split("/").pop();
-  }
-
-  /* ---------- Render ---------- */
-  function el(tag, props = {}, ...hijos) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) {
-      if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
-      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  /* ---------- dibujos de encapsulado ---------- */
+  function dibujo(pq, pines) {
+    const t = (x, y, s, a) => '<text x="' + x + '" y="' + y + '" font-size="10" font-family="IBM Plex Mono, monospace" fill="currentColor" text-anchor="' + (a || "middle") + '">' + s + '</text>';
+    const copper = "#b85418";
+    if (pq === "TO-92") {
+      let s = '<svg viewBox="0 0 120 150" role="img" aria-label="Encapsulado TO-92, vista frontal"><path d="M20 70V52a40 40 0 0 1 80 0v18z" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>';
+      [38, 60, 82].forEach((x, i) => { s += '<path d="M' + x + ' 70v62" stroke="' + copper + '" stroke-width="3" stroke-linecap="round"/><circle cx="' + x + '" cy="86" r="9" fill="var(--panel)" stroke="' + copper + '" stroke-width="1.5"/>' + t(x, 90, i + 1); });
+      return s + t(60, 50, "TO-92") + t(60, 146, "vista frontal (cara plana)") + "</svg>";
     }
-    hijos.flat(Infinity).forEach((h) => h && e.append(h));
-    return e;
+    if (pq === "TO-220") {
+      let s = '<svg viewBox="0 0 120 170" role="img" aria-label="Encapsulado TO-220, vista frontal"><rect x="14" y="8" width="92" height="40" rx="3" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="24" r="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="48" width="92" height="56" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>';
+      [32, 60, 88].forEach((x, i) => { s += '<path d="M' + x + ' 104v50" stroke="' + copper + '" stroke-width="3.5" stroke-linecap="round"/><circle cx="' + x + '" cy="80" r="10" fill="var(--panel)" stroke="' + copper + '" stroke-width="1.5"/>' + t(x, 84, i + 1); });
+      return s + t(60, 166, "vista frontal (aleta atrás)") + "</svg>";
+    }
+    if (pq === "AXIAL") {
+      return '<svg viewBox="0 0 160 90" role="img" aria-label="Diodo axial con banda en el cátodo"><path d="M6 38h38M116 38h38" stroke="' + copper + '" stroke-width="3" stroke-linecap="round"/><rect x="44" y="22" width="72" height="32" rx="10" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><rect x="96" y="22" width="14" height="32" fill="currentColor" opacity=".85"/>' + t(18, 66, "Ánodo") + t(142, 66, "Cátodo") + t(80, 82, "la banda marca el cátodo") + "</svg>";
+    }
+    if (pq === "DIP") {
+      const n = pines.length, m = n / 2, h = 18 * m + 20; let s = '<svg viewBox="0 0 160 ' + (h + 20) + '" role="img" aria-label="Encapsulado DIP de ' + n + ' pines, vista superior"><rect x="44" y="10" width="72" height="' + h + '" rx="4" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><path d="M70 10a10 10 0 0 0 20 0" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>';
+      for (let i = 0; i < m; i++) { const y = 34 + i * 18; s += '<path d="M30 ' + y + 'h14M116 ' + y + 'h14" stroke="' + copper + '" stroke-width="3" stroke-linecap="round"/>' + t(24, y + 3, i + 1, "end") + t(136, y + 3, n - i, "start"); }
+      return s + "</svg>";
+    }
+    return "";
   }
+
+  /* ---------- estado ---------- */
+  let propias = [], urlsBlob = new Map(), docVisor = null, obs = null, token = 0, pdfjsP = null;
+  const base = () => (window.CATALOGO || []).map((h) => ({ ...h, propia: false })).concat(propias.map((h) => ({ ...h, propia: true })));
+  const txt = (s) => (s == null ? "" : String(s));
+  const porId = (id) => base().find((h) => h.id === id);
+  function el(tag, props = {}, ...hijos) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } hijos.flat(Infinity).forEach((h) => h && e.append(h)); return e; }
+  const urlPdf = (h) => { if (!h.propia) return h.archivo; if (!urlsBlob.has(h.id)) urlsBlob.set(h.id, URL.createObjectURL(h.blob)); return urlsBlob.get(h.id); };
+  const aviso = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove("on"), 2600); };
+
+  /* ---------- tarjetas ---------- */
+  const estadoTags = (h) => el("div", { class: "estado" },
+    h.traduccion ? el("span", { class: "ins ok", text: "Español completo" }) : null,
+    h.ficha ? el("span", { class: "ins fi", text: "Ficha en español" }) : null,
+    el("span", { class: "ins", text: h.propia ? "Tu archivo" : (h.traduccion ? "Original en inglés" : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
   function tarjeta(h) {
-    const mini = el("div", { class: "miniatura" });
-    if (h.imagen) mini.append(el("img", { src: h.imagen, alt: "Primera página de " + h.parte, loading: "lazy" }));
-    else mini.append(el("span", { class: "pdf-ico", text: "PDF" }));
-
-    const etiquetas = el("div", { class: "etiquetas" },
-      h.categoria && el("span", { class: "etiqueta cat", text: h.categoria }),
-      h.fabricante && el("span", { class: "etiqueta", text: h.fabricante }),
-      h.proyecto && el("span", { class: "etiqueta", text: "Proyecto: " + h.proyecto }),
-      h.idioma && el("span", { class: "etiqueta" + (/^Espa|español/.test(h.idioma) ? " es" : ""), text: h.idioma }),
-      h.version && el("span", { class: "etiqueta", text: h.version }),
-      (h.etiquetas || []).map((t) => el("span", { class: "etiqueta", text: "#" + t })),
-      h.paginas && el("span", { class: "etiqueta", text: h.paginas + " págs." }),
-      h.propia && el("span", { class: "etiqueta", text: "Guardada en este navegador" }));
-
-    const caract = h.caracteristicas && h.caracteristicas.length ? el("details", {}, el("summary", { text: "Características y aplicaciones" }), el("ul", {}, h.caracteristicas.map((t) => el("li", { text: t }))), h.aplicaciones && h.aplicaciones.length ? el("p", { class: "desc", text: "Aplicaciones: " + h.aplicaciones.join("; ") + "." }) : null) : null;
-    const specs = h.especificaciones && h.especificaciones.length
-      ? el("dl", { class: "specs" }, h.especificaciones.map(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]))
-      : null;
-
-    const acciones = el("div", { class: "acciones" },
-      h.traduccion && el("a", { class: "btn primario", href: h.traduccion, target: "_blank", rel: "noopener", text: "Hoja completa en español" }),
-      h.ficha && el("a", { class: h.traduccion ? "btn" : "btn primario", href: h.ficha, target: "_blank", rel: "noopener", text: h.traduccion ? "Ficha resumen" : "Ficha en español" }),
-      h.ficha && el("a", { class: "btn", href: h.ficha, download: h.parte.replace(/[^A-Za-z0-9._-]+/g, "_") + "_ficha_ES.pdf", text: "Descargar ficha" }),
-      el("a", { class: h.ficha ? "btn" : "btn primario", href: urlPdf(h), target: "_blank", rel: "noopener", text: h.ficha ? "Original (inglés)" : "Ver PDF" }),
-      !h.ficha && el("a", { class: "btn", href: urlPdf(h), download: nombreDescarga(h), text: "Descargar" }),
-      h.fuente && /^https?:\/\//.test(h.fuente) && el("a", { class: "btn", href: h.fuente, target: "_blank", rel: "noopener noreferrer", text: "Fabricante" }),
-      h.propia && el("button", { class: "peligro", type: "button", text: "Eliminar", onclick: () => eliminar(h) }));
-
-    return el("article", { class: "tarjeta" }, mini,
-      el("div", { class: "cuerpo" },
-        el("h2", { class: "parte", text: h.parte }),
-        h.nombre && el("p", { class: "nombre", text: h.nombre }),
-        etiquetas,
-        h.descripcion && el("p", { class: "desc", text: h.descripcion }),
-        specs, caract),
-      acciones);
+    const c = colDe(h.categoria);
+    const foto = el("div", { class: "foto" }, h.imagen ? el("img", { src: h.imagen, alt: "", loading: "lazy" }) : null,
+      el("div", { class: "cat", html: svgIco(h.categoria) + "<span></span>" }));
+    foto.querySelector(".cat span").textContent = h.categoria || "Componente";
+    const mini = el("div", { class: "mini" }, (h.especificaciones || []).slice(0, 3).map(([k, v]) => el("span", { text: v.replace(/ típ\.| máx\.| mín\./, "") })));
+    const t = el("div", { class: "tarjeta", tabindex: "0", role: "button", "aria-label": "Abrir " + h.parte, onclick: () => abrirDetalle(h.id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirDetalle(h.id); } } },
+      foto, el("div", { class: "cuerpo" }, el("h2", { class: "parte", text: h.parte }), el("p", { class: "nom", text: h.nombre || "" }), mini, estadoTags(h)));
+    t.style.setProperty("--c", c); return t;
   }
-
-  function opciones(sel, valores, vacio) {
-    const actual = sel.value;
-    sel.replaceChildren(el("option", { value: "", text: vacio }));
-    [...valores].sort((a, b) => a.localeCompare(b, "es")).forEach((v) => sel.append(el("option", { value: v, text: v })));
-    sel.value = valores.has(actual) ? actual : "";
-  }
-  function datalist(id, valores) {
-    $(id).replaceChildren(...[...valores].sort((a, b) => a.localeCompare(b, "es")).map((v) => el("option", { value: v })));
-  }
-  const conjunto = (lista, campo) => new Set(lista.map((h) => texto(h[campo]).trim()).filter(Boolean));
-
   function render() {
-    const lista = todas();
-    const cats = conjunto(lista, "categoria"), fabs = conjunto(lista, "fabricante"), proys = conjunto(lista, "proyecto");
-    opciones($("fCategoria"), cats, "Todas las categorías");
-    opciones($("fFabricante"), fabs, "Todos los fabricantes");
-    opciones($("fProyecto"), proys, "Todos los proyectos");
-    datalist("listaCat", cats); datalist("listaFab", fabs); datalist("listaProy", new Set([...proys, "Stelpro"]));
-
-    const q = $("q").value.trim().toLowerCase();
-    const c = $("fCategoria").value, f = $("fFabricante").value, p = $("fProyecto").value;
-    const vistas = lista.filter((h) =>
-      (!c || h.categoria === c) && (!f || h.fabricante === f) && (!p || h.proyecto === p) &&
-      (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.proyecto, h.descripcion, h.idioma, (h.etiquetas || []).join(" ")].join(" ").toLowerCase().includes(q)));
-
-    $("rejilla").replaceChildren(...vistas.map(tarjeta));
-    $("vacio").hidden = vistas.length > 0;
-    $("conteo").textContent = vistas.length === lista.length
-      ? lista.length + (lista.length === 1 ? " hoja de datos" : " hojas de datos")
-      : vistas.length + " de " + lista.length + " hojas de datos";
+    const lista = base(), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
+    const cuenta = {}; lista.forEach((h) => { cuenta[h.categoria || "Otros"] = (cuenta[h.categoria || "Otros"] || 0) + 1; });
+    const chips = $("chips"); chips.replaceChildren(chip("", "Todas", lista.length, "#56645f"), ...Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es")).map((k) => chip(k, k, cuenta[k], colDe(k))));
+    const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
+    let v = lista.filter((h) => (!cat || (h.categoria || "Otros") === cat) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
+      (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" ")].join(" ").toLowerCase().includes(q)));
+    const o = $("orden").value;
+    v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
+    $("rejilla").replaceChildren(...v.map(tarjeta)); $("vacio").hidden = v.length > 0;
+    $("conteo").textContent = v.length + " de " + lista.length + " hojas";
+    $("cifras").replaceChildren(...[[lista.length, "hojas"], [lista.filter((h) => h.traduccion).length, "traducidas completas"], [lista.filter((h) => h.ficha).length, "fichas en español"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
+  }
+  function chip(valor, texto, n, color) {
+    const b = el("button", { class: "chip", type: "button", "aria-pressed": String((render.cat || "") === valor), onclick: () => { render.cat = valor; render(); } }, el("i"), texto, el("small", { text: n }));
+    b.querySelector("i").style.setProperty("--c", color); return b;
   }
 
-  function aviso(msg) {
-    const t = $("toast"); t.textContent = msg; t.classList.add("on");
-    clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove("on"), 2800);
+  /* ---------- detalle ---------- */
+  function abrirDetalle(id) {
+    const h = porId(id); if (!h) return; const ex = EXTRA[id] || {}, c = colDe(h.categoria), hoja = $("hojaDetalle");
+    const sec = (titulo, ...c) => el("section", { class: "sec" }, el("h3", { text: titulo }), c);
+    const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }),
+      el("div", { class: "etq", html: svgIco(h.categoria) + "<span></span>" }), el("h2", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }));
+    cab.querySelector(".etq span").textContent = h.categoria || "Componente"; cab.querySelector(".etq svg").style.color = "#f0a070";
+    if ((h.especificaciones || []).length) cab.append(el("div", { class: "grandes" }, h.especificaciones.slice(0, 4).map(([k, v]) => el("div", { class: "grande" }, el("b", { text: v }), el("span", { text: k })))));
+    const docs = el("div", { class: "docs" },
+      h.traduccion ? el("button", { class: "pri", type: "button", text: "Hoja completa en español", onclick: () => abrirPdf(h.traduccion, h.parte + " · hoja completa en español") }) : null,
+      h.ficha ? el("button", { class: h.traduccion ? "" : "pri", type: "button", text: "Ficha resumen en español", onclick: () => abrirPdf(h.ficha, h.parte + " · ficha en español") }) : null,
+      el("button", { class: (h.traduccion || h.ficha) ? "" : "pri", type: "button", text: h.traduccion ? "Original (inglés)" : "Ver hoja de datos", onclick: () => abrirPdf(urlPdf(h), h.parte + " · original") }),
+      h.fuente && /^https?:\/\//.test(h.fuente) ? el("a", { class: "btn", href: h.fuente, target: "_blank", rel: "noopener noreferrer", text: "Sitio del fabricante" }) : null);
+    const cuerpo = el("div", { class: "dc" }, docs);
+    if (h.descripcion) cuerpo.append(sec("Qué es", el("p", { text: h.descripcion })));
+    if (ex.uso) cuerpo.append(el("section", { class: "sec uso" }, el("h3", { text: "En tus proyectos" }), el("p", { text: ex.uso })));
+    if ((h.especificaciones || []).length) cuerpo.append(sec("Datos clave", el("table", { class: "dt" }, h.especificaciones.map(([k, v]) => el("tr", {}, el("td", { text: k }), el("td", { text: v }))))));
+    if (ex.pq && ex.pines) { const svg = dibujo(ex.pq, ex.pines); if (svg) cuerpo.append(sec("Patillas y encapsulado " + ex.pq, el("div", { class: "pines" }, el("div", { html: svg }), el("ul", { class: "leyenda" }, ex.pines.map((p, i) => el("li", {}, el("b", { text: ex.pq === "AXIAL" ? (i ? "A" : "K") : i + 1 }), el("span", { text: p }))))))); }
+    if ((h.caracteristicas || []).length) cuerpo.append(sec("Características", el("ul", {}, h.caracteristicas.map((t) => el("li", { text: t })))));
+    if ((h.aplicaciones || []).length) cuerpo.append(sec("Aplicaciones típicas", el("ul", {}, h.aplicaciones.map((t) => el("li", { text: t })))));
+    if (ex.nota) cuerpo.append(el("section", { class: "sec nota" }, el("h3", { text: "Ten en cuenta" }), el("p", { text: ex.nota })));
+    const eq = (ex.eq || []).map(porId).filter(Boolean);
+    if (eq.length) cuerpo.append(sec("Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
+    const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
+    if (meta) cuerpo.append(el("p", { class: "conteo", text: meta }));
+    if (h.propia) cuerpo.append(el("div", {}, el("button", { type: "button", text: "Eliminar de este navegador", onclick: () => eliminar(h) })));
+    hoja.replaceChildren(cab, cuerpo); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
   }
+  function cerrarDetalle() { $("detalle").hidden = true; document.body.style.overflow = ""; }
+  $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) cerrarDetalle(); });
 
-  /* ---------- Acciones ---------- */
-  async function eliminar(h) {
-    if (!confirm("¿Eliminar la hoja de datos “" + h.parte + "” de este navegador?")) return;
+  /* ---------- visor PDF ---------- */
+  const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function cargarPdfJs() { if (!pdfjsP) pdfjsP = new Promise((ok, fallo) => { const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js"; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); }; s.onerror = () => { pdfjsP = null; fallo(new Error("lector")); }; document.head.append(s); }); return pdfjsP; }
+  function cerrarVisor() { token++; if (obs) { obs.disconnect(); obs = null; } if (docVisor) { try { docVisor.destroy(); } catch (e) {} docVisor = null; } $("paginas").replaceChildren(); $("visor").hidden = true; document.body.style.overflow = $("detalle").hidden ? "" : "hidden"; }
+  async function abrirPdf(url, titulo) {
+    const mio = ++token, cont = $("paginas"); $("visor").hidden = false; document.body.style.overflow = "hidden"; $("visorTitulo").textContent = titulo; $("visorEstado").textContent = "Cargando…";
+    cont.replaceChildren(el("div", { class: "msg", text: "Cargando el documento…" })); cont.scrollTop = 0;
     try {
-      await dbBorrar(h.id);
-      propias = propias.filter((x) => x.id !== h.id);
-      if (urlsBlob.has(h.id)) { URL.revokeObjectURL(urlsBlob.get(h.id)); urlsBlob.delete(h.id); }
-      render(); aviso("Hoja eliminada");
-    } catch (e) { aviso("No se pudo eliminar"); }
+      const [lib, resp] = await Promise.all([cargarPdfJs(), fetch(url)]); if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const doc = await lib.getDocument({ data: await resp.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
+      docVisor = doc; cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }), hojas = [];
+      for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojas.push(h); cont.append(h); }
+      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.");
+      obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; const n = +e.target.dataset.n;
+        try { const pg = await doc.getPage(n), w = e.target.clientWidth || 600, vp = pg.getViewport({ scale: (w / pg.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2) }); const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; e.target.style.aspectRatio = vp.width + " / " + vp.height; e.target.append(cv); await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; if (mio === token) $("visorEstado").textContent = "Pág. " + n + " / " + total; } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
+      hojas.forEach((h) => obs.observe(h));
+    } catch (err) { if (mio !== token) return; $("visorEstado").textContent = ""; cont.replaceChildren(el("div", { class: "msg" }, "No se pudo mostrar el documento aquí. ", el("a", { href: url, target: "_blank", rel: "noopener", text: "Abrir directamente" }))); }
   }
+  $("visorCerrar").addEventListener("click", cerrarVisor);
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("visor").hidden) cerrarVisor(); else if (!$("detalle").hidden) cerrarDetalle(); });
 
+  /* ---------- IndexedDB (archivos propios) ---------- */
+  const abrirDB = () => new Promise((ok, fallo) => { if (!window.indexedDB) return fallo(new Error("sin IDB")); const r = indexedDB.open("hojas-de-datos", 1); r.onupgradeneeded = () => r.result.createObjectStore("hojas", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => fallo(r.error); });
+  const dbOp = async (modo, fn) => { const db = await abrirDB(); return new Promise((ok, fallo) => { const tx = db.transaction("hojas", modo), rq = fn(tx.objectStore("hojas")); tx.oncomplete = () => { db.close(); ok(rq && rq.result); }; tx.onerror = tx.onabort = () => { db.close(); fallo(tx.error); }; }); };
+  async function eliminar(h) { try { await dbOp("readwrite", (s) => s.delete(h.id)); propias = propias.filter((x) => x.id !== h.id); cerrarDetalle(); render(); aviso("Hoja eliminada"); } catch (e) { aviso("No se pudo eliminar"); } }
   $("btnAgregar").addEventListener("click", () => { $("form").reset(); $("error").textContent = ""; $("dlg").showModal(); });
   $("btnCancelar").addEventListener("click", () => $("dlg").close());
-  $("fArchivo").addEventListener("change", () => {
-    const a = $("fArchivo").files[0];
-    if (a && !$("fParte").value) $("fParte").value = a.name.replace(/\.pdf$/i, "").replace(/[_-]?Hoja_de_Datos.*$/i, "").slice(0, 60);
-  });
+  $("fArchivo").addEventListener("change", () => { const a = $("fArchivo").files[0]; if (a && !$("fParte").value) $("fParte").value = a.name.replace(/\.pdf$/i, "").slice(0, 60); });
   $("form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const archivo = $("fArchivo").files[0], err = $("error");
-    if (!archivo) { err.textContent = "Elige un archivo PDF."; return; }
-    if (archivo.type !== "application/pdf" && !/\.pdf$/i.test(archivo.name)) { err.textContent = "El archivo debe ser un PDF."; return; }
-    if (archivo.size > MAX_MB * 1048576) { err.textContent = "El PDF pesa más de " + MAX_MB + " MB."; return; }
-    const reg = {
-      id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      parte: $("fParte").value.trim(), nombre: $("fNombre").value.trim(), fabricante: $("fFab").value.trim(),
-      categoria: $("fCat").value.trim(), proyecto: $("fProy").value.trim(), descripcion: $("fDesc").value.trim(),
-      archivoNombre: archivo.name, blob: archivo, fecha: Date.now()
-    };
-    if (!reg.parte) { err.textContent = "Escribe el número de parte."; return; }
-    try {
-      await dbGuardar(reg);
-      propias.push(reg); $("dlg").close(); render(); aviso("Hoja guardada");
-    } catch (e) { err.textContent = "No se pudo guardar (¿modo privado o sin espacio?)."; }
+    ev.preventDefault(); const a = $("fArchivo").files[0], er = $("error");
+    if (!a) { er.textContent = "Elige un archivo PDF."; return; } if (a.type !== "application/pdf" && !/\.pdf$/i.test(a.name)) { er.textContent = "El archivo debe ser un PDF."; return; } if (a.size > MAX_MB * 1048576) { er.textContent = "El PDF pesa más de " + MAX_MB + " MB."; return; }
+    const r = { id: "u" + Date.now().toString(36), parte: $("fParte").value.trim(), nombre: $("fNombre").value.trim(), fabricante: $("fFabr").value.trim(), categoria: $("fCat").value.trim(), proyecto: $("fProy").value.trim(), archivoNombre: a.name, blob: a };
+    if (!r.parte) { er.textContent = "Escribe el número de parte."; return; }
+    try { await dbOp("readwrite", (s) => s.put(r)); propias.push(r); $("dlg").close(); render(); aviso("Hoja guardada en este navegador"); } catch (e) { er.textContent = "No se pudo guardar (¿modo privado o sin espacio?)."; }
   });
-  ["q", "fCategoria", "fFabricante", "fProyecto"].forEach((id) => $(id).addEventListener("input", render));
+  ["q", "fFab", "orden", "soloEs"].forEach((id) => $(id).addEventListener("input", render));
 
-  /* ---------- Inicio ---------- */
+  /* ---------- inicio ---------- */
   render();
-  dbTodas().then((r) => { propias = r || []; render(); }).catch(() => {
-    $("aviso").textContent = "Este navegador no permite guardar archivos propios (modo privado o sin IndexedDB). El catálogo del sitio se sigue viendo normal.";
-    $("btnAgregar").disabled = true;
-  });
+  const cargar = window.CATALOGO && window.CATALOGO.length ? Promise.resolve(window.CATALOGO) : fetch("catalog.json").then((r) => r.json());
+  cargar.then((c) => { window.CATALOGO = c; render(); const m = location.hash.slice(1); if (m && porId(m)) abrirDetalle(m); }).catch(() => {});
+  dbOp("readonly", (s) => s.getAll()).then((r) => { propias = r || []; render(); }).catch(() => { $("btnAgregar").disabled = true; });
 })();
 </script>
+
 </body>
 </html>
