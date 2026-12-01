@@ -223,7 +223,8 @@
       : null;
 
     const acciones = el("div", { class: "acciones" },
-      h.ficha && el("a", { class: "btn primario", href: h.ficha, target: "_blank", rel: "noopener", text: "Ficha en español" }),
+      h.traduccion && el("a", { class: "btn primario", href: h.traduccion, target: "_blank", rel: "noopener", text: "Hoja completa en español" }),
+      h.ficha && el("a", { class: h.traduccion ? "btn" : "btn primario", href: h.ficha, target: "_blank", rel: "noopener", text: h.traduccion ? "Ficha resumen" : "Ficha en español" }),
       h.ficha && el("a", { class: "btn", href: h.ficha, download: h.parte.replace(/[^A-Za-z0-9._-]+/g, "_") + "_ficha_ES.pdf", text: "Descargar ficha" }),
       el("a", { class: h.ficha ? "btn" : "btn primario", href: urlPdf(h), target: "_blank", rel: "noopener", text: h.ficha ? "Original (inglés)" : "Ver PDF" }),
       !h.ficha && el("a", { class: "btn", href: urlPdf(h), download: nombreDescarga(h), text: "Descargar" }),
