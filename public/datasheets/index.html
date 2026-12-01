@@ -54,6 +54,7 @@
   dl.specs { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .82rem; }
   dl.specs dt { color: var(--suave); }
   dl.specs dd { margin: 0; font-weight: 600; text-align: right; }
+  details { font-size: .85rem; } summary { cursor: pointer; color: var(--acento); font-weight: 600; } details ul { margin: 6px 0 6px 18px; padding: 0; }
   .acciones { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linea); flex-wrap: wrap; }
   .acciones .btn, .acciones button { padding: 6px 12px; font-size: .88rem; }
   .vacio { text-align: center; color: var(--suave); padding: 48px 0; }
@@ -79,7 +80,7 @@
     <div class="cabecera">
       <div>
         <h1>Biblioteca de hojas de datos</h1>
-        <p class="sub">Hojas técnicas de componentes: busca, consulta, descarga y guarda las tuyas. Las de fabricantes vienen en inglés; las traducidas se marcan “Español”.</p>
+        <p class="sub">Hojas técnicas de componentes para placas, balastros, capacitores y cabezales móviles. Cada hoja de fabricante (en inglés) trae su <strong>ficha resumida en español</strong>.</p>
       </div>
       <button class="primario" id="btnAgregar" type="button">＋ Agregar hoja de datos</button>
     </div>
@@ -210,19 +211,22 @@
       h.categoria && el("span", { class: "etiqueta cat", text: h.categoria }),
       h.fabricante && el("span", { class: "etiqueta", text: h.fabricante }),
       h.proyecto && el("span", { class: "etiqueta", text: "Proyecto: " + h.proyecto }),
-      h.idioma && el("span", { class: "etiqueta" + (h.idioma === "Español" ? " es" : ""), text: h.idioma }),
+      h.idioma && el("span", { class: "etiqueta" + (/^Espa|español/.test(h.idioma) ? " es" : ""), text: h.idioma }),
       h.version && el("span", { class: "etiqueta", text: h.version }),
       (h.etiquetas || []).map((t) => el("span", { class: "etiqueta", text: "#" + t })),
       h.paginas && el("span", { class: "etiqueta", text: h.paginas + " págs." }),
       h.propia && el("span", { class: "etiqueta", text: "Guardada en este navegador" }));
 
+    const caract = h.caracteristicas && h.caracteristicas.length ? el("details", {}, el("summary", { text: "Características y aplicaciones" }), el("ul", {}, h.caracteristicas.map((t) => el("li", { text: t }))), h.aplicaciones && h.aplicaciones.length ? el("p", { class: "desc", text: "Aplicaciones: " + h.aplicaciones.join("; ") + "." }) : null) : null;
     const specs = h.especificaciones && h.especificaciones.length
       ? el("dl", { class: "specs" }, h.especificaciones.map(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]))
       : null;
 
     const acciones = el("div", { class: "acciones" },
-      el("a", { class: "btn primario", href: urlPdf(h), target: "_blank", rel: "noopener", text: "Ver PDF" }),
-      el("a", { class: "btn", href: urlPdf(h), download: nombreDescarga(h), text: "Descargar" }),
+      h.ficha && el("a", { class: "btn primario", href: h.ficha, target: "_blank", rel: "noopener", text: "Ficha en español" }),
+      h.ficha && el("a", { class: "btn", href: h.ficha, download: h.parte.replace(/[^A-Za-z0-9._-]+/g, "_") + "_ficha_ES.pdf", text: "Descargar ficha" }),
+      el("a", { class: h.ficha ? "btn" : "btn primario", href: urlPdf(h), target: "_blank", rel: "noopener", text: h.ficha ? "Original (inglés)" : "Ver PDF" }),
+      !h.ficha && el("a", { class: "btn", href: urlPdf(h), download: nombreDescarga(h), text: "Descargar" }),
       h.fuente && /^https?:\/\//.test(h.fuente) && el("a", { class: "btn", href: h.fuente, target: "_blank", rel: "noopener noreferrer", text: "Fabricante" }),
       h.propia && el("button", { class: "peligro", type: "button", text: "Eliminar", onclick: () => eliminar(h) }));
 
@@ -232,7 +236,7 @@
         h.nombre && el("p", { class: "nombre", text: h.nombre }),
         etiquetas,
         h.descripcion && el("p", { class: "desc", text: h.descripcion }),
-        specs),
+        specs, caract),
       acciones);
   }
 
