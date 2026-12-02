@@ -109,6 +109,40 @@
   .nota h3 { color: var(--aviso); }
   .rel { display: flex; gap: 8px; flex-wrap: wrap; }
   .rel button { font-family: var(--mono); font-size: .84rem; padding: 5px 10px; }
+
+  /* pestañas y datos con iconos */
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--linea); padding: 8px max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px)); scrollbar-width: none; }
+  .tab { flex: 0 0 auto; border: 0; border-radius: 10px 10px 0 0; background: transparent; padding: 9px 14px; display: inline-flex; gap: 7px; align-items: center; color: var(--suave); font-weight: 600; font-size: .9rem; border-bottom: 3px solid transparent; }
+  .tab svg { width: 18px; height: 18px; }
+  .tab[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--cobre); background: var(--panel); }
+  .tab small { font-family: var(--mono); font-size: .72rem; background: var(--hielo); color: var(--suave); border-radius: 999px; padding: 0 7px; }
+  .panel { display: grid; gap: 18px; }
+  .ico { width: 20px; height: 20px; flex: 0 0 auto; }
+  .datos { display: grid; gap: 8px; }
+  .dato { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; }
+  .dato .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--cobre-suave); color: var(--cobre); display: grid; place-items: center; }
+  .dato .ic svg { width: 22px; height: 22px; }
+  .dato .k { color: var(--suave); font-size: .86rem; }
+  .dato .v { font-family: var(--mono); font-weight: 600; text-align: right; overflow-wrap: anywhere; max-width: 55%; }
+  .sec ul.lista { padding-left: 0; }
+  .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .lista li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 9px 12px; }
+  .lista li svg { width: 22px; height: 22px; color: var(--placa); margin-top: 1px; }
+  .lista.apl li svg { color: var(--cobre); }
+  .docs-g { display: grid; gap: 10px; }
+  .doc { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; padding: 12px 14px; border-radius: 14px; }
+  .doc .ic { width: 46px; height: 46px; border-radius: 12px; background: var(--hielo); display: grid; place-items: center; color: var(--tinta); }
+  .doc .ic svg { width: 26px; height: 26px; }
+  .doc b { display: block; font-size: 1rem; }
+  .doc span.s { display: block; color: var(--suave); font-size: .82rem; font-weight: 400; }
+  .doc.es { background: var(--placa-suave); border-color: var(--placa); }
+  .doc.es .ic { background: var(--placa); color: #fff; }
+  .doc .go { color: var(--suave); }
+  a.doc { color: var(--tinta); text-decoration: none; }
+  .grandes .grande { display: grid; grid-template-columns: 26px 1fr; gap: 4px 8px; align-items: center; }
+  .grande .gi { grid-row: span 2; color: #f0a070; }
+  .grande .gi svg { width: 24px; height: 24px; }
+  .ins svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 3px; }
   /* visor */
   #visor { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
   #visor header { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--linea); }
@@ -221,6 +255,32 @@ window.CATALOGO = window.CATALOGO || [];
     "l6574": { nota: "Controlador de balastro para lámparas fluorescentes con precalentamiento y atenuación.", eq: ["l6599", "l6562"] },
     "uc3842": { eq: ["uc3845", "tl494"] }, "uc3845": { eq: ["uc3842"] }
   };
+
+  const P = {
+    bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', corriente: '<path d="M3 12h13M12 6l6 6-6 6"/><path d="M3 6h5M3 18h5" opacity=".5"/>', term: '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', caja: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', ohm: '<path d="M4 18h4a6 6 0 1 1 8 0h4"/>',
+    onda: '<path d="M2 12c2-7 4-7 6 0s4 7 6 0 4-7 6 0 2 3 2 3"/>', medidor: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>', ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+    llave: '<path d="M14.5 6.5a4 4 0 1 0-5 5L3 18v3h3l1-2h2v-2h2l2.500-2.500a4 4 0 0 0 1-3.500"/>', archivo: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/>',
+    tabla: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>', chip: '<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>',
+    globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', flecha: '<path d="M9 5l7 7-7 7"/>', es: '<path d="M4 5h16v14H4zM4 9.500h16M4 14.500h16"/>', trad: '<path d="M4 5h9M8.500 3v2M6 5c0 5 3 8 6 9M12 5c-1 4-4 7-8 9"/><path d="M13 21l4-10 4 10M14.500 18h5"/>',
+    peso: '<path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/>', enlace: '<path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1"/><path d="M14 10a4 4 0 0 0-5.500 0l-3 3a4 4 0 0 0 5.500 5.500l1-1"/>',
+    aplic: '<path d="M4 20V10l8-6 8 6v10zM9 20v-6h6v6"/>', alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>', rel: '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 11l6-4M9 13l6 4"/>'
+  };
+  const ic = (n, cls) => '<svg class="' + (cls || "ico") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.info) + '</svg>';
+  function iconoDato(k, v) {
+    const t = (txt(k) + " " + txt(v)).toLowerCase();
+    if (/vida|horas|\d\s?h\b/.test(t)) return "reloj";
+    if (/tensi|voltaje|vds|vcc|vdd|vrrm|volt|\bv\b/.test(t) && !/vida/.test(t)) return "bolt";
+    if (/corriente|amper|\bid\b|\bif\b|ifsm|\ba\b/.test(t)) return "corriente";
+    if (/temperatura|°c|tj|tstg/.test(t) && !/vida/.test(t)) return "term";
+    if (/vida|h a|horas|tiempo|ns|µs/.test(t)) return "reloj";
+    if (/encapsulado|paquete|dip|to-|do-|sot|soic|qfn|dfn|caja|paso/.test(t)) return "caja";
+    if (/resistenc|rds|ω|mω|esr|impedanc/.test(t)) return "ohm";
+    if (/frecuenc|khz|mhz|hz|oscilad|reloj|pwm/.test(t)) return "onda";
+    if (/capacit|µf|μf|pf|nf/.test(t)) return "medidor";
+    if (/potencia|disip|watt|\bw\b/.test(t)) return "bolt";
+    return "ok";
+  }
   /* ---------- categorías: color e icono ---------- */
   const COL = { "MOSFET": "#b85418", "Transistor": "#a8791a", "Diodo": "#7a3fb0", "Capacitor": "#1c6fb5", "Regulador": "#0e7a5c", "Microcontrolador": "#2c4a9a", "Circuito integrado": "#3f6b8c", "Driver": "#b0357a", "Sensor": "#0b8b8b", "Triac / SCR": "#a33a2a", "Fuente conmutada": "#6b6a1f", "Balastro / Fuente": "#8a5a14", "Protección": "#6f7a1f", "Comunicación": "#1d7a9e", "Optoacoplador": "#5b4bb0", "Memoria": "#4b7a2a" };
   const ICO = {
@@ -280,8 +340,8 @@ window.CATALOGO = window.CATALOGO || [];
 
   /* ---------- tarjetas ---------- */
   const estadoTags = (h) => el("div", { class: "estado" },
-    h.traduccion ? el("span", { class: "ins ok", text: "Español completo" }) : null,
-    h.ficha ? el("span", { class: "ins fi", text: "Ficha en español" }) : null,
+    h.traduccion ? el("span", { class: "ins ok", html: ic("trad", "ico") + "Español completo" }) : null,
+    h.ficha ? el("span", { class: "ins fi", html: ic("es", "ico") + "Ficha en español" }) : null,
     el("span", { class: "ins", text: h.propia ? "Tu archivo" : (h.traduccion ? "Original en inglés" : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
   function tarjeta(h) {
     const c = colDe(h.categoria);
@@ -314,31 +374,47 @@ window.CATALOGO = window.CATALOGO || [];
 
   /* ---------- detalle ---------- */
   function abrirDetalle(id) {
-    const h = porId(id); if (!h) return; const ex = EXTRA[id] || {}, c = colDe(h.categoria), hoja = $("hojaDetalle");
-    const sec = (titulo, ...c) => el("section", { class: "sec" }, el("h3", { text: titulo }), c);
+    const h = porId(id); if (!h) return; const ex = EXTRA[id] || {}, hoja = $("hojaDetalle");
     const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }),
       el("div", { class: "etq", html: svgIco(h.categoria) + "<span></span>" }), el("h2", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }));
     cab.querySelector(".etq span").textContent = h.categoria || "Componente"; cab.querySelector(".etq svg").style.color = "#f0a070";
-    if ((h.especificaciones || []).length) cab.append(el("div", { class: "grandes" }, h.especificaciones.slice(0, 4).map(([k, v]) => el("div", { class: "grande" }, el("b", { text: v }), el("span", { text: k })))));
-    const docs = el("div", { class: "docs" },
-      h.traduccion ? el("button", { class: "pri", type: "button", text: "Hoja completa en español", onclick: () => abrirPdf(h.traduccion, h.parte + " · hoja completa en español") }) : null,
-      h.ficha ? el("button", { class: h.traduccion ? "" : "pri", type: "button", text: "Ficha resumen en español", onclick: () => abrirPdf(h.ficha, h.parte + " · ficha en español") }) : null,
-      el("button", { class: (h.traduccion || h.ficha) ? "" : "pri", type: "button", text: h.traduccion ? "Original (inglés)" : "Ver hoja de datos", onclick: () => abrirPdf(urlPdf(h), h.parte + " · original") }),
-      h.fuente && /^https?:\/\//.test(h.fuente) ? el("a", { class: "btn", href: h.fuente, target: "_blank", rel: "noopener noreferrer", text: "Sitio del fabricante" }) : null);
-    const cuerpo = el("div", { class: "dc" }, docs);
-    if (h.descripcion) cuerpo.append(sec("Qué es", el("p", { text: h.descripcion })));
-    if (ex.uso) cuerpo.append(el("section", { class: "sec uso" }, el("h3", { text: "En tus proyectos" }), el("p", { text: ex.uso })));
-    if ((h.especificaciones || []).length) cuerpo.append(sec("Datos clave", el("table", { class: "dt" }, h.especificaciones.map(([k, v]) => el("tr", {}, el("td", { text: k }), el("td", { text: v }))))));
-    if (ex.pq && ex.pines) { const svg = dibujo(ex.pq, ex.pines); if (svg) cuerpo.append(sec("Patillas y encapsulado " + ex.pq, el("div", { class: "pines" }, el("div", { html: svg }), el("ul", { class: "leyenda" }, ex.pines.map((p, i) => el("li", {}, el("b", { text: ex.pq === "AXIAL" ? (i ? "A" : "K") : i + 1 }), el("span", { text: p }))))))); }
-    if ((h.caracteristicas || []).length) cuerpo.append(sec("Características", el("ul", {}, h.caracteristicas.map((t) => el("li", { text: t })))));
-    if ((h.aplicaciones || []).length) cuerpo.append(sec("Aplicaciones típicas", el("ul", {}, h.aplicaciones.map((t) => el("li", { text: t })))));
-    if (ex.nota) cuerpo.append(el("section", { class: "sec nota" }, el("h3", { text: "Ten en cuenta" }), el("p", { text: ex.nota })));
-    const eq = (ex.eq || []).map(porId).filter(Boolean);
-    if (eq.length) cuerpo.append(sec("Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
+    if ((h.especificaciones || []).length) cab.append(el("div", { class: "grandes" }, h.especificaciones.slice(0, 4).map(([k, v]) => {
+      const g = el("div", { class: "grande" }, el("div", { class: "gi", html: ic(iconoDato(k, v), "ico") }), el("b", { text: v }), el("span", { text: k })); return g; })));
+    const esp = h.especificaciones || [], car = h.caracteristicas || [], apl = h.aplicaciones || [], eq = (ex.eq || []).map(porId).filter(Boolean);
+    const hayPines = ex.pq && ex.pines && dibujo(ex.pq, ex.pines);
+    const secc = (icn, titulo, ...c) => el("section", { class: "sec" }, el("h3", { html: ic(icn, "ico") + " " }), c);
+    const tituloIc = (icn, t) => { const e = el("h3", { class: "tt" }); e.innerHTML = ic(icn, "ico") + "<span></span>"; e.querySelector("span").textContent = " " + t; e.style.display = "flex"; e.style.alignItems = "center"; e.style.gap = "6px"; return e; };
+    const bloque = (icn, t, ...c) => el("section", { class: "sec" }, tituloIc(icn, t), c);
+    /* resumen */
+    const resumen = el("div", { class: "panel" });
+    if (h.descripcion) resumen.append(bloque("info", "Qué es", el("p", { text: h.descripcion })));
+    if (ex.uso) resumen.append(el("section", { class: "sec uso" }, tituloIc("aplic", "En tus proyectos"), el("p", { text: ex.uso })));
+    if (ex.nota) resumen.append(el("section", { class: "sec nota" }, tituloIc("alerta", "Ten en cuenta"), el("p", { text: ex.nota })));
+    if (eq.length) resumen.append(bloque("rel", "Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
     const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
-    if (meta) cuerpo.append(el("p", { class: "conteo", text: meta }));
-    if (h.propia) cuerpo.append(el("div", {}, el("button", { type: "button", text: "Eliminar de este navegador", onclick: () => eliminar(h) })));
-    hoja.replaceChildren(cab, cuerpo); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+    if (meta) resumen.append(el("p", { class: "conteo", text: meta }));
+    /* datos */
+    const datos = el("div", { class: "panel" });
+    if (esp.length) datos.append(bloque("tabla", "Datos clave", el("div", { class: "datos" }, esp.map(([k, v]) => el("div", { class: "dato" }, el("div", { class: "ic", html: ic(iconoDato(k, v), "ico") }), el("div", { class: "k", text: k }), el("div", { class: "v", text: v }))))));
+    if (car.length) datos.append(bloque("ok", "Características", el("ul", { class: "lista" }, car.map((t) => el("li", { html: ic("ok", "ico") + "<span></span>" })))));
+    if (apl.length) datos.append(bloque("llave", "Aplicaciones típicas", el("ul", { class: "lista apl" }, apl.map((t) => el("li", { html: ic("llave", "ico") + "<span></span>" })))));
+    datos.querySelectorAll(".lista").forEach((ul, i) => { const arr = ul.classList.contains("apl") ? apl : car; ul.querySelectorAll("li span").forEach((sp, j) => { sp.textContent = arr[j]; }); });
+    /* patillas */
+    const pines = el("div", { class: "panel" });
+    if (hayPines) pines.append(bloque("chip", "Patillas y encapsulado " + ex.pq, el("div", { class: "pines" }, el("div", { html: dibujo(ex.pq, ex.pines) }), el("ul", { class: "leyenda" }, ex.pines.map((p, i) => el("li", {}, el("b", { text: ex.pq === "AXIAL" ? (i ? "A" : "K") : i + 1 }), el("span", { text: p })))))));
+    /* documentos */
+    const docItem = (icn, titulo, sub, onclick, cls) => el("button", { class: "doc " + (cls || ""), type: "button", onclick }, el("div", { class: "ic", html: ic(icn, "ico") }), el("div", {}, el("b", { text: titulo }), el("span", { class: "s", text: sub })), el("span", { class: "go", html: ic("flecha", "ico") }));
+    const docs = el("div", { class: "panel" }, bloque("archivo", "Documentos", el("div", { class: "docs-g" },
+      h.traduccion ? docItem("trad", "Hoja completa en español", "El documento original traducido, con el mismo diseño" + (h.paginas ? " · " + h.paginas + " págs." : ""), () => abrirPdf(h.traduccion, h.parte + " · hoja completa en español"), "es") : null,
+      h.ficha ? docItem("es", "Ficha resumen en español", "Una página con lo esencial: datos, características y usos", () => abrirPdf(h.ficha, h.parte + " · ficha en español"), h.traduccion ? "" : "es") : null,
+      docItem("globo", h.traduccion ? "Original en inglés" : "Hoja de datos original", "Tal como la publica el fabricante", () => abrirPdf(urlPdf(h), h.parte + " · original"), (!h.traduccion && !h.ficha) ? "es" : ""),
+      h.fuente && /^https?:\/\//.test(h.fuente) ? el("a", { class: "btn doc", href: h.fuente, target: "_blank", rel: "noopener noreferrer" }, el("div", { class: "ic", html: ic("enlace", "ico") }), el("div", {}, el("b", { text: "Sitio del fabricante" }), el("span", { class: "s", text: h.fabricante || "" })), el("span", { class: "go", html: ic("flecha", "ico") })) : null)));
+    if (h.propia) docs.append(el("div", {}, el("button", { type: "button", text: "Eliminar de este navegador", onclick: () => eliminar(h) })));
+    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["pines", "chip", "Patillas", pines, 0], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + 1]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
+    const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
+    defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = ic(icn, "ico") + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
+    hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : "resumen"); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
   }
   function cerrarDetalle() { $("detalle").hidden = true; document.body.style.overflow = ""; }
   $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) cerrarDetalle(); });
