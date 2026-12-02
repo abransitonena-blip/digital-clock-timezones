@@ -6,6 +6,11 @@ B = json.load(open(docf)); mem = json.load(open(memf))
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"; FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 fr = pymupdf.Font(fontfile=FR); fb = pymupdf.Font(fontfile=FB)
 doc = pymupdf.open(src); falt = 0
+for _p in doc:
+    _mb = _p.mediabox; _cb = _p.cropbox
+    if _p.rotation == 0 and (_cb.y0 < _mb.y0 - 0.1 or _cb.y1 > _mb.y1 + 0.1 or _cb.x0 < _mb.x0 - 0.1 or _cb.x1 > _mb.x1 + 0.1):
+        _r = pymupdf.Rect(max(_cb.x0, _mb.x0), max(_cb.y0, _mb.y0), min(_cb.x1, _mb.x1), min(_cb.y1, _mb.y1))
+        _p.set_cropbox(_r)
 def rgb(c): return ((c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255)
 for pn, page in enumerate(doc):
     page.insert_font(fontname="LR", fontfile=FR); page.insert_font(fontname="LB", fontfile=FB)
@@ -42,7 +47,7 @@ for pn, page in enumerate(doc):
             f = fb if b["bold"] else fr; size = b["size"]; rot = 90 if dr[1] < 0 else 270
             largo = bb[3] - bb[1]; w1 = f.text_length(es, fontsize=size)
             if w1 > largo * 1.12: size = max(size * largo * 1.12 / w1, size * 0.5)
-            r = pymupdf.Rect(bb[0] - 1, bb[1] - (w1 * size / size - largo) / 2 if False else bb[1] - 2, bb[2] + 2, bb[3] + 2)
+            r = pymupdf.Rect(bb[0] - 1, bb[1] - (w1 * size / size - largo) / 2 if False else bb[1] - 2, bb[2] + 2, bb[3] + size * 0.5)
             page.insert_textbox(r, es, fontname=("LB" if b["bold"] else "LR"), fontfile=(FB if b["bold"] else FR), fontsize=size, color=rgb(b["color"]), rotate=rot, align=1)
             continue
         f = fb if b["bold"] else fr; fn = "LB" if b["bold"] else "LR"; size = b["size"]; r = pymupdf.Rect(bb)
@@ -62,12 +67,12 @@ for pn, page in enumerate(doc):
                         if o[0] >= bb[2] - 1: lib_r = min(lib_r, o[0] - 1)
                 disp = 2 * min(cx - lib_l, lib_r - cx); disp = max(disp, bb[2] - bb[0])
                 if w1 > disp: size = max(size * disp / w1, size * 0.55); w1 = f.text_length(es, fontsize=size)
-                r = pymupdf.Rect(cx - w1 / 2 - 1, bb[1] - 1, cx + w1 / 2 + 1, bb[3] + 2)
+                r = pymupdf.Rect(cx - w1 / 2 - 1, bb[1] - 1, cx + w1 / 2 + 1, bb[3] + size * 0.5)
                 page.insert_textbox(r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=size, color=col, align=1)
                 continue
             ancho = max(bb[2] - bb[0], min(w1 + 1, libre - bb[0]))
             if w1 > ancho: size = max(size * ancho / w1, size * 0.55)
-            r = pymupdf.Rect(bb[0], bb[1] - 1, bb[0] + max(ancho, f.text_length(es, fontsize=size)) + 1, bb[3] + 2)
+            r = pymupdf.Rect(bb[0], bb[1] - 1, bb[0] + max(ancho, f.text_length(es, fontsize=size)) + 1, bb[3] + size * 0.5)
             rc = page.insert_textbox(r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=size, color=col, align=0)
         else:
             s = size
