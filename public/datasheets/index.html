@@ -244,6 +244,8 @@ window.CATALOGO = window.CATALOGO || [];
     "24lc256": { pq: "DIP", pines: ["A0", "A1", "A2", "VSS (GND)", "SDA", "SCL", "WP", "VCC"], eq: [] },
     "uln2003a": { pq: "DIP", pines: ["Entrada 1", "Entrada 2", "Entrada 3", "Entrada 4", "Entrada 5", "Entrada 6", "Entrada 7", "GND", "COM (diodos)", "Salida 7", "Salida 6", "Salida 5", "Salida 4", "Salida 3", "Salida 2", "Salida 1"], eq: ["tip120"], nota: "Maneja motores paso a paso pequeños y relevadores desde un microcontrolador." },
     "sn74hc595": { pq: "DIP", pines: ["QB", "QC", "QD", "QE", "QF", "QG", "QH", "GND", "QH′ (serie)", "SRCLR", "SRCLK", "RCLK", "OE̅", "SER (datos)", "QA", "VCC"], eq: [] },
+    "74hc14-philips": { pq: "DIP", pines: ["1A (entrada)", "1Y (salida)", "2A (entrada)", "2Y (salida)", "3A (entrada)", "3Y (salida)", "GND (0 V)", "4Y (salida)", "4A (entrada)", "5Y (salida)", "5A (entrada)", "6Y (salida)", "6A (entrada)", "VCC"], nota: "Las salidas son inversoras: entrada alta, salida baja. La histéresis Schmitt evita rebotes con señales lentas.", eq: ["sn74hc14"] },
+    "sn74hc14": { pq: "DIP", pines: ["1A (entrada)", "1Y (salida)", "2A (entrada)", "2Y (salida)", "3A (entrada)", "3Y (salida)", "GND (0 V)", "4Y (salida)", "4A (entrada)", "5Y (salida)", "5A (entrada)", "6Y (salida)", "6A (entrada)", "VCC"], eq: ["74hc14-philips"] },
     "tsop382": { uso: "Equivale al receptor VS1838B (38 kHz) del control remoto IR del proyecto.", eq: ["tcrt5000"] },
     "atmega328p": { uso: "Cerebro del cabezal en la placa AP-0.1 (chip suelto).", eq: ["atmega2560", "atmega32u4", "attiny85"] },
     "esp32-c3": { uso: "Controlador con Wi-Fi de la placa AP-0.2 (app web y actualización OTA).", eq: ["esp32", "esp8266"] },
