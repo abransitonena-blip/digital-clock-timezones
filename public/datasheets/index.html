@@ -158,6 +158,18 @@
   .refc button .ic svg { width: 20px; height: 20px; }
   .refc b { font-family: var(--mono); display: block; }
   .refc span.s { color: var(--suave); font-size: .82rem; }
+  .fotocaja { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: #000; }
+  .fotocaja img { display: block; width: 100%; height: auto; }
+  .punto { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--cobre); color: #fff; border: 2px solid #fff; font: 700 .75rem var(--mono); padding: 0; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .punto[aria-pressed="true"] { background: var(--placa); transform: translate(-50%, -50%) scale(1.25); z-index: 2; }
+  .puntoinfo { background: var(--panel); border: 1px solid var(--placa); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+  .puntoinfo b { font-family: var(--mono); }
+  .ptos { margin-top: 6px; }
+  .ptos .lbtn { width: 100%; text-align: left; display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 10px; }
+  .miniaturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .miniaturas figure { margin: 0; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+  .miniaturas img { width: 100%; height: 90px; object-fit: cover; display: block; }
+  .miniaturas figcaption { padding: 6px 8px; font-size: .78rem; color: var(--suave); }
   /* visor */
   #visor { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
   #visor header { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--linea); }
@@ -300,7 +312,7 @@ window.CATALOGO = window.CATALOGO || [];
     return "ok";
   }
   /* ---------- categorías: color e icono ---------- */
-  const COL = { "Equipo": "#9a3b1f", "MOSFET": "#b85418", "Transistor": "#a8791a", "Diodo": "#7a3fb0", "Capacitor": "#1c6fb5", "Regulador": "#0e7a5c", "Microcontrolador": "#2c4a9a", "Circuito integrado": "#3f6b8c", "Driver": "#b0357a", "Sensor": "#0b8b8b", "Triac / SCR": "#a33a2a", "Fuente conmutada": "#6b6a1f", "Balastro / Fuente": "#8a5a14", "Protección": "#6f7a1f", "Comunicación": "#1d7a9e", "Optoacoplador": "#5b4bb0", "Memoria": "#4b7a2a" };
+  const COL = { "Tarjeta": "#2c7a3f", "Equipo": "#9a3b1f", "MOSFET": "#b85418", "Transistor": "#a8791a", "Diodo": "#7a3fb0", "Capacitor": "#1c6fb5", "Regulador": "#0e7a5c", "Microcontrolador": "#2c4a9a", "Circuito integrado": "#3f6b8c", "Driver": "#b0357a", "Sensor": "#0b8b8b", "Triac / SCR": "#a33a2a", "Fuente conmutada": "#6b6a1f", "Balastro / Fuente": "#8a5a14", "Protección": "#6f7a1f", "Comunicación": "#1d7a9e", "Optoacoplador": "#5b4bb0", "Memoria": "#4b7a2a" };
   const ICO = {
     "MOSFET": '<path d="M5 4v16M9 6v3M9 10.5v3M9 15v3M9 7.5h6V3M9 16.5h6v4M9 12h3"/>',
     "Transistor": '<circle cx="13" cy="12" r="8"/><path d="M4 12h6M10 7v10M10 10l6-4M10 14l6 4"/>',
@@ -317,6 +329,7 @@ window.CATALOGO = window.CATALOGO || [];
     "Protección": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/>',
     "Comunicación": '<path d="M4 8h16M4 16h16M8 4v16M16 4v16"/>',
     "Optoacoplador": '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 9v6M8 12h4M15 10l3 2-3 2"/>',
+    "Tarjeta": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4v4H7zM14 9h3M14 13h3M7 16h10"/>',
     "Equipo": '<path d="M5 21h14M8 21v-4h8v4"/><circle cx="12" cy="9" r="4.500"/><path d="M12 4V2M6.500 3.500L8 5M17.500 3.500L16 5"/>',
     "Memoria": '<rect x="4" y="7" width="16" height="10" rx="1"/><path d="M8 7v10M12 7v10M16 7v10"/>'
   };
@@ -361,7 +374,7 @@ window.CATALOGO = window.CATALOGO || [];
   const estadoTags = (h) => el("div", { class: "estado" },
     h.traduccion ? el("span", { class: "ins ok", html: ic("trad", "ico") + "Español completo" }) : null,
     h.ficha ? el("span", { class: "ins fi", html: ic("es", "ico") + "Ficha en español" }) : null,
-    el("span", { class: "ins", text: h.categoria === "Equipo" ? (h.pendiente ? "Ficha por completar" : "Equipo") : h.propia ? "Tu archivo" : (h.traduccion ? "Original en inglés" : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
+    el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? "Original en inglés" : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
   function tarjeta(h) {
     const c = colDe(h.categoria);
     const foto = el("div", { class: "foto" }, h.imagen ? el("img", { src: h.imagen, alt: "", loading: "lazy" }) : el("div", { class: "vac", html: svgIco(h.categoria) }),
@@ -372,10 +385,11 @@ window.CATALOGO = window.CATALOGO || [];
       foto, el("div", { class: "cuerpo" }, el("h2", { class: "parte", text: h.parte }), el("p", { class: "nom", text: h.nombre || "" }), mini, estadoTags(h)));
     t.style.setProperty("--c", c); return t;
   }
+  const tipoDe = (h) => h.categoria === "Equipo" ? "eq" : h.categoria === "Tarjeta" ? "tar" : "comp";
   function render() {
-    const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || ((h.categoria === "Equipo") === (modo === "eq"))), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
+    const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
     const cuenta = {}; lista.forEach((h) => { cuenta[h.categoria || "Otros"] = (cuenta[h.categoria || "Otros"] || 0) + 1; });
-    const nEq = todos.filter((h) => h.categoria === "Equipo").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq], ["eq", "Equipo", "Equipos", nEq], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
+    const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
     const chips = $("chips"); chips.replaceChildren(chip("", "Todas", lista.length, "#56645f"), ...Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es")).map((k) => chip(k, k, cuenta[k], colDe(k))));
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
@@ -385,7 +399,7 @@ window.CATALOGO = window.CATALOGO || [];
     v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
     $("rejilla").replaceChildren(...v.map(tarjeta)); $("vacio").hidden = v.length > 0;
     $("conteo").textContent = v.length + " de " + lista.length + " hojas";
-    const comp = todos.filter((h) => h.categoria !== "Equipo"); $("cifras").replaceChildren(...[[comp.length, "hojas"], [comp.filter((h) => h.traduccion).length, "traducidas completas"], [todos.filter((h) => h.categoria === "Equipo").length, "equipos"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
+    const comp = todos.filter((h) => tipoDe(h) === "comp"); $("cifras").replaceChildren(...[[comp.length, "hojas"], [comp.filter((h) => h.traduccion).length, "traducidas completas"], [todos.length - comp.length, "equipos y tarjetas"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
   }
   function chip(valor, texto, n, color) {
     const b = el("button", { class: "chip", type: "button", "aria-pressed": String((render.cat || "") === valor), onclick: () => { render.cat = valor; render(); } }, el("i"), texto, el("small", { text: n }));
@@ -398,7 +412,7 @@ window.CATALOGO = window.CATALOGO || [];
     const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }),
       el("div", { class: "etq", html: svgIco(h.categoria) + "<span></span>" }), el("h2", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }));
     cab.querySelector(".etq span").textContent = h.categoria || "Componente"; cab.querySelector(".etq svg").style.color = "#f0a070";
-    if ((h.especificaciones || []).length) cab.append(el("div", { class: "grandes" }, h.especificaciones.slice(0, 4).map(([k, v]) => {
+    const gr = (h.especificaciones || []).filter(([k, v]) => txt(v).length <= 18).slice(0, 4); if (gr.length) cab.append(el("div", { class: "grandes" }, gr.map(([k, v]) => {
       const g = el("div", { class: "grande" }, el("div", { class: "gi", html: ic(iconoDato(k, v), "ico") }), el("b", { text: v }), el("span", { text: k })); return g; })));
     const esp = h.especificaciones || [], car = h.caracteristicas || [], apl = h.aplicaciones || [], eq = (ex.eq || []).map(porId).filter(Boolean);
     const hayPines = ex.pq && ex.pines && dibujo(ex.pq, ex.pines);
@@ -423,22 +437,33 @@ window.CATALOGO = window.CATALOGO || [];
     /* patillas */
     const pines = el("div", { class: "panel" });
     if (hayPines) pines.append(bloque("chip", "Patillas y encapsulado " + ex.pq, el("div", { class: "pines" }, el("div", { html: dibujo(ex.pq, ex.pines) }), el("ul", { class: "leyenda" }, ex.pines.map((p, i) => el("li", {}, el("b", { text: ex.pq === "AXIAL" ? (i ? "A" : "K") : i + 1 }), el("span", { text: p })))))));
+    /* foto con puntos */
+    const fotoP = el("div", { class: "panel" });
+    if (h.foto && (h.puntos || []).length) {
+      const caja = el("div", { class: "fotocaja" }, el("img", { src: h.foto, alt: "Foto de la tarjeta " + h.parte })), info = el("div", { class: "puntoinfo", hidden: true }), ul = el("ul", { class: "leyenda ptos" }), btns = [];
+      const sel = (i) => { const p = h.puntos[i]; btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+        info.replaceChildren(el("div", {}, el("b", { text: (i + 1) + " · " }), p.t), el("p", { text: p.d || "" }), p.ref && porId(p.ref) ? el("button", { class: "pri", type: "button", text: "Ver hoja de datos: " + porId(p.ref).parte, onclick: () => abrirDetalle(p.ref) }) : null); info.hidden = false; };
+      h.puntos.forEach((p, i) => { const b = el("button", { class: "punto", type: "button", "aria-label": p.t, "aria-pressed": "false", text: String(i + 1), onclick: () => sel(i) }); b.style.left = p.x + "%"; b.style.top = p.y + "%"; btns.push(b); caja.append(b);
+        ul.append(el("li", {}, el("button", { class: "lbtn", type: "button", onclick: () => sel(i) }, el("b", { text: i + 1 }), el("span", { text: p.t })))); });
+      fotoP.append(bloque("info", "Toca un punto para ver qué es", caja), info, bloque("tabla", "Lo que se identifica en la foto", ul));
+      if ((h.fotos || []).length) fotoP.append(bloque("chip", "Acercamientos", el("div", { class: "miniaturas" }, h.fotos.map((f) => el("figure", {}, el("img", { src: f.src, alt: f.t, loading: "lazy" }), el("figcaption", { text: f.t }))))));
+    }
     /* documentos */
     const docItem = (icn, titulo, sub, onclick, cls) => el("button", { class: "doc " + (cls || ""), type: "button", onclick }, el("div", { class: "ic", html: ic(icn, "ico") }), el("div", {}, el("b", { text: titulo }), el("span", { class: "s", text: sub })), el("span", { class: "go", html: ic("flecha", "ico") }));
     const docs = el("div", { class: "panel" }, bloque("archivo", "Documentos", el("div", { class: "docs-g" },
       h.traduccion ? docItem("trad", "Hoja completa en español", "El documento original traducido, con el mismo diseño" + (h.paginas ? " · " + h.paginas + " págs." : ""), () => abrirPdf(h.traduccion, h.parte + " · hoja completa en español"), "es") : null,
       h.ficha ? docItem("es", "Ficha resumen en español", "Una página con lo esencial: datos, características y usos", () => abrirPdf(h.ficha, h.parte + " · ficha en español"), h.traduccion ? "" : "es") : null,
-      (h.archivo || h.propia) ? docItem("globo", h.traduccion ? "Original en inglés" : (h.categoria === "Equipo" ? "Manual del equipo" : "Hoja de datos original"), h.categoria === "Equipo" ? "El PDF que subiste" : "Tal como la publica el fabricante", () => abrirPdf(urlPdf(h), h.parte + " · original"), (!h.traduccion && !h.ficha) ? "es" : "") : null,
-      (!h.archivo && !h.propia && !h.traduccion && !h.ficha) ? el("div", { class: "vacio-doc" }, el("p", { text: "Todavía no hay documentos de este equipo. Sube su manual, esquema o ficha en PDF y quedará guardado en este navegador." }), el("button", { class: "pri", type: "button", text: "＋ Agregar manual o ficha (PDF)", onclick: () => { cerrarDetalle(); abrirAgregar("Equipo", h.fabricante, h.parte); } })) : null,
+      (h.archivo || h.propia) ? docItem("globo", h.traduccion ? "Original en inglés" : (h.categoria === "Equipo" || h.categoria === "Tarjeta" ? "Documento" : "Hoja de datos original"), (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? "El PDF que subiste" : "Tal como la publica el fabricante", () => abrirPdf(urlPdf(h), h.parte + " · original"), (!h.traduccion && !h.ficha) ? "es" : "") : null,
+      (!h.archivo && !h.propia && !h.traduccion && !h.ficha) ? el("div", { class: "vacio-doc" }, el("p", { text: "Todavía no hay documentos de esta ficha. Sube el manual, el esquema o una hoja en PDF y quedará guardado en este navegador." }), el("button", { class: "pri", type: "button", text: "＋ Agregar manual o ficha (PDF)", onclick: () => { cerrarDetalle(); abrirAgregar(h.categoria, h.fabricante, h.parte); } })) : null,
       h.fuente && /^https?:\/\//.test(h.fuente) ? el("a", { class: "btn doc", href: h.fuente, target: "_blank", rel: "noopener noreferrer" }, el("div", { class: "ic", html: ic("enlace", "ico") }), el("div", {}, el("b", { text: "Sitio del fabricante" }), el("span", { class: "s", text: h.fabricante || "" })), el("span", { class: "go", html: ic("flecha", "ico") })) : null)));
     if (h.propia) docs.append(el("div", {}, el("button", { type: "button", text: "Eliminar de este navegador", onclick: () => eliminar(h) })));
     const comps = el("div", { class: "panel" }); const cr = (h.componentes || []).map(porId).filter(Boolean);
-    if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
-    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["pines", "chip", "Patillas", pines, 0], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: h.compNota || "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
+    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length], ["pines", "chip", "Patillas", pines, 0], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
     const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
-    defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = ic(icn, "ico") + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
-    hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : "resumen"); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+    defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
+    hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : (h.foto ? "foto" : "resumen")); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
   }
   function cerrarDetalle() { $("detalle").hidden = true; document.body.style.overflow = ""; }
   $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) cerrarDetalle(); });
