@@ -6,7 +6,7 @@
 </head>
 <body>
 <script src="catalog.js"></script>
-<title>Biblioteca de Hojas de Datos</title>
+<title>DATASHEET AP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -37,6 +37,9 @@
   input, select { font: inherit; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 9px 12px; width: 100%; }
   header.top { background: var(--tinta); color: var(--bg); }
   .cabeza { padding-block: 26px 22px; display: grid; gap: 18px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .logoh { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logoh img { height: 104px; width: auto; flex: 0 0 auto; }
   .marca { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; }
   h1 { margin: 0; font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
   .lema { margin: 6px 0 0; max-width: 56ch; opacity: .75; }
@@ -170,6 +173,23 @@
   .miniaturas figure { margin: 0; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
   .miniaturas img { width: 100%; height: 90px; object-fit: cover; display: block; }
   .miniaturas figcaption { padding: 6px 8px; font-size: .78rem; color: var(--suave); }
+  .tsis { cursor: pointer; text-align: left; padding: 0; }
+  .tsis .cuerpo { padding: 16px; }
+  .tsis .gic { width: 46px; height: 46px; border-radius: 12px; background: var(--cobre-suave); color: var(--cobre); display: grid; place-items: center; }
+  .tsis .gic svg { width: 28px; height: 28px; }
+  .tsis h2 { margin: 6px 0 2px; font-size: 1.1rem; }
+  .flujo { display: grid; gap: 0; }
+  .fbloque { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+  .fbloque h4 { margin: 0; display: flex; gap: 10px; align-items: center; font-size: 1rem; }
+  .fbloque h4 .n { background: var(--cobre); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 700 .8rem var(--mono); flex: 0 0 auto; }
+  .fbloque p { margin: 0; color: var(--suave); font-size: .92rem; }
+  .fflecha { display: grid; place-items: center; color: var(--cobre); height: 26px; }
+  .fflecha svg { width: 22px; height: 22px; transform: rotate(90deg); }
+  .fcomps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fcomps button { font-family: var(--mono); font-size: .8rem; padding: 4px 9px; border-radius: 8px; }
+  .fcomps .falta { font-size: .78rem; padding: 4px 9px; border-radius: 8px; background: var(--hielo); color: var(--suave); }
+  .fuentes a { color: var(--cobre); overflow-wrap: anywhere; }
+  .fuentes li { margin: 3px 0; }
   /* visor */
   #visor { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
   #visor header { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--linea); }
@@ -196,8 +216,7 @@
 <header class="top"><div class="caja cabeza">
   <div class="marca">
     <div>
-      <h1>Biblioteca de hojas de datos</h1>
-      <p class="lema">Componentes de tus placas, balastros, capacitores y cabezales móviles. Cada uno con su hoja original, una ficha en español y, donde ya está lista, la traducción completa.</p>
+      <div class="logoh"><img src="img/logo-datasheet-ap.png" alt="DATASHEET AP"><div><h1 class="sr">DATASHEET AP</h1><p class="lema">Biblioteca de hojas de datos de componentes, tarjetas y equipos: balastros, fuentes de alimentación y cabezales móviles. Cada una con su hoja original, una ficha en español y, donde ya está lista, la traducción completa.</p></div></div>
     </div>
     <div class="cifras" id="cifras"></div>
   </div>
@@ -206,11 +225,13 @@
   <div class="fila">
     <input id="q" type="search" placeholder="Buscar: parte, balastro, DMX, capacitor, MOSFET…" aria-label="Buscar">
     <select id="fFab" aria-label="Fabricante"><option value="">Todos los fabricantes</option></select>
+    <select id="fPaq" aria-label="Encapsulado"><option value="">Todos los encapsulados</option></select>
     <select id="orden" aria-label="Orden"><option value="parte">Orden: número de parte</option><option value="trad">Traducidas primero</option><option value="pag">Menos páginas primero</option></select>
     <label class="interr"><input type="checkbox" id="soloEs"> Solo traducción completa</label>
     <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
   </div>
   <div class="modos" id="modos" role="group" aria-label="Tipo de ficha"></div>
+  <div class="chips" id="sistemas" role="group" aria-label="Sistema"></div>
   <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
 </div></div>
 <main class="caja">
@@ -385,15 +406,94 @@ window.CATALOGO = window.CATALOGO || [];
       foto, el("div", { class: "cuerpo" }, el("h2", { class: "parte", text: h.parte }), el("p", { class: "nom", text: h.nombre || "" }), mini, estadoTags(h)));
     t.style.setProperty("--c", c); return t;
   }
+
+  /* ---------- guías de sistemas ---------- */
+  const SISTEMAS = [
+    { id: "balastro", icono: "Balastro / Fuente", nombre: "Balastro electrónico para lámpara de descarga (tipo 7R)",
+      resumen: "Alimenta y enciende una lámpara de descarga de alta intensidad (HID), como las 7R de los cabezales tipo beam.",
+      descripcion: "Las notas de aplicación de ST describen la arquitectura habitual: un corrector del factor de potencia (PFC) elevador en modo de transición, un inversor de medio puente que maneja la lámpara con una onda cuadrada de baja frecuencia y un ignitor que da los pulsos de alta tensión del encendido, solo durante la ventana de arranque. La estructura exacta de tu equipo se confirma con su esquema.",
+      bloques: [
+        { n: "Entrada y protección", t: "Fusible, varistor, filtro EMI y puente rectificador que convierten la red en CC.", c: ["1n4001", "1n5408"], f: ["Fusible, varistor y filtro EMI (sin hoja)"] },
+        { n: "PFC elevador en modo de transición", t: "Corrige el factor de potencia y entrega un bus de CC estable. Se usa un controlador PFC más un MOSFET de potencia.", c: ["l6562", "irf840"], f: [] },
+        { n: "Bus de CC: capacitores", t: "Capacitores electrolíticos de alta tensión para el bus y de película para filtrado y conmutación.", c: ["vishay-28341", "vishay-28342", "vishay-26022", "vishay-26021"], f: [] },
+        { n: "Inversor de medio puente", t: "Driver de compuerta y MOSFET que generan la onda cuadrada de baja frecuencia para la lámpara. El L6574 está pensado para fluorescentes y aparece junto al PFC L6561 en la nota AN993.", c: ["l6385e", "ucc27524", "irf840", "l6574"], f: ["IR2153 (no se pudo bajar)"] },
+        { n: "Ignitor", t: "Genera los pulsos de alta tensión para encender la lámpara y solo actúa durante la ventana de arranque. Los tiristores y triacs listados son opciones habituales para conmutar; no están confirmados en tu equipo.", c: ["bta16", "t405"], f: ["MOC3021 (no se pudo bajar)"] },
+        { n: "Control y alimentación auxiliar", t: "Un microcontrolador o un controlador dedicado vigila corriente, tensión y temporización. El diseño de 250 W de ST usa microcontrolador y drivers separados.", c: ["m0518", "atmega328p"], f: [] }
+      ],
+      fuentes: [["ST AN3372: balastro digital HID de 70 W", "https://www.st.com/resource/en/application_note/an3372-stevalilh004v1-70-w-hid-digital-ballast--stmicroelectronics.pdf"], ["ST: balastro electrónico de 250 W para halogenuro metálico", "https://www.st.com/resource/en/application_note/cd00192161-250-w-hid-metal-halide-electronic-ballast-stmicroelectronics.pdf"], ["ST AN993: balastro con PFC usando L6574 y L6561", "https://st.com/resource/en/application_note/an993-electronic-ballast-with-pfc-using-l6574-and-l6561-stmicroelectronics.pdf"], ["Patente: circuito ignitor para lámpara HID", "https://patents.google.com/patent/US7982405B2/de"]] },
+    { id: "fuente", icono: "Fuente conmutada", nombre: "Fuente de alimentación conmutada aislada (flyback)",
+      resumen: "Convierte la red en las tensiones bajas que usan la main, los motores y la ventilación.",
+      descripcion: "Según TI, DigiKey y otras notas de aplicación, la estructura típica es: entrada con protección y filtro EMI, puente rectificador, un MOSFET que el controlador PWM conmuta, transformador flyback, rectificación y filtrado de salida, y realimentación con TL431 y optoacoplador que cruza el aislamiento.",
+      bloques: [
+        { n: "Entrada, filtro EMI y puente rectificador", t: "Protege la entrada y convierte la red en un bus de CC de alta tensión.", c: ["1n4001", "1n5408"], f: ["Fusible, varistor, filtro EMI y puente 2W10 (sin hoja)"] },
+        { n: "Controlador PWM de modo corriente", t: "Fija la conmutación y las protecciones; mide la corriente en una resistencia en la fuente del MOSFET. En operación se alimenta de un devanado auxiliar del transformador.", c: ["uc3842", "uc3845", "tl494"], f: [] },
+        { n: "MOSFET de potencia y transformador flyback", t: "El MOSFET conmuta la corriente del primario; el transformador guarda energía y la entrega al secundario.", c: ["irf840", "irf540n"], f: ["Transformador (sin hoja)"] },
+        { n: "Realimentación: TL431 y optoacoplador", t: "El TL431 mide la tensión de salida y el optoacoplador lleva la señal al controlador a través del aislamiento. Hay que revisar el CTR del optoacoplador con tolerancia, temperatura y envejecimiento.", c: ["tl431"], f: ["Optoacoplador PC817/EL817 (sin hoja)"] },
+        { n: "Rectificación y filtrado de salida", t: "Diodos Schottky y capacitores electrolíticos de baja impedancia (ESR) que suavizan la salida.", c: ["1n5819", "vishay-28321", "vishay-28323", "vishay-28316", "vishay-28402"], f: [] },
+        { n: "Reguladores y convertidores secundarios", t: "Bajan y estabilizan a 12 V, 5 V o 3.3 V para la electrónica de control.", c: ["lm2596", "lm2576", "mc34063", "l78xx", "mc7800", "ld1117", "lm1117", "lm317"], f: [] },
+        { n: "Protección", t: "Supresores de transitorios y fusibles rearmables en las salidas de baja tensión.", c: ["smbj", "mf-r"], f: [] }
+      ],
+      fuentes: [["TI SLUP398: diseño de fuentes conmutadas", "https://www.ti.com/seclit/ml/slup398/slup398.pdf"], ["DigiKey: fuente aislada con topología flyback", "https://www.digikey.com/en/articles/design-switch-mode-power-supply-isolated-flyback-topology"], ["Hackster: fuente flyback de 12 V con ICE3BS02", "https://www.hackster.io/robertfletcher1582/an-isolated-12v-flyback-power-supply-using-infineon-ice3bs02-2e80dc"], ["ASME: cómo funcionan las fuentes conmutadas, bloque por bloque", "https://www.asme.org/topics-resources/content/how-to-switch-mode-power-supplies-work%2C-block-by-block"]] },
+    { id: "cabezal", icono: "Equipo", nombre: "Cabezal móvil (tipo beam con lámpara 7R)",
+      resumen: "Reúne fuente, balastro, tarjeta principal, motores y sensores. Enlaza lo que ya está en la biblioteca.",
+      descripcion: "Los fabricantes suelen separar las placas de cabeza, pantalla y driver (Elation, por ejemplo, las lista por separado). Esta guía no es el esquema de ningún modelo concreto: agrupa por función las hojas de datos de la biblioteca y lo que se leyó en tu main HY-M10.",
+      bloques: [
+        { n: "Fuente de alimentación", t: "Entrega las tensiones bajas del equipo.", c: [], f: [], guia: "fuente" },
+        { n: "Balastro e ignitor", t: "Alimenta y enciende la lámpara de descarga.", c: [], f: [], guia: "balastro" },
+        { n: "Tarjeta principal (main)", t: "En tu main HY-M10: microcontrolador Nuvoton M0518LD2AE con cristal de 12 MHz, un 74HC14 y la fuente reductora local.", c: ["main-hy-m10", "m0518", "74hc14-philips", "sn74hc14"], f: [] },
+        { n: "Entrada de control DMX512 (RS-485)", t: "Transceptor diferencial que recibe el DMX de la consola.", c: ["sn75176b"], f: ["MAX485 (el sitio del fabricante bloquea la descarga)"] },
+        { n: "Motores paso a paso", t: "Mueven pan, tilt, prisma, gobos y color. En tu main hay siete chips «MT2408» de 20 pines junto a los conectores; según tu observación son los que controlan los motores.", c: ["a4988", "drv8825", "drv8833", "l298", "l297", "uln2003a"], f: ["MT2408 (no se encontró hoja de datos)"] },
+        { n: "Sensores de posición (origen)", t: "Interruptores ópticos de ranura, sensores Hall o reflectivos indican la posición inicial. Los rótulos X_HRS, Y_HRS y HR1(S) a HR4(S) de tu main podrían corresponder a esto; no está confirmado.", c: ["tcst2103", "a3144", "tcrt5000"], f: [] },
+        { n: "Temperatura y ventilación", t: "Sensores de temperatura y ventiladores que protegen el equipo.", c: ["lm35"], f: [] }
+      ],
+      fuentes: [["Elation: placa de pantalla de un cabezal Platinum Beam (ejemplo de placas separadas)", "https://www.fullcompass.com/prod/536720-elation-210011776v20-platinum-beam-display-pcb-assembly"], ["Guía de usuario BEAM-1800 (cabezal con lámpara de descarga)", "https://www.techfak.uni-bielefeld.de/csra/rc/_downloads/BEAM1800.pdf"]] }
+  ];
+  const idsDeSistema = (sid) => { const s = SISTEMAS.find((x) => x.id === sid); return new Set(s ? s.bloques.flatMap((b) => b.c) : []); };
+  function paqueteDe(h) {
+    const e = EXTRA[h.id] && EXTRA[h.id].pq; if (e) return e === "AXIAL" ? "Axial (DO-41)" : e;
+    const f = (h.especificaciones || []).find(([k]) => /encapsulado/i.test(k)); if (!f) return "";
+    return txt(f[1]).split(/[ ,(/]/)[0].toUpperCase();
+  }
+  function tarjetaSistema(sx) {
+    const n = new Set(sx.bloques.flatMap((b) => b.c)); const ok = [...n].filter((i) => porId(i)).length;
+    const t = el("div", { class: "tarjeta tsis", tabindex: "0", role: "button", "aria-label": "Abrir guía: " + sx.nombre, onclick: () => abrirGuia(sx.id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirGuia(sx.id); } } },
+      el("div", { class: "cuerpo" }, el("div", { class: "gic", html: svgIco(sx.icono) }), el("h2", { text: sx.nombre }), el("p", { class: "nom", text: sx.resumen }),
+        el("div", { class: "mini" }, el("span", { text: sx.bloques.length + " bloques" }), el("span", { text: ok + " hojas enlazadas" })), el("div", { class: "estado" }, el("span", { class: "ins ok", html: ic("ok", "ico") + "Guía" }))));
+    t.style.setProperty("--c", colDe(sx.icono)); return t;
+  }
+  function abrirGuia(id) {
+    const sx = SISTEMAS.find((x) => x.id === id); if (!sx) return; const hoja = $("hojaDetalle");
+    const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }), el("div", { class: "etq", html: svgIco(sx.icono) + "<span>Guía de sistema</span>" }), el("h2", { text: sx.nombre, style: "font-family:var(--sans);font-size:1.5rem;padding-right:90px" }), el("p", { text: sx.resumen }));
+    cab.querySelector(".etq svg").style.color = "#f0a070";
+    const flujo = el("div", { class: "flujo" });
+    sx.bloques.forEach((b, i) => {
+      if (i) flujo.append(el("div", { class: "fflecha", html: ic("flecha", "ico") }));
+      const comps = el("div", { class: "fcomps" });
+      b.c.forEach((cid) => { const r = porId(cid); if (r) comps.append(el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(cid) })); });
+      (b.f || []).forEach((t) => comps.append(el("span", { class: "falta", text: "Falta: " + t })));
+      if (b.guia) comps.append(el("button", { class: "pri", type: "button", text: "Ver la guía: " + SISTEMAS.find((x) => x.id === b.guia).nombre.split(" (")[0], onclick: () => abrirGuia(b.guia) }));
+      flujo.append(el("div", { class: "fbloque" }, el("h4", {}, el("span", { class: "n", text: i + 1 }), el("span", { text: b.n })), el("p", { text: b.t }), comps));
+    });
+    const fu = el("ul", { class: "fuentes" }, sx.fuentes.map(([t, u]) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: t }))));
+    const cuerpo = el("div", { class: "dc" }, el("section", { class: "sec" }, el("h3", { text: "Qué es" }), el("p", { text: sx.descripcion })),
+      el("section", { class: "sec" }, el("h3", { text: "Diagrama de bloques y componentes" }), flujo),
+      el("section", { class: "sec nota" }, el("h3", { text: "Ten en cuenta" }), el("p", { text: "Es una guía general armada con notas de aplicación públicas, no el esquema de tu equipo. Las marcas «Falta» son piezas de las que aún no hay hoja en la biblioteca." })),
+      el("section", { class: "sec" }, el("h3", { text: "Fuentes" }), fu));
+    hoja.replaceChildren(cab, cuerpo); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+  }
   const tipoDe = (h) => h.categoria === "Equipo" ? "eq" : h.categoria === "Tarjeta" ? "tar" : "comp";
   function render() {
     const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
     const cuenta = {}; lista.forEach((h) => { cuenta[h.categoria || "Otros"] = (cuenta[h.categoria || "Otros"] || 0) + 1; });
-    const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
+    const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["guias", "rel", "Guías", SISTEMAS.length], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
+    if (modo === "guias") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...SISTEMAS.map(tarjetaSistema)); $("vacio").hidden = true; $("conteo").textContent = SISTEMAS.length + " guías de sistemas: qué lleva cada uno y qué hojas ya tienes"; return; }
+    $("fPaq").hidden = modo !== "comp" && modo !== "todo";
+    const sis = render.sis || ""; $("sistemas").replaceChildren(...(modo === "comp" || modo === "todo" ? [["", "Cualquier sistema"], ...SISTEMAS.map((x) => [x.id, x.nombre.split(" (")[0].replace("Fuente de alimentación conmutada aislada", "Fuente de alimentación")])].map(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(sis === k), onclick: () => { render.sis = k; render(); } }, el("i"), t); b.querySelector("i").style.setProperty("--c", k ? colDe((SISTEMAS.find((x) => x.id === k) || {}).icono) : "#56645f"); return b; }) : []));
+    const paqSel = $("fPaq"), paqAct = paqSel.value, paqs = [...new Set(lista.map(paqueteDe).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); paqSel.replaceChildren(el("option", { value: "", text: "Todos los encapsulados" }), ...paqs.map((q2) => el("option", { value: q2, text: q2 }))); paqSel.value = paqs.includes(paqAct) ? paqAct : "";
     const chips = $("chips"); chips.replaceChildren(chip("", "Todas", lista.length, "#56645f"), ...Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es")).map((k) => chip(k, k, cuenta[k], colDe(k))));
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
-    let v = lista.filter((h) => (!cat || (h.categoria || "Otros") === cat) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
+    const idsSis = sis ? idsDeSistema(sis) : null; let v = lista.filter((h) => (!cat || (h.categoria || "Otros") === cat) && (!idsSis || idsSis.has(h.id)) && (!paqSel.value || paqueteDe(h) === paqSel.value) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
       (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" ")].join(" ").toLowerCase().includes(q)));
     const o = $("orden").value;
     v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
@@ -424,6 +524,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (h.descripcion) resumen.append(bloque("info", "Qué es", el("p", { text: h.descripcion })));
     if (h.pendiente) resumen.append(el("section", { class: "sec nota" }, tituloIc("alerta", "Por completar"), el("p", { text: h.pendiente })));
     if (ex.uso) resumen.append(el("section", { class: "sec uso" }, tituloIc("aplic", "En tus proyectos"), el("p", { text: ex.uso })));
+    if (h.guia) resumen.append(bloque("rel", "Guía del sistema", el("p", { text: "Qué lleva un cabezal móvil, bloque por bloque, y qué hojas de la biblioteca corresponden a cada uno." }), el("button", { class: "pri", type: "button", text: "Abrir la guía: " + SISTEMAS.find((x) => x.id === h.guia).nombre.split(" (")[0], onclick: () => abrirGuia(h.guia) })));
     if (ex.nota) resumen.append(el("section", { class: "sec nota" }, tituloIc("alerta", "Ten en cuenta"), el("p", { text: ex.nota })));
     if (eq.length) resumen.append(bloque("rel", "Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
     const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
@@ -504,7 +605,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (!r.parte) { er.textContent = "Escribe el número de parte."; return; }
     try { await dbOp("readwrite", (s) => s.put(r)); propias.push(r); $("dlg").close(); render(); aviso("Hoja guardada en este navegador"); } catch (e) { er.textContent = "No se pudo guardar (¿modo privado o sin espacio?)."; }
   });
-  ["q", "fFab", "orden", "soloEs"].forEach((id) => $(id).addEventListener("input", render));
+  ["q", "fFab", "fPaq", "orden", "soloEs"].forEach((id) => $(id).addEventListener("input", render));
 
   /* ---------- inicio ---------- */
   render();
