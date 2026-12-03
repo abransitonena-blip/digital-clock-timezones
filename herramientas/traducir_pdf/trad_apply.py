@@ -4,7 +4,11 @@ from trad_lib import *
 src, docf, memf, out = sys.argv[1:5]
 B = json.load(open(docf)); mem = json.load(open(memf))
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"; FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+import re as _re
+def limpia(t): return _re.sub(r'[\ue000-\uf8ff]', '•', t)
+
 def itb(page, r, es, **kw):
+    es = limpia(es)
     rc = page.insert_textbox(r, es, **kw)
     if rc < 0 and r.height < kw["fontsize"] * 1.9:
         r2 = pymupdf.Rect(r.x0, r.y0, r.x1, r.y0 + kw["fontsize"] * 1.5)
@@ -52,14 +56,14 @@ for pn, page in enumerate(doc):
         dr = dirde(b, bb)
         if dr[0] == 0 and dr[1] != 0:
             f = fb if b["bold"] else fr; size = b["size"]; rot = 90 if dr[1] < 0 else 270
-            largo = bb[3] - bb[1]; w1 = f.text_length(es, fontsize=size)
+            largo = bb[3] - bb[1]; w1 = f.text_length(limpia(es), fontsize=size)
             if w1 > largo * 1.12: size = max(size * largo * 1.12 / w1, size * 0.5)
             r = pymupdf.Rect(bb[0] - 1, bb[1] - (w1 * size / size - largo) / 2 if False else bb[1] - 2, bb[2] + 2, bb[3] + size * 0.5)
             itb(page, r, es, fontname=("LB" if b["bold"] else "LR"), fontfile=(FB if b["bold"] else FR), fontsize=size, color=rgb(b["color"]), rotate=rot, align=1)
             continue
         f = fb if b["bold"] else fr; fn = "LB" if b["bold"] else "LR"; size = b["size"]; r = pymupdf.Rect(bb)
         col = rgb(b["color"])
-        w1 = f.text_length(es, fontsize=size)
+        w1 = f.text_length(limpia(es), fontsize=size)
         if "\n" not in es and (m == "linea" or len(b["lines"]) == 1) and r.height < size * 1.9:
             # una sola línea: extender a la derecha si hay espacio libre; si no, reducir
             libre = 590
@@ -73,7 +77,7 @@ for pn, page in enumerate(doc):
                         if o[2] <= bb[0] + 1: lib_l = max(lib_l, o[2] + 1)
                         if o[0] >= bb[2] - 1: lib_r = min(lib_r, o[0] - 1)
                 disp = 2 * min(cx - lib_l, lib_r - cx); disp = max(disp, bb[2] - bb[0])
-                if w1 > disp: size = max(size * disp / w1, size * 0.55); w1 = f.text_length(es, fontsize=size)
+                if w1 > disp: size = max(size * disp / w1, size * 0.55); w1 = f.text_length(limpia(es), fontsize=size)
                 r = pymupdf.Rect(cx - w1 / 2 - 1, bb[1] - 1, cx + w1 / 2 + 1, bb[3] + size * 0.5)
                 itb(page, r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=size, color=col, align=1)
                 continue
