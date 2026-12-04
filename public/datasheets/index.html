@@ -240,6 +240,9 @@
   @media (max-width: 600px) { .lema { display: none; } .cifras { display: flex; gap: 14px; flex-wrap: nowrap; } .cifras > div { min-width: 0; } .cifras span { font-size: .6rem; } .cabeza { padding-block: 10px; } .logoh img { max-height: 64px; width: auto; } }
   @media (max-width: 600px) { #visor header { flex-wrap: wrap; } #visorTitulo { order: 5; flex-basis: 100%; white-space: normal; font-size: .9rem; } #visorEstado { flex: 1; text-align: right; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.pasos{padding-left:1.2em;margin:.4em 0;line-height:1.5}.pasos li{margin:.5em 0}
+#imprimible{display:none}
+@media print{body>*:not(#imprimible){display:none!important}#imprimible{display:block;color:#000;font:12pt/1.4 system-ui,sans-serif;padding:0}#imprimible table{border-collapse:collapse;margin:.5em 0}#imprimible th,#imprimible td{border:1px solid #888;padding:3px 8px;text-align:left}#imprimible h1{font-size:18pt;margin:0}#imprimible h2{font-size:13pt;margin:1em 0 .3em}#imprimible li{margin:.35em 0}.pie{font-size:9pt;color:#555;margin-top:1.2em}}
 </style>
 
 <header class="top"><div class="caja cabeza">
@@ -268,7 +271,7 @@
 <main class="caja">
   <div class="conteo" id="conteo" aria-live="polite"></div>
   <div class="rejilla" id="rejilla"></div>
-  <div class="vacio" id="vacio" hidden>No hay hojas que coincidan con la búsqueda.</div>
+  <div class="vacio" id="vacio" hidden>No hay hojas que coincidan con la búsqueda o los filtros.<br><button type="button" class="chip" id="limpiaF">Quitar búsqueda y filtros</button></div>
 </main>
 
 <div id="detalle" hidden><div class="hoja" id="hojaDetalle" role="dialog" aria-modal="true" aria-label="Detalle del componente"></div></div>
@@ -614,7 +617,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (modo === "herr") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...HERRAMIENTAS.map(tarjetaHerr)); $("vacio").hidden = true; $("conteo").textContent = HERRAMIENTAS.length + " herramientas: registro de diagnóstico y calculadoras de taller"; return; }
     if (modo === "guias") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...SISTEMAS.map(tarjetaSistema)); $("vacio").hidden = true; $("conteo").textContent = SISTEMAS.length + " guías de sistemas: qué lleva cada uno y qué hojas ya tienes"; return; }
     $("fPaq").hidden = modo !== "comp" && modo !== "todo";
-    const sis = render.sis || ""; $("sistemas").replaceChildren(...(modo === "comp" || modo === "todo" ? [["", "Cualquier sistema"], ...SISTEMAS.map((x) => [x.id, x.nombre.split(" (")[0].replace("Fuente de alimentación conmutada aislada", "Fuente de alimentación")])].map(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(sis === k), onclick: () => { render.sis = k; render(); } }, el("i"), t); b.querySelector("i").style.setProperty("--c", k ? colDe((SISTEMAS.find((x) => x.id === k) || {}).icono) : "#56645f"); return b; }) : []));
+    const sis = (modo === "comp" || modo === "todo") ? (render.sis || "") : ""; $("sistemas").replaceChildren(...(modo === "comp" || modo === "todo" ? [["", "Cualquier sistema"], ...SISTEMAS.map((x) => [x.id, x.nombre.split(" (")[0].replace("Fuente de alimentación conmutada aislada", "Fuente de alimentación")])].map(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(sis === k), onclick: () => { render.sis = k; render(); } }, el("i"), t); b.querySelector("i").style.setProperty("--c", k ? colDe((SISTEMAS.find((x) => x.id === k) || {}).icono) : "#56645f"); return b; }) : []));
     const paqSel = $("fPaq"), paqAct = paqSel.value, paqs = [...new Set(lista.map(paqueteDe).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); paqSel.replaceChildren(el("option", { value: "", text: "Todos los encapsulados" }), ...paqs.map((q2) => el("option", { value: q2, text: q2 }))); paqSel.value = paqs.includes(paqAct) ? paqAct : "";
     const chips = $("chips"); chips.replaceChildren(chip("", "Todas", lista.length, "#56645f"), ...Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es")).map((k) => chip(k, k, cuenta[k], colDe(k))));
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
@@ -627,6 +630,7 @@ window.CATALOGO = window.CATALOGO || [];
     $("conteo").textContent = v.length + " de " + lista.length + " hojas";
     const comp = todos.filter((h) => tipoDe(h) === "comp"); $("cifras").replaceChildren(...[[comp.length, "hojas"], [comp.filter((h) => h.traduccion).length, "traducidas completas"], [todos.length - comp.length, "equipos y tarjetas"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
   }
+  document.addEventListener("click", (e) => { if (e.target.id === "limpiaF") { $("q").value = ""; $("fFab").value = ""; $("fPaq").value = ""; $("soloEs").checked = false; render.cat = ""; render.sis = ""; render(); } });
   function chip(valor, texto, n, color) {
     const b = el("button", { class: "chip", type: "button", "aria-pressed": String((render.cat || "") === valor), onclick: () => { render.cat = valor; render(); } }, el("i"), texto, el("small", { text: n }));
     b.querySelector("i").style.setProperty("--c", color); return b;
@@ -679,6 +683,13 @@ window.CATALOGO = window.CATALOGO || [];
       fotoP.append(bloque("info", "Foto", el("div", { class: "fotocaja" }, el("img", { src: h.foto, alt: "Foto de " + h.parte }))));
       if ((h.fotos || []).length) fotoP.append(bloque("chip", "Más fotos", el("div", { class: "miniaturas" }, h.fotos.map((f) => el("figure", {}, el("img", { src: f.src, alt: f.t, loading: "lazy" }), el("figcaption", { text: f.t }))))));
     }
+    /* cómo medir */
+    const medirP = el("div", { class: "panel" }); const pasos = [...(h.medir || []), ...(h.diagnostico || []).map((x) => (typeof x === "string" ? { t: "", x } : x))];
+    if (pasos.length) {
+      medirP.append(bloque("llave", "Cómo medir con multímetro", el("ol", { class: "pasos" }, pasos.map((p) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); return li; })),
+        el("p", { class: "conteo", text: "Valores «típico» son orientativos: compáralos con una tarjeta buena del mismo modelo. Mide siempre con la tarjeta desconectada de la red y los capacitores descargados." }),
+        el("button", { class: "pri", type: "button", text: "Imprimir esta ficha", onclick: () => imprimirFicha(h, esp, pasos, ex) })));
+    }
     /* documentos */
     const docItem = (icn, titulo, sub, onclick, cls) => el("button", { class: "doc " + (cls || ""), type: "button", onclick }, el("div", { class: "ic", html: ic(icn, "ico") }), el("div", {}, el("b", { text: titulo }), el("span", { class: "s", text: sub })), el("span", { class: "go", html: ic("flecha", "ico") }));
     const docs = el("div", { class: "panel" }, bloque("archivo", "Documentos", el("div", { class: "docs-g" },
@@ -690,11 +701,20 @@ window.CATALOGO = window.CATALOGO || [];
     if (h.propia) docs.append(el("div", {}, el("button", { type: "button", text: "Eliminar de este navegador", onclick: () => eliminar(h) })));
     const comps = el("div", { class: "panel" }); const cr = (h.componentes || []).map(porId).filter(Boolean);
     if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: h.compNota || "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
-    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["medir", "llave", "Medir", medirP, pasos.length], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
     const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
     defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
     hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : (h.foto ? "foto" : "resumen")); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+  }
+  function imprimirFicha(h, esp, pasos, ex) {
+    let z = document.getElementById("imprimible"); if (!z) { z = el("div", { id: "imprimible" }); document.body.append(z); }
+    z.replaceChildren(el("h1", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }),
+      esp.length ? el("table", {}, esp.map(([k, v]) => el("tr", {}, el("th", { text: k }), el("td", { text: v })))) : null,
+      ex && ex.pq && ex.pines ? el("p", { text: "Patillas (" + ex.pq + "): " + ex.pines.map((p, i) => (i + 1) + "=" + p).join(" · ") }) : null,
+      el("h2", { text: "Cómo medir con multímetro" }), el("ol", {}, pasos.map((p) => el("li", { text: (p.t ? p.t + ". " : "") + p.x }))),
+      el("p", { class: "pie", text: "DATASHEET AP · valores «típico» orientativos; compara con una tarjeta buena." }));
+    window.print();
   }
   function cerrarDetalle() { $("detalle").hidden = true; document.body.style.overflow = ""; }
   $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) cerrarDetalle(); });
