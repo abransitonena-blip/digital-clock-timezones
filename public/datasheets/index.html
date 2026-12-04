@@ -762,9 +762,10 @@ window.CATALOGO = window.CATALOGO || [];
       body += '<rect x="95" y="12" width="110" height="' + (h - 40) + '" rx="6" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>' + tx(150, 30, "circuito", "middle", 9) + tx(150, 42, "(solo patas usadas)", "middle", 8);
       ent.forEach(([id, nm], i) => { const izq = i % 2 === 0, y = 58 + Math.floor(i / 2) * 26, x = izq ? 95 : 205; body += '<path d="M' + x + ' ' + y + 'h' + (izq ? -22 : 22) + '" stroke="' + hi(id) + '" stroke-width="' + (hi(id) === cu ? 3 : 4.5) + '"/>' + tx(izq ? 70 : 230, y - 5, id + " " + nm, izq ? "end" : "start", 9) + punta(izq ? x - 22 : x + 22, y, id, izq ? "izq" : "der"); });
     }
-    const leyenda = (rojas.size || negras.size) ? tx(w / 2, h - 4, (rojas.size ? "R = punta roja (+)" : "") + (rojas.size && negras.size ? "   " : "") + (negras.size ? "N = punta negra (−)" : ""), "middle", 9) : "";
-    const pie = dg.vista ? tx(w / 2, h - (leyenda ? 16 : 4), dg.vista, "middle", 8) : "";
-    return '<svg viewBox="0 0 ' + w + " " + (h + (pie || leyenda ? 6 : 0)) + '" role="img" aria-label="Figura de medición, ' + esc(dg.paquete || t) + '" style="width:100%;max-width:' + Math.min(w * 1.3, 340) + 'px;height:auto;color:inherit">' + body + pie + leyenda + "</svg>";
+    const hayL = rojas.size || negras.size, tot = h + (dg.vista ? 12 : 0) + (hayL ? 14 : 0);
+    const leyenda = hayL ? tx(w / 2, tot - 3, (rojas.size ? "R = punta roja (+)" : "") + (rojas.size && negras.size ? "   " : "") + (negras.size ? "N = punta negra (−)" : ""), "middle", 9) : "";
+    const pie = dg.vista ? tx(w / 2, h + 8, dg.vista, "middle", 8) : "";
+    return '<svg viewBox="0 0 ' + w + " " + tot + '" role="img" aria-label="Figura de medición, ' + esc(dg.paquete || t) + '" style="width:100%;max-width:' + Math.min(w * 1.3, 340) + 'px;height:auto;color:inherit">' + body + pie + leyenda + "</svg>";
   }
   function imprimirFicha(h, esp, pasos, ex) {
     let z = document.getElementById("imprimible"); if (!z) { z = el("div", { id: "imprimible" }); document.body.append(z); }
