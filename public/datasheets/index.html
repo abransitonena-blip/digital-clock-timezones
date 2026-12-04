@@ -210,6 +210,35 @@
   .error { color: #c0392b; font-size: .85rem; min-height: 1.2em; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80; }
   .toast.on { opacity: 1; }
+  .barra { position: static; }
+  @media (min-width: 900px) { .barra { position: sticky; } }
+  .filtros { border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+  .filtros summary { padding: 10px 14px; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .filtros summary::-webkit-details-marker { display: none; }
+  .filtros summary small { color: var(--suave); font-family: var(--mono); font-weight: 400; }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding: 0 14px 14px; align-items: center; }
+  .fgrid select { width: 100%; }
+  .herr { display: grid; gap: 14px; }
+  .herr h4 { margin: 6px 0 0; font-size: .95rem; }
+  .hrej { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .hsal { white-space: pre-line; font-family: var(--mono); background: var(--hielo); border-radius: 12px; padding: 12px 14px; min-height: 1.4em; }
+  .hsal:empty { display: none; }
+  .hayuda { color: var(--suave); font-size: .86rem; margin: 0; max-width: 70ch; }
+  .hbandas { display: flex; height: 38px; border-radius: 19px; overflow: hidden; border: 1px solid var(--linea); max-width: 320px; }
+  .hbandas span { flex: 1; border-right: 2px solid rgba(255,255,255,.35); }
+  .hscroll { overflow-x: auto; }
+  .htabla { border-collapse: collapse; width: 100%; min-width: 420px; font-size: .86rem; }
+  .htabla th, .htabla td { border: 1px solid var(--linea); padding: 3px; text-align: left; }
+  .htabla input { width: 100%; min-width: 64px; padding: 6px; border: 0; background: transparent; }
+  .hcheck { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .herr textarea { width: 100%; }
+  body.vv header.top, body.vv .barra, body.vv main { visibility: hidden; }
+  #visor { height: 100vh; height: 100dvh; width: 100%; }
+  #visor header button.z { min-width: 42px; font-size: 1.1rem; }
+  #paginas.zoom { align-items: flex-start; }
+  #paginas.zoom .hoja { max-width: none; flex-shrink: 0; }
+  @media (max-width: 600px) { .lema { display: none; } .cifras { display: flex; gap: 14px; flex-wrap: nowrap; } .cifras > div { min-width: 0; } .cifras span { font-size: .6rem; } .cabeza { padding-block: 10px; } .logoh img { max-height: 64px; width: auto; } }
+  @media (max-width: 600px) { #visor header { flex-wrap: wrap; } #visorTitulo { order: 5; flex-basis: 100%; white-space: normal; font-size: .9rem; } #visorEstado { flex: 1; text-align: right; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -224,12 +253,14 @@
 <div class="barra"><div class="caja" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)">
   <div class="fila">
     <input id="q" type="search" placeholder="Buscar: parte, balastro, DMX, capacitor, MOSFET…" aria-label="Buscar">
+    <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
+  </div>
+  <details class="filtros" id="filtros"><summary>Filtros y orden <small id="filtrosRes"></small></summary><div class="fgrid">
     <select id="fFab" aria-label="Fabricante"><option value="">Todos los fabricantes</option></select>
     <select id="fPaq" aria-label="Encapsulado"><option value="">Todos los encapsulados</option></select>
     <select id="orden" aria-label="Orden"><option value="parte">Orden: número de parte</option><option value="trad">Traducidas primero</option><option value="pag">Menos páginas primero</option></select>
     <label class="interr"><input type="checkbox" id="soloEs"> Solo traducción completa</label>
-    <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
-  </div>
+  </div></details>
   <div class="modos" id="modos" role="group" aria-label="Tipo de ficha"></div>
   <div class="chips" id="sistemas" role="group" aria-label="Sistema"></div>
   <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
@@ -242,7 +273,7 @@
 
 <div id="detalle" hidden><div class="hoja" id="hojaDetalle" role="dialog" aria-modal="true" aria-label="Detalle del componente"></div></div>
 <div id="visor" hidden>
-  <header><button type="button" id="visorCerrar">✕ Cerrar</button><span id="visorTitulo"></span><span id="visorEstado"></span></header>
+  <header><button type="button" id="visorCerrar">✕ Cerrar</button><span id="visorTitulo"></span><span id="visorEstado"></span><button type="button" class="z" id="zMenos" aria-label="Alejar">−</button><button type="button" class="z" id="zMas" aria-label="Acercar">＋</button></header>
   <div id="paginas"></div>
 </div>
 <dialog id="dlg">
@@ -464,6 +495,83 @@ window.CATALOGO = window.CATALOGO || [];
       ],
       fuentes: [["Elation: placa de pantalla de un cabezal Platinum Beam (ejemplo de placas separadas)", "https://www.fullcompass.com/prod/536720-elation-210011776v20-platinum-beam-display-pcb-assembly"], ["Guía de usuario BEAM-1800 (cabezal con lámpara de descarga)", "https://www.techfak.uni-bielefeld.de/csra/rc/_downloads/BEAM1800.pdf"]] }
   ];
+  /* ---------- herramientas ---------- */
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
+  const num = (s) => { const n = parseFloat(String(s).replace(",", ".")); return isFinite(n) ? n : null; };
+  const si = (n, u) => { if (n === null || !isFinite(n)) return "—"; const a = Math.abs(n); const [f, p] = a >= 1e9 ? [1e9, "G"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "k"] : a >= 1 || a === 0 ? [1, ""] : a >= 1e-3 ? [1e-3, "m"] : a >= 1e-6 ? [1e-6, "µ"] : a >= 1e-9 ? [1e-9, "n"] : [1e-12, "p"]; return (+(n / f).toPrecision(4)) + " " + p + u; };
+  const campo = (t, inp) => el("label", {}, t, inp);
+  const salida = () => el("div", { class: "hsal", "aria-live": "polite" });
+  const entrada = (ph, extra = {}) => el("input", { type: "text", inputmode: "decimal", placeholder: ph || "", autocomplete: "off", ...extra });
+  const COLORES = [["Negro", 0, "#111"], ["Marrón", 1, "#6b3f1d"], ["Rojo", 2, "#c62828"], ["Naranja", 3, "#ef6c00"], ["Amarillo", 4, "#f9c80e"], ["Verde", 5, "#2e7d32"], ["Azul", 6, "#1565c0"], ["Violeta", 7, "#7b1fa2"], ["Gris", 8, "#8d8d8d"], ["Blanco", 9, "#f5f5f5"]];
+  const MULT = [...COLORES.map(([n, d, c]) => [n, Math.pow(10, d), c]), ["Dorado", 0.1, "#c9a227"], ["Plateado", 0.01, "#b8bcc2"]];
+  const TOL = [["Marrón", "±1 %"], ["Rojo", "±2 %"], ["Verde", "±0,5 %"], ["Azul", "±0,25 %"], ["Violeta", "±0,1 %"], ["Dorado", "±5 %"], ["Plateado", "±10 %"]];
+  const sel = (op, def, fn) => { const s = el("select", {}, op.map(([t], i) => el("option", { value: i, text: t }))); s.value = def; s.addEventListener("input", fn); return s; };
+  const EQUIPO_FILAS = ["X (pan)", "Y (tilt)", "HR1", "HR2", "HR3", "HR4"];
+  const PASOS_DIAG = ["Anoté el mensaje exacto de la pantalla", "5 V correctos en la main y en el conector del sensor", "Señal S en reposo firme (no flotando)", "S cambia al pasar el imán / la tarjeta por la ranura", "Modo diodo comparado con una placa buena", "Continuidad del cable y conector (moviéndolo)", "Probé cambiando el sensor de entrada (X ↔ Y)", "El imán y el aspa están bien puestos y a buena distancia", "Giré el eje a mano y S cambió en el origen", "El motor de ese eje se mueve al encender"];
+  const HERRAMIENTAS = [
+    { id: "registro", icono: "Equipo", nombre: "Registro y lista de diagnóstico del equipo", resumen: "Anota las mediciones de cada sensor y marca los pasos que ya hiciste. Se guarda en este navegador.",
+      montar() {
+        const caja = el("div", { class: "herr" }), med = lsGet("dsap_med", {}), pas = lsGet("dsap_pasos", {}), nota = lsGet("dsap_nota", "");
+        const tb = el("table", { class: "htabla" }, el("thead", {}, el("tr", {}, ["Sensor", "5 V", "S reposo", "S activo", "Resultado"].map((t) => el("th", { text: t })))));
+        const cu = el("tbody"); EQUIPO_FILAS.forEach((f, i) => cu.append(el("tr", {}, el("th", { text: f }), [0, 1, 2, 3].map((j) => { const k = i + "-" + j, inp = el("input", { type: "text", inputmode: j < 3 ? "decimal" : "text", "aria-label": f + " " + ["5 V", "reposo", "activo", "resultado"][j], value: (med[k] || "") }); inp.addEventListener("input", () => { med[k] = inp.value; lsSet("dsap_med", med); }); return el("td", {}, inp); })))); tb.append(cu);
+        const lista = el("ul", { class: "hcheck" }); PASOS_DIAG.forEach((t, i) => { const c = el("input", { type: "checkbox", id: "pd" + i }); c.checked = !!pas[i]; c.addEventListener("input", () => { pas[i] = c.checked; lsSet("dsap_pasos", pas); }); lista.append(el("li", {}, el("label", { class: "interr", for: "pd" + i }, c, t))); });
+        const nt = el("textarea", { rows: 3, placeholder: "Notas: mensaje de la pantalla, qué cambiaste, qué midió cada cosa…" }); nt.value = nota; nt.addEventListener("input", () => lsSet("dsap_nota", nt.value));
+        caja.append(el("p", { class: "hayuda", text: "Voltajes en V. «Resultado» es libre (por ejemplo OK, corto, no cambia)." }), el("div", { class: "hscroll" }, tb), el("h4", { text: "Pasos de diagnóstico" }), lista, el("h4", { text: "Notas" }), nt,
+          el("button", { type: "button", text: "Borrar todo este registro", onclick: () => { if (confirm("¿Borrar mediciones, pasos y notas guardados en este navegador?")) { ["dsap_med", "dsap_pasos", "dsap_nota"].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }); abrirHerr("registro"); } } }));
+        return caja;
+      } },
+    { id: "colores", icono: "Capacitor", nombre: "Código de colores de resistencias", resumen: "Elige las bandas y obtén el valor y la tolerancia (4 o 5 bandas).",
+      montar() {
+        const caja = el("div", { class: "herr" }), out = salida(); let nb = 4;
+        const sb = sel([["4 bandas"], ["5 bandas"]], 0, () => { nb = sb.value === "0" ? 4 : 5; b3.closest("div").hidden = nb === 4; calc(); });
+        const b1 = sel(COLORES.slice(1), 0, () => calc()), b2 = sel(COLORES, 0, () => calc()), b3 = sel(COLORES, 0, () => calc()), bm = sel(MULT, 2, () => calc()), bt = sel(TOL, 5, () => calc());
+        const barra = el("div", { class: "hbandas" }); const pint = () => { barra.replaceChildren(...(nb === 4 ? [COLORES.slice(1)[b1.value], COLORES[b2.value], MULT[bm.value], [0, 0, "#c9a227"]] : [COLORES.slice(1)[b1.value], COLORES[b2.value], COLORES[b3.value], MULT[bm.value], [0, 0, "#c9a227"]]).map((c, i) => { const s = el("span"); s.style.background = c[2]; return s; })); };
+        function calc() { const d = [COLORES.slice(1)[b1.value][1], COLORES[b2.value][1], ...(nb === 5 ? [COLORES[b3.value][1]] : [])]; const v = +d.join("") * MULT[bm.value][1]; out.textContent = si(v, "Ω") + "  " + TOL[bt.value][1]; pint(); }
+        caja.append(campo("Número de bandas", sb), el("div", { class: "hrej" }, campo("1.ª banda", b1), campo("2.ª banda", b2), el("div", { hidden: true }, campo("3.ª banda", b3)), campo("Multiplicador", bm), campo("Tolerancia", bt)), barra, out); calc(); return caja;
+      } },
+    { id: "smd", icono: "Capacitor", nombre: "Códigos «103», «104», «4R7» (SMD y capacitores)", resumen: "Convierte el número impreso en un componente: como resistencia y como capacitor.",
+      montar() {
+        const caja = el("div", { class: "herr" }), inp = entrada("Ej. 103, 104, 4R7, 1002, 223", { maxlength: 8 }), out = salida();
+        const f = () => { const s = inp.value.trim().toUpperCase().replace(/\s/g, ""); if (!s) { out.textContent = ""; return; } let r = null, c = null;
+          if (/^\d{3}$/.test(s)) { r = (+s.slice(0, 2)) * Math.pow(10, +s[2]); c = r; } else if (/^\d{4}$/.test(s)) { r = (+s.slice(0, 3)) * Math.pow(10, +s[3]); } else if (/^\d*[RKM]\d*$/.test(s)) { const m = { R: 1, K: 1e3, M: 1e6 }[s.match(/[RKM]/)[0]]; r = parseFloat(s.replace(/[RKM]/, ".") || 0) * m; if (!isFinite(r)) r = null; } else if (/^\d{1,2}$/.test(s)) { r = +s; c = +s; }
+          const l = []; if (r !== null) l.push("Como resistencia: " + si(r, "Ω")); if (c !== null) l.push("Como capacitor (pF): " + si(c * 1e-12, "F")); out.textContent = l.length ? l.join("\n") : "No reconozco ese código. Usa 3 o 4 cifras, o formatos como 4R7 y 2K2."; }; inp.addEventListener("input", f);
+        caja.append(campo("Código impreso", inp), out, el("p", { class: "hayuda", text: "Regla: las dos primeras cifras son el valor y la tercera es cuántos ceros añadir. «103» = 10 000 (10 kΩ o 10 nF). En capacitores el resultado está en picofaradios; «104» = 100 nF. Con cuatro cifras, las tres primeras son el valor (1002 = 10 kΩ). Las letras R, K y M marcan la coma decimal." })); return caja;
+      } },
+    { id: "ohm", icono: "Regulador", nombre: "Ley de Ohm y potencia", resumen: "Llena dos casillas y calcula las demás: tensión, corriente, resistencia y potencia.",
+      montar() {
+        const caja = el("div", { class: "herr" }), out = salida(); const c = { V: entrada("Voltios"), I: entrada("Amperios"), R: entrada("Ohmios"), P: entrada("Vatios") };
+        const f = () => { let { V, I, R, P } = Object.fromEntries(Object.entries(c).map(([k, e]) => [k, num(e.value)])); const n = [V, I, R, P].filter((x) => x !== null).length; if (n < 2) { out.textContent = "Llena exactamente dos casillas."; return; } if (n > 2) { out.textContent = "Hay más de dos casillas llenas: borra las que quieras calcular."; return; }
+          if (V !== null && I !== null) { R = V / I; P = V * I; } else if (V !== null && R !== null) { I = V / R; P = V * V / R; } else if (I !== null && R !== null) { V = I * R; P = I * I * R; } else if (P !== null && V !== null) { I = P / V; R = V * V / P; } else if (P !== null && I !== null) { V = P / I; R = P / (I * I); } else if (P !== null && R !== null) { V = Math.sqrt(P * R); I = Math.sqrt(P / R); }
+          out.textContent = "V = " + si(V, "V") + "\nI = " + si(I, "A") + "\nR = " + si(R, "Ω") + "\nP = " + si(P, "W"); }; Object.values(c).forEach((e) => e.addEventListener("input", f));
+        caja.append(el("div", { class: "hrej" }, campo("Tensión V", c.V), campo("Corriente I", c.I), campo("Resistencia R", c.R), campo("Potencia P", c.P)), out); return caja;
+      } },
+    { id: "divisor", icono: "Regulador", nombre: "Divisor de tensión y resistencia de subida", resumen: "Calcula la salida de un divisor y la corriente de una resistencia de subida (pull-up).",
+      montar() {
+        const caja = el("div", { class: "herr" }), vin = entrada("5"), r1 = entrada("10000"), r2 = entrada("10000"), out = salida(), vp = entrada("5"), rp = entrada("10000"), out2 = salida();
+        const f = () => { const a = num(vin.value), b = num(r1.value), c = num(r2.value); out.textContent = a !== null && b !== null && c !== null && b + c > 0 ? "Vsalida = " + si(a * c / (b + c), "V") + "   (corriente " + si(a / (b + c), "A") + ")" : ""; }; [vin, r1, r2].forEach((e) => e.addEventListener("input", f));
+        const g = () => { const a = num(vp.value), b = num(rp.value); out2.textContent = a !== null && b ? "Con la salida del sensor a GND circula " + si(a / b, "A") + " y la resistencia disipa " + si(a * a / b, "W") + ".\nCon la salida abierta, la señal sube hasta " + si(a, "V") + "." : ""; }; [vp, rp].forEach((e) => e.addEventListener("input", g));
+        caja.append(el("h4", { text: "Divisor de tensión" }), el("div", { class: "hrej" }, campo("Entrada (V)", vin), campo("R1 arriba (Ω)", r1), campo("R2 abajo (Ω)", r2)), out, el("h4", { text: "Resistencia de subida de un sensor" }), el("div", { class: "hrej" }, campo("Alimentación (V)", vp), campo("Resistencia (Ω)", rp)), out2, el("p", { class: "hayuda", text: "Una salida a colector abierto (un Hall tipo A3144 o un fototransistor) solo baja a GND; la resistencia de subida la sube a 5 V cuando el sensor no conduce. En tu main se ven resistencias «103» = 10 kΩ." })); f(); g(); return caja;
+      } },
+    { id: "led", icono: "Diodo", nombre: "Resistencia para un LED", resumen: "Calcula la resistencia en serie y su potencia. Sirve para el LED infrarrojo de un sensor óptico.",
+      montar() {
+        const caja = el("div", { class: "herr" }), vcc = entrada("5"), vf = entrada("1.2"), i = entrada("10"), out = salida();
+        const f = () => { const a = num(vcc.value), b = num(vf.value), c = num(i.value); if (a === null || b === null || c === null || c <= 0) { out.textContent = ""; return; } if (a <= b) { out.textContent = "La alimentación debe ser mayor que la tensión del LED."; return; } const r = (a - b) / (c / 1000); out.textContent = "R = " + si(r, "Ω") + "\nPotencia en R = " + si((a - b) * c / 1000, "W") + "\nValor comercial cercano (E24): " + si(e24(r), "Ω"); }; [vcc, vf, i].forEach((e) => e.addEventListener("input", f));
+        caja.append(el("div", { class: "hrej" }, campo("Alimentación (V)", vcc), campo("Tensión del LED Vf (V)", vf), campo("Corriente (mA)", i)), out, el("p", { class: "hayuda", text: "Vf típica: rojo ≈ 2 V, verde ≈ 2,1 V, infrarrojo ≈ 1,2 V. Con la hoja del ITR9608-F de la biblioteca ve la corriente máxima del LED." })); f(); return caja;
+      } }
+  ];
+  function e24(r) { const s = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1, 10]; const d = Math.pow(10, Math.floor(Math.log10(r))); const m = r / d; return s.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)) * d; }
+  function tarjetaHerr(t) {
+    const x = el("div", { class: "tarjeta tsis", tabindex: "0", role: "button", "aria-label": "Abrir herramienta: " + t.nombre, onclick: () => abrirHerr(t.id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirHerr(t.id); } } },
+      el("div", { class: "cuerpo" }, el("div", { class: "gic", html: svgIco(t.icono) }), el("h2", { text: t.nombre }), el("p", { class: "nom", text: t.resumen }), el("div", { class: "estado" }, el("span", { class: "ins ok", html: ic("ok", "ico") + "Herramienta" }))));
+    x.style.setProperty("--c", colDe(t.icono)); return x;
+  }
+  function abrirHerr(id) {
+    const t = HERRAMIENTAS.find((x) => x.id === id); if (!t) return; const hoja = $("hojaDetalle");
+    const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }), el("div", { class: "etq", html: svgIco(t.icono) + "<span>Herramienta</span>" }), el("h2", { text: t.nombre }), el("p", { text: t.resumen }));
+    cab.querySelector(".etq svg").style.color = "#f0a070";
+    hoja.replaceChildren(cab, el("div", { class: "dc" }, t.montar())); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+  }
   const idsDeSistema = (sid) => { const s = SISTEMAS.find((x) => x.id === sid); return new Set(s ? s.bloques.flatMap((b) => b.c) : []); };
   function paqueteDe(h) {
     const e = EXTRA[h.id] && EXTRA[h.id].pq; if (e) return e === "AXIAL" ? "Axial (DO-41)" : e;
@@ -499,9 +607,11 @@ window.CATALOGO = window.CATALOGO || [];
   }
   const tipoDe = (h) => h.categoria === "Equipo" ? "eq" : h.categoria === "Tarjeta" ? "tar" : "comp";
   function render() {
+    $("filtros").hidden = ["guias", "herr"].includes(render.modo); { const nf = [$("fFab").value, $("fPaq").value, $("orden").value !== "parte" ? "x" : "", $("soloEs").checked ? "x" : ""].filter(Boolean).length; $("filtrosRes").textContent = nf ? nf + (nf > 1 ? " activos" : " activo") : ""; }
     const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
     const cuenta = {}; lista.forEach((h) => { cuenta[h.categoria || "Otros"] = (cuenta[h.categoria || "Otros"] || 0) + 1; });
-    const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["guias", "rel", "Guías", SISTEMAS.length], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
+    const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["guias", "rel", "Guías", SISTEMAS.length], ["herr", "llave", "Herramientas", HERRAMIENTAS.length], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
+    if (modo === "herr") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...HERRAMIENTAS.map(tarjetaHerr)); $("vacio").hidden = true; $("conteo").textContent = HERRAMIENTAS.length + " herramientas: registro de diagnóstico y calculadoras de taller"; return; }
     if (modo === "guias") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...SISTEMAS.map(tarjetaSistema)); $("vacio").hidden = true; $("conteo").textContent = SISTEMAS.length + " guías de sistemas: qué lleva cada uno y qué hojas ya tienes"; return; }
     $("fPaq").hidden = modo !== "comp" && modo !== "todo";
     const sis = render.sis || ""; $("sistemas").replaceChildren(...(modo === "comp" || modo === "todo" ? [["", "Cualquier sistema"], ...SISTEMAS.map((x) => [x.id, x.nombre.split(" (")[0].replace("Fuente de alimentación conmutada aislada", "Fuente de alimentación")])].map(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(sis === k), onclick: () => { render.sis = k; render(); } }, el("i"), t); b.querySelector("i").style.setProperty("--c", k ? colDe((SISTEMAS.find((x) => x.id === k) || {}).icono) : "#56645f"); return b; }) : []));
@@ -592,19 +702,33 @@ window.CATALOGO = window.CATALOGO || [];
   /* ---------- visor PDF ---------- */
   const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
   function cargarPdfJs() { if (!pdfjsP) pdfjsP = new Promise((ok, fallo) => { const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js"; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); }; s.onerror = () => { pdfjsP = null; fallo(new Error("lector")); }; document.head.append(s); }); return pdfjsP; }
-  function cerrarVisor() { token++; if (obs) { obs.disconnect(); obs = null; } if (docVisor) { try { docVisor.destroy(); } catch (e) {} docVisor = null; } $("paginas").replaceChildren(); $("visor").hidden = true; document.body.style.overflow = $("detalle").hidden ? "" : "hidden"; }
+  function cerrarVisor() { token++; if (obs) { obs.disconnect(); obs = null; } if (docVisor) { try { docVisor.destroy(); } catch (e) {} docVisor = null; } $("paginas").replaceChildren(); $("visor").hidden = true; document.body.classList.remove("vv"); document.body.style.overflow = $("detalle").hidden ? "" : "hidden"; }
+  let zoomV = 1, hojasV = [];
+  async function dibujarHoja(doc, e, mio) {
+    const n = +e.dataset.n; const pg = await doc.getPage(n); if (mio !== token) return;
+    const w = e.clientWidth || 600, b = pg.getViewport({ scale: 1 });
+    let esc = (w / b.width) * Math.max(2, Math.min((window.devicePixelRatio || 1) * 1.5, 3.5));
+    if (b.width * esc * b.height * esc > 14e6) esc = Math.sqrt(14e6 / (b.width * b.height));
+    const vp = pg.getViewport({ scale: esc }), cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; if (mio !== token) return;
+    e.style.aspectRatio = vp.width + " / " + vp.height; e.replaceChildren(cv); $("visorEstado").textContent = "Pág. " + n + "/" + doc.numPages + " · " + Math.round(zoomV * 100) + " %";
+  }
+  function cambiarZoom(z, mio) {
+    zoomV = Math.max(1, Math.min(4, z)); const cont = $("paginas"); cont.classList.toggle("zoom", zoomV > 1);
+    hojasV.forEach((h) => { h.style.width = zoomV > 1 ? zoomV * 100 + "%" : ""; delete h.dataset.hecha; h.replaceChildren(); if (obs) { obs.unobserve(h); obs.observe(h); } });
+  }
   async function abrirPdf(url, titulo) {
-    const mio = ++token, cont = $("paginas"); $("visor").hidden = false; document.body.style.overflow = "hidden"; $("visorTitulo").textContent = titulo; $("visorEstado").textContent = "Cargando…";
+    const mio = ++token, cont = $("paginas"); zoomV = 1; cont.classList.remove("zoom"); document.body.classList.add("vv"); $("visor").hidden = false; document.body.style.overflow = "hidden"; $("visorTitulo").textContent = titulo; $("visorEstado").textContent = "Cargando…";
     cont.replaceChildren(el("div", { class: "msg", text: "Cargando el documento…" })); cont.scrollTop = 0;
+    $("zMas").onclick = () => cambiarZoom(zoomV + 0.5, mio); $("zMenos").onclick = () => cambiarZoom(zoomV - 0.5, mio);
     try {
       const [lib, resp] = await Promise.all([cargarPdfJs(), fetch(url)]); if (!resp.ok) throw new Error("HTTP " + resp.status);
       const doc = await lib.getDocument({ data: await resp.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
-      docVisor = doc; cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }), hojas = [];
-      for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojas.push(h); cont.append(h); }
+      docVisor = doc; cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }); hojasV = [];
+      for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojasV.push(h); cont.append(h); }
       $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.");
-      obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; const n = +e.target.dataset.n;
-        try { const pg = await doc.getPage(n), w = e.target.clientWidth || 600, vp = pg.getViewport({ scale: (w / pg.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2) }); const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; e.target.style.aspectRatio = vp.width + " / " + vp.height; e.target.append(cv); await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; if (mio === token) $("visorEstado").textContent = "Pág. " + n + " / " + total; } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
-      hojas.forEach((h) => obs.observe(h));
+      obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; try { await dibujarHoja(doc, e.target, mio); } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
+      hojasV.forEach((h) => obs.observe(h));
     } catch (err) { if (mio !== token) return; $("visorEstado").textContent = ""; cont.replaceChildren(el("div", { class: "msg" }, "No se pudo mostrar el documento aquí. ", el("a", { href: url, target: "_blank", rel: "noopener", text: "Abrir directamente" }))); }
   }
   $("visorCerrar").addEventListener("click", cerrarVisor);
