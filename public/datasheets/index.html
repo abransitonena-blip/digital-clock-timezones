@@ -255,7 +255,7 @@
 </div></header>
 <div class="barra"><div class="caja" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)">
   <div class="fila">
-    <input id="q" type="search" placeholder="Buscar: parte, balastro, DMX, capacitor, MOSFET…" aria-label="Buscar">
+    <input id="q" type="search" placeholder="Buscar o escribe lo que lees en el chip: HR8549, 74HC04D, 1117…" aria-label="Buscar">
     <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
   </div>
   <details class="filtros" id="filtros"><summary>Filtros y orden <small id="filtrosRes"></small></summary><div class="fgrid">
@@ -609,6 +609,15 @@ window.CATALOGO = window.CATALOGO || [];
     hoja.replaceChildren(cab, cuerpo); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
   }
   const tipoDe = (h) => h.categoria === "Equipo" ? "eq" : h.categoria === "Tarjeta" ? "tar" : "comp";
+  /* Búsqueda tolerante: ignora mayúsculas, espacios y guiones y confunde O/0, I/L/1, S/5, B/8, Z/2, G/6 como se leen mal los marcados de chips */
+  const canon = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").replace(/[oq]/g, "0").replace(/[il]/g, "1").replace(/s/g, "5").replace(/b/g, "8").replace(/z/g, "2").replace(/g/g, "6");
+  const pajar = new WeakMap();
+  function coincide(h, q) {
+    let p = pajar.get(h);
+    if (!p) { p = { crudo: [h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" "), (h.marcas || []).join(" ")].join(" ").toLowerCase(), clave: [h.parte, ...(h.etiquetas || []), ...(h.marcas || [])].map(canon).filter(Boolean).join("|") }; pajar.set(h, p); }
+    if (p.crudo.includes(q)) return true;
+    return q.split(/\s+/).filter(Boolean).every((tk) => { const c = canon(tk); return (c.length >= 4 && /[0-9]/.test(tk) && p.clave.includes(c)) || p.crudo.includes(tk); });
+  }
   function render() {
     $("filtros").hidden = ["guias", "herr"].includes(render.modo); { const nf = [$("fFab").value, $("fPaq").value, $("orden").value !== "parte" ? "x" : "", $("soloEs").checked ? "x" : ""].filter(Boolean).length; $("filtrosRes").textContent = nf ? nf + (nf > 1 ? " activos" : " activo") : ""; }
     const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
@@ -623,7 +632,7 @@ window.CATALOGO = window.CATALOGO || [];
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
     const idsSis = sis ? idsDeSistema(sis) : null; let v = lista.filter((h) => (!cat || (h.categoria || "Otros") === cat) && (!idsSis || idsSis.has(h.id)) && (!paqSel.value || paqueteDe(h) === paqSel.value) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
-      (!q || [h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" ")].join(" ").toLowerCase().includes(q)));
+      (!q || coincide(h, q)));
     const o = $("orden").value;
     v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
     $("rejilla").replaceChildren(...v.map(tarjeta)); $("vacio").hidden = v.length > 0;
