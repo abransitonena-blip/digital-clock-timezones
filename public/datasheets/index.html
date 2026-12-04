@@ -240,7 +240,7 @@
   @media (max-width: 600px) { .lema { display: none; } .cifras { display: flex; gap: 14px; flex-wrap: nowrap; } .cifras > div { min-width: 0; } .cifras span { font-size: .6rem; } .cabeza { padding-block: 10px; } .logoh img { max-height: 64px; width: auto; } }
   @media (max-width: 600px) { #visor header { flex-wrap: wrap; } #visorTitulo { order: 5; flex-basis: 100%; white-space: normal; font-size: .9rem; } #visorEstado { flex: 1; text-align: right; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.pasos{padding-left:1.2em;margin:.4em 0;line-height:1.5}.pasos li{margin:.5em 0}
+.pasos{padding-left:1.2em;margin:.4em 0;line-height:1.5}.figm{margin:.5em 0;padding:.4em;border:1px solid var(--linea,#ccc);border-radius:10px;background:var(--panel,#fff)}.lect{font-size:.85em;opacity:.85;margin:.2em 0 .6em}.pasos li{margin:.5em 0}
 #imprimible{display:none}
 @media print{body>*:not(#imprimible){display:none!important}#imprimible{display:block;color:#000;font:12pt/1.4 system-ui,sans-serif;padding:0}#imprimible table{border-collapse:collapse;margin:.5em 0}#imprimible th,#imprimible td{border:1px solid #888;padding:3px 8px;text-align:left}#imprimible h1{font-size:18pt;margin:0}#imprimible h2{font-size:13pt;margin:1em 0 .3em}#imprimible li{margin:.35em 0}.pie{font-size:9pt;color:#555;margin-top:1.2em}}
 </style>
@@ -695,7 +695,8 @@ window.CATALOGO = window.CATALOGO || [];
     /* cómo medir */
     const medirP = el("div", { class: "panel" }); const pasos = [...(h.medir || []), ...(h.diagnostico || []).map((x) => (typeof x === "string" ? { t: "", x } : x))];
     if (pasos.length) {
-      medirP.append(bloque("llave", "Cómo medir con multímetro", el("ol", { class: "pasos" }, pasos.map((p) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); return li; })),
+      medirP.append(bloque("llave", "Cómo medir con multímetro", h.diagrama ? el("div", { class: "figm", html: figMedir(h.diagrama, null) }) : null,
+        el("ol", { class: "pasos" }, pasos.map((p, ip) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); (h.sondas || []).filter((sd) => sd.paso === ip).forEach((sd) => { li.append(el("div", { class: "figm", html: figMedir(h.diagrama, sd) })); if (sd.lectura) li.append(el("div", { class: "lect", text: "Lectura: " + sd.lectura })); }); return li; })),
         el("p", { class: "conteo", text: "Valores «típico» son orientativos: compáralos con una tarjeta buena del mismo modelo. Mide siempre con la tarjeta desconectada de la red y los capacitores descargados." }),
         el("button", { class: "pri", type: "button", text: "Imprimir esta ficha", onclick: () => imprimirFicha(h, esp, pasos, ex) })));
     }
@@ -715,6 +716,55 @@ window.CATALOGO = window.CATALOGO || [];
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
     defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
     hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : (h.foto ? "foto" : "resumen")); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+  }
+  /* Figuras de «cómo medir»: dibuja el encapsulado con sus patas y las puntas del multímetro (roja/negra) */
+  function figMedir(dg, sd) {
+    if (!dg || !dg.pines) return "";
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const R = "#d32f2f", N = "#1c1c1c", cu = "#b85418";
+    const rojas = new Set(((sd && sd.roja) || []).map(String)), negras = new Set(((sd && sd.negra) || []).map(String));
+    const tx = (x, y, s, a, sz, f) => '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 9) + '" font-family="IBM Plex Mono, monospace" fill="' + (f || "currentColor") + '" text-anchor="' + (a || "middle") + '">' + esc(s) + "</text>";
+    const punta = (x, y, id, dir) => { // dir: 'abajo' | 'izq' | 'der' | 'arriba'
+      let o = "";
+      [[rojas, R, "R"], [negras, N, "N"]].forEach(([set, col, l], k) => {
+        if (!set.has(String(id))) return;
+        const off = (rojas.has(String(id)) && negras.has(String(id)) ? (k ? 9 : -9) : 0);
+        let cx = x, cy = y;
+        if (dir === "abajo") { cy = y + 16; cx = x + off; } else if (dir === "arriba") { cy = y - 16; cx = x + off; } else if (dir === "izq") { cx = x - 16; cy = y + off; } else { cx = x + 16; cy = y + off; }
+        o += '<line x1="' + x + '" y1="' + y + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col + '" stroke-width="2.2"/><circle cx="' + cx + '" cy="' + cy + '" r="7" fill="' + col + '"/>' + tx(cx, cy + 3, l, "middle", 8, "#fff");
+      });
+      return o;
+    };
+    const hi = (id) => (rojas.has(String(id)) ? R : negras.has(String(id)) ? N : cu);
+    const t = dg.tipo; let w = 240, h = 150, body = "";
+    if (t === "fila3") {
+      const p = dg.pines; h = 168; const xs = [75, 120, 165];
+      body += '<rect x="45" y="22" width="150" height="56" rx="3" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>';
+      if (dg.pestana) body += '<rect x="75" y="8" width="90" height="16" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>' + tx(120, 20, "pestaña = " + dg.pestana, "middle", 8);
+      p.forEach((n, i) => { body += '<path d="M' + xs[i] + ' 78v36" stroke="' + hi(i + 1) + '" stroke-width="' + (hi(i + 1) === cu ? 3.5 : 5) + '"/>' + tx(xs[i], 56, i + 1, "middle", 12) + tx(xs[i], 138 + 18, n, "middle", 9) + punta(xs[i], 114, i + 1, "abajo"); });
+      w = 240; h = 188;
+    } else if (t === "dip") {
+      const p = dg.pines, n = p.length, m = Math.ceil(n / 2), s = 20; h = m * s + 46; w = 280;
+      body += '<rect x="100" y="14" width="80" height="' + (m * s + 12) + '" rx="4" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><path d="M130 14a10 10 0 0 0 20 0" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>';
+      for (let i = 0; i < m; i++) {
+        const y = 36 + i * s, id1 = i + 1, id2 = n - i;
+        body += '<path d="M84 ' + y + 'h16" stroke="' + hi(id1) + '" stroke-width="' + (hi(id1) === cu ? 3 : 4.5) + '"/>' + tx(112, y + 3, id1, "middle", 9) + tx(80, y + 3, p[i], "end", 9) + punta(84, y, id1, "izq");
+        if (id2 > m || n % 2 === 0) body += '<path d="M180 ' + y + 'h16" stroke="' + hi(id2) + '" stroke-width="' + (hi(id2) === cu ? 3 : 4.5) + '"/>' + tx(168, y + 3, id2, "middle", 9) + tx(200, y + 3, p[id2 - 1], "start", 9) + punta(196, y, id2, "der");
+      }
+    } else if (t === "axial") {
+      h = 110; body += '<path d="M20 50h50M170 50h50" stroke="' + cu + '" stroke-width="3.5"/><rect x="70" y="32" width="100" height="36" rx="10" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><rect x="146" y="32" width="14" height="36" fill="currentColor" opacity=".85"/>' + tx(40, 82, dg.pines[0] || "Ánodo") + tx(200, 82, dg.pines[1] || "Cátodo") + tx(120, 102, "la banda marca el cátodo", "middle", 8) + punta(24, 50, dg.pines[0] || "Ánodo", "izq") + punta(216, 50, dg.pines[1] || "Cátodo", "der");
+      [["Ánodo", 24], ["Cátodo", 216]].forEach(() => {});
+    } else if (t === "radial") {
+      h = 120; const a = dg.pines[0], b = dg.pines[1];
+      body += '<rect x="75" y="20" width="90" height="46" rx="8" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><path d="M95 66v34M145 66v34" stroke="' + cu + '" stroke-width="3.5"/>' + tx(95, 112, a, "middle", 11) + tx(145, 112, b, "middle", 11) + (dg.polar ? tx(120, 48, "polarizado", "middle", 9) : tx(120, 48, "sin polaridad", "middle", 9)) + punta(95, 100, a, "abajo") + punta(145, 100, b, "abajo");
+    } else { // caja
+      const ent = Object.entries(dg.pines); h = Math.max(110, 26 * Math.ceil(ent.length / 2) + 50); w = 300;
+      body += '<rect x="95" y="12" width="110" height="' + (h - 40) + '" rx="6" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>' + tx(150, 30, "circuito", "middle", 9) + tx(150, 42, "(solo patas usadas)", "middle", 8);
+      ent.forEach(([id, nm], i) => { const izq = i % 2 === 0, y = 58 + Math.floor(i / 2) * 26, x = izq ? 95 : 205; body += '<path d="M' + x + ' ' + y + 'h' + (izq ? -22 : 22) + '" stroke="' + hi(id) + '" stroke-width="' + (hi(id) === cu ? 3 : 4.5) + '"/>' + tx(izq ? 70 : 230, y - 5, id + " " + nm, izq ? "end" : "start", 9) + punta(izq ? x - 22 : x + 22, y, id, izq ? "izq" : "der"); });
+    }
+    const leyenda = (rojas.size || negras.size) ? tx(w / 2, h - 4, (rojas.size ? "R = punta roja (+)" : "") + (rojas.size && negras.size ? "   " : "") + (negras.size ? "N = punta negra (−)" : ""), "middle", 9) : "";
+    const pie = dg.vista ? tx(w / 2, h - (leyenda ? 16 : 4), dg.vista, "middle", 8) : "";
+    return '<svg viewBox="0 0 ' + w + " " + (h + (pie || leyenda ? 6 : 0)) + '" role="img" aria-label="Figura de medición, ' + esc(dg.paquete || t) + '" style="width:100%;max-width:' + Math.min(w * 1.3, 340) + 'px;height:auto;color:inherit">' + body + pie + leyenda + "</svg>";
   }
   function imprimirFicha(h, esp, pasos, ex) {
     let z = document.getElementById("imprimible"); if (!z) { z = el("div", { id: "imprimible" }); document.body.append(z); }
