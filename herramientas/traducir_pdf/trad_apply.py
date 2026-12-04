@@ -91,6 +91,18 @@ for pn, page in enumerate(doc):
                 rc = itb(page, r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=s, color=col, align=0)
                 if rc >= 0 or s < size * 0.6: break
                 s -= 0.25
+            if rc < 0:
+                # ampliar el recuadro hacia el espacio libre de abajo y de la derecha y probar de nuevo
+                abajo = page.rect.y1 - 12; der = max(bb[2], min(bb[2] + (bb[2] - bb[0]) * 0.25, 590))
+                for o in otros:
+                    if o == bb: continue
+                    if o[1] >= bb[3] - 1 and not (o[2] < bb[0] or o[0] > der): abajo = min(abajo, o[1] - 1)
+                    if o[0] >= bb[2] - 1 and not (o[3] < bb[1] or o[1] > bb[3]): der = min(der, o[0] - 2)
+                r2 = pymupdf.Rect(bb[0], bb[1], max(der, bb[2]), max(abajo, bb[3])); s = size
+                while True:
+                    rc = itb(page, r2, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=s, color=col, align=0)
+                    if rc >= 0 or s < size * 0.5: break
+                    s -= 0.25
             if rc < 0: falt += 1
 doc.subset_fonts(); doc.save(out, garbage=3, deflate=True)
 print("guardado", out, "| bloques que no caben:", falt)
