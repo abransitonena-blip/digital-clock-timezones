@@ -1,0 +1,12 @@
+name: Revisar biblioteca
+on:
+  pull_request:
+    paths: ['public/datasheets/**', 'herramientas/**', '.github/workflows/revisar.yml']
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 herramientas/biblioteca.py revisar

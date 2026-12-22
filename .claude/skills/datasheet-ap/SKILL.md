@@ -1,0 +1,28 @@
+---
+name: datasheet-ap
+description: Agregar, traducir, corregir o actualizar piezas de la biblioteca DATASHEET AP (public/datasheets). Úsala cuando pidan una hoja de datos, buscar un componente, traducir un PDF, mejorar fichas o actualizar la página de datasheets.
+---
+# DATASHEET AP
+
+Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ayuda). Requiere `pip install pymupdf pillow numpy`.
+
+## Pieza nueva
+1. `agregar PIEZA...` busca en LCSC y deja `herramientas/trabajo/<id>/` con PDF, foto, `texto.txt` y `ficha.json`.
+2. Completa `ficha.json` en español leyendo el PDF. Compara cada valor con el PDF; los de LCSC son solo una pista. Mira en `catalog.js` una ficha de la misma categoría para `diagrama`, `medir` y `sondas`. Si el PDF no da un dato, déjalo fuera; nunca lo inventes.
+3. Mira `foto.jpg`: debe verse la pieza y su marcado. Borra de `_revisar` lo que ya esté hecho.
+4. `integrar <id>`.
+
+## Traducir
+1. `pendientes <id>` escribe `pendientes.txt`. Escribe `es.txt` al lado con las mismas líneas `número|español`. No juntes ni corras renglones: cada número va en su lugar del PDF. En tablas, texto corto.
+2. `traducir <id>` se niega a integrar si falta una línea o se pierde un valor. Revisa las cifras que señale.
+3. Mira `hoja.png`: tablas, celdas y encabezados. Las comprobaciones no ven una frase bien escrita en la celda equivocada.
+
+Los trozos de frase no se guardan en la memoria de traducción, porque en otra hoja cambian de sentido. `corrige_fragmentos.py --ver ID` lista los que quedaran en hojas viejas.
+
+## Actualizar
+1. `revisar` debe decir «Todo en orden». GitHub lo repite en cada cambio.
+2. Si cambia `index.html`, pruébalo en Chromium a 390 px de ancho.
+3. `armar CARPETA_NUEVA` copia solo lo que cambió y escribe `CARPETA_NUEVA.files.json`, el mapa para el Artifact, e imprime cada envío ya dividido (dirección en `herramientas/artifact.txt`). Después de actualizarlo, `armado CARPETA_NUEVA`.
+4. Commit y push a la rama de trabajo.
+
+`estado` lista lo que falta: traducciones, fotos, dibujos y guías.
