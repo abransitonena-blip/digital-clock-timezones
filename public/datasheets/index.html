@@ -65,6 +65,7 @@
   .tarjeta:hover { border-color: var(--c, var(--cobre)); }
   .foto { position: relative; height: 150px; background: var(--hielo); overflow: hidden; }
   .foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .96; }
+  .foto img.dib { object-fit: contain; object-position: center; background: #fff; opacity: 1; }
   .foto .cat { position: absolute; left: 10px; top: 10px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 4px 9px 4px 6px; font-size: .74rem; font-weight: 600; display: flex; gap: 6px; align-items: center; }
   .foto .cat svg { width: 18px; height: 18px; color: var(--c); }
   .cuerpo { padding: 12px 14px 14px; display: grid; gap: 8px; min-width: 0; }
@@ -122,11 +123,11 @@
   .panel { display: grid; gap: 18px; }
   .ico { width: 20px; height: 20px; flex: 0 0 auto; }
   .datos { display: grid; gap: 8px; }
-  .dato { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; }
+  .dato { display: grid; grid-template-columns: 38px minmax(0, .85fr) minmax(0, 1fr); gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; }
   .dato .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--cobre-suave); color: var(--cobre); display: grid; place-items: center; }
   .dato .ic svg { width: 22px; height: 22px; }
   .dato .k { color: var(--suave); font-size: .86rem; }
-  .dato .v { font-family: var(--mono); font-weight: 600; text-align: right; overflow-wrap: anywhere; max-width: 55%; }
+  .dato .v { font-family: var(--mono); font-weight: 600; text-align: right; overflow-wrap: break-word; }
   .sec ul.lista { padding-left: 0; }
   .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .lista li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 9px 12px; }
@@ -243,6 +244,7 @@
 .pasos{padding-left:1.2em;margin:.4em 0;line-height:1.5}.figm{margin:.5em 0;padding:.4em;border:1px solid var(--linea,#ccc);border-radius:10px;background:var(--panel,#fff)}.lect{font-size:.85em;opacity:.85;margin:.2em 0 .6em}.pasos li{margin:.5em 0}
 #imprimible{display:none}
 @media print{body>*:not(#imprimible){display:none!important}#imprimible{display:block;color:#000;font:12pt/1.4 system-ui,sans-serif;padding:0}#imprimible table{border-collapse:collapse;margin:.5em 0}#imprimible th,#imprimible td{border:1px solid #888;padding:3px 8px;text-align:left}#imprimible h1{font-size:18pt;margin:0}#imprimible h2{font-size:13pt;margin:1em 0 .3em}#imprimible li{margin:.35em 0}.pie{font-size:9pt;color:#555;margin-top:1.2em}}
+  .tpatas { width: 100%; border-collapse: collapse; font-size: .9rem; } .tpatas th, .tpatas td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea, #d5dae0); vertical-align: top; } .tpatas td:first-child { font-family: var(--mono, monospace); font-weight: 600; width: 3.2em; } .tpatas td:nth-child(2) { font-family: var(--mono, monospace); overflow-wrap: anywhere; }
 </style>
 
 <header class="top"><div class="caja cabeza">
@@ -432,7 +434,7 @@ window.CATALOGO = window.CATALOGO || [];
     el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? "Original en inglés" : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
   function tarjeta(h) {
     const c = colDe(h.categoria);
-    const foto = el("div", { class: "foto" }, h.imagen ? el("img", { src: h.imagen, alt: "", loading: "lazy" }) : el("div", { class: "vac", html: svgIco(h.categoria) }),
+    const foto = el("div", { class: "foto" }, h.imagen ? el("img", { class: /\.png$/.test(h.imagen) ? "dib" : "", src: h.imagen, alt: "", loading: "lazy" }) : el("div", { class: "vac", html: svgIco(h.categoria) }),
       el("div", { class: "cat", html: svgIco(h.categoria) + "<span></span>" }));
     foto.querySelector(".cat span").textContent = h.categoria || "Componente";
     const mini = el("div", { class: "mini" }, (h.especificaciones || []).slice(0, 3).map(([k, v]) => el("span", { text: v.replace(/ típ\.| máx\.| mín\./, "") })));
@@ -667,6 +669,8 @@ window.CATALOGO = window.CATALOGO || [];
     if (ex.nota) resumen.append(el("section", { class: "sec nota" }, tituloIc("alerta", "Ten en cuenta"), el("p", { text: ex.nota })));
     if (eq.length) resumen.append(bloque("rel", "Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
     const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
+    if ((h.marcas || []).length) resumen.append(bloque("chip", "Marcas que puede traer en el cuerpo", el("p", { text: h.marcas.join(" · ") })));
+    if (h.proveedor) resumen.append(bloque("enlace", "Dónde se consigue", el("p", { text: h.proveedor.tienda + " · código " + h.proveedor.codigo + " · " + h.proveedor.modelo + " · " + h.proveedor.marca + " · " + h.proveedor.paquete }), el("p", {}, el("a", { href: "https://www.lcsc.com/product-detail/" + h.proveedor.codigo + ".html", target: "_blank", rel: "noopener noreferrer", text: "Ver en la tienda" }))));
     if (meta) resumen.append(el("p", { class: "conteo", text: meta }));
     /* datos */
     const datos = el("div", { class: "panel" });
@@ -677,6 +681,11 @@ window.CATALOGO = window.CATALOGO || [];
     /* patillas */
     const pines = el("div", { class: "panel" });
     if (hayPines) pines.append(bloque("chip", "Patillas y encapsulado " + ex.pq, el("div", { class: "pines" }, el("div", { html: dibujo(ex.pq, ex.pines) }), el("ul", { class: "leyenda" }, ex.pines.map((p, i) => el("li", {}, el("b", { text: ex.pq === "AXIAL" ? (i ? "A" : "K") : i + 1 }), el("span", { text: p })))))));
+    if (!hayPines && h.diagrama && h.diagrama.pines && !/^(axial|radial)$/.test(h.diagrama.tipo)) {
+      const filas = Array.isArray(h.diagrama.pines) ? h.diagrama.pines.map((p, i) => [i + 1, p]) : Object.entries(h.diagrama.pines).sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+      pines.append(bloque("chip", "Encapsulado y patas", el("div", { class: "figm", html: figMedir(h.diagrama, null, h.parte) })),
+        bloque("tabla", "Función de cada pata", el("table", { class: "tpatas" }, el("tr", {}, el("th", { text: "Pata" }), el("th", { text: "Nombre" }), el("th", { text: "Para qué sirve" })), filas.map(([n, p]) => el("tr", {}, el("td", { text: n }), el("td", { text: p }), el("td", { text: (h.funciones || {})[p] || funPata(p, h) || "—" }))))));
+    }
     /* foto con puntos */
     const fotoP = el("div", { class: "panel" });
     if (h.foto && (h.puntos || []).length) {
@@ -695,8 +704,8 @@ window.CATALOGO = window.CATALOGO || [];
     /* cómo medir */
     const medirP = el("div", { class: "panel" }); const pasos = [...(h.medir || []), ...(h.diagnostico || []).map((x) => (typeof x === "string" ? { t: "", x } : x))];
     if (pasos.length) {
-      medirP.append(bloque("llave", "Cómo medir con multímetro", h.diagrama ? el("div", { class: "figm", html: figMedir(h.diagrama, null) }) : null,
-        el("ol", { class: "pasos" }, pasos.map((p, ip) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); (h.sondas || []).filter((sd) => sd.paso === ip).forEach((sd) => { li.append(el("div", { class: "figm", html: figMedir(h.diagrama, sd) })); if (sd.lectura) li.append(el("div", { class: "lect", text: "Lectura: " + sd.lectura })); }); return li; })),
+      medirP.append(bloque("llave", "Cómo medir con multímetro", h.diagrama ? el("div", { class: "figm", html: figMedir(h.diagrama, null, h.parte) }) : null,
+        el("ol", { class: "pasos" }, pasos.map((p, ip) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); (h.sondas || []).filter((sd) => sd.paso === ip).forEach((sd) => { li.append(el("div", { class: "figm", html: figMedir(h.diagrama, sd, h.parte) })); if (sd.lectura) li.append(el("div", { class: "lect", text: "Lectura: " + sd.lectura })); }); return li; })),
         el("p", { class: "conteo", text: "Valores «típico» son orientativos: compáralos con una tarjeta buena del mismo modelo. Mide siempre con la tarjeta desconectada de la red y los capacitores descargados." }),
         el("button", { class: "pri", type: "button", text: "Imprimir esta ficha", onclick: () => imprimirFicha(h, esp, pasos, ex) })));
     }
@@ -717,58 +726,110 @@ window.CATALOGO = window.CATALOGO || [];
     defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
     hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : (h.foto ? "foto" : "resumen")); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
   }
-  /* Figuras de «cómo medir»: dibuja el encapsulado con sus patas y las puntas del multímetro (roja/negra) */
-  function figMedir(dg, sd) {
+  /* Figuras de encapsulado: dibujan la pieza como es (cuerpo, patas numeradas, nombres) y, si se pide, dónde van las puntas del multímetro.
+     dg = {tipo, paquete, pines, vista, pestana?, polar?}; sd = {roja[], negra[]}; marca = texto serigrafiado en el cuerpo */
+  function figMedir(dg, sd, marca) {
     if (!dg || !dg.pines) return "";
-    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const R = "#d32f2f", N = "#1c1c1c", cu = "#b85418";
-    const rojas = new Set(((sd && sd.roja) || []).map(String)), negras = new Set(((sd && sd.negra) || []).map(String));
-    const tx = (x, y, s, a, sz, f) => '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 9) + '" font-family="IBM Plex Mono, monospace" fill="' + (f || "currentColor") + '" text-anchor="' + (a || "middle") + '"' + (f ? "" : ' stroke="#fff" stroke-width="3" paint-order="stroke"') + '>' + esc(s) + "</text>";
-    let bajo = "";
-    const punta = (x, y, id, dir, L) => {
-      L = L || 16; // dir: 'abajo' | 'izq' | 'der' | 'arriba'
-      let o = "";
-      [[rojas, R, "R"], [negras, N, "N"]].forEach(([set, col, l], k) => {
-        if (!set.has(String(id))) return;
-        const off = (rojas.has(String(id)) && negras.has(String(id)) ? (k ? 9 : -9) : 0);
-        let cx = x, cy = y;
-        if (dir === "abajo") { cy = y + L; cx = x + off; } else if (dir === "arriba") { cy = y - L; cx = x + off; } else if (dir === "izq") { cx = x - L; cy = y + off; } else { cx = x + L; cy = y + off; }
-        bajo += '<line x1="' + x + '" y1="' + y + '" x2="' + cx + '" y2="' + cy + '" stroke="' + col + '" stroke-width="2.2"/>'; o += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="' + col + '"/>' + tx(cx, cy + 3, l, "middle", 8, "#fff");
-      });
-      return o;
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const R = "#d32f2f", N = "#1c1c1c", CU = "#33383f", ME = "#9aa3ad", BO = "#14171b", CL = "#f4f6f8", TE = "currentColor";
+    const pk = String(dg.paquete || ""), rojas = new Set(((sd && sd.roja) || []).map(String)), negras = new Set(((sd && sd.negra) || []).map(String));
+    const esObj = !Array.isArray(dg.pines), lista = esObj ? null : dg.pines;
+    /* patas usadas: número -> {nombre, clave} (la clave es la que citan las sondas) */
+    const usa = new Map(), sueltas = [];
+    if (esObj) Object.entries(dg.pines).forEach(([k, nm]) => { const ns = []; k.split(/[,\s]+/).filter(Boolean).forEach((x) => { const m = x.match(/^(\d+)[-–](\d+)$/); if (m) for (let i = +m[1]; i <= +m[2]; i++) ns.push(i); else if (/^\d+$/.test(x)) ns.push(+x); }); if (!ns.length) sueltas.push([k, nm]); ns.forEach((n) => usa.set(n, { nombre: nm, clave: k })); });
+    else lista.forEach((nm, i) => usa.set(i + 1, { nombre: nm, clave: String(i + 1) }));
+    const cual = (n) => { const u = usa.get(n), c = [String(n)]; if (u) c.push(u.clave, String(u.nombre)); return c.some((x) => rojas.has(x)) ? "R" : c.some((x) => negras.has(x)) ? "N" : ""; };
+    const tinta = (s) => (/^(gnd|[av]?vss|agnd|pgnd|vee|com|masa|v[−-]|ugnd)\b/i.test(s) ? "#5f6b76" : /^([aup]?vcc|[ad]?vdd|v\+|vin|vs\b|vm\b|vbb|vb\b|vcc|vdd|vbat|vbus|vsup|avcc)/i.test(s) ? "#c2410c" : TE);
+    const tx = (x, y, s, a, sz, f, ex) => '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 9) + '" font-family="IBM Plex Mono, monospace" fill="' + (f || TE) + '" text-anchor="' + (a || "middle") + '"' + (ex || "") + ">" + esc(s) + "</text>";
+    const bola = (x, y, l) => '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + (l === "R" ? R : N) + '" stroke="#fff" stroke-width="1.5"/>' + tx(x, y + 3, l, "middle", 9, "#fff", ' font-weight="700"');
+    const largo = (s, z) => String(s).length * (z || 9) * 0.61;
+    const rect = (x, y, w, h, r, f, s) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '" fill="' + f + '" stroke="' + (s || BO) + '" stroke-width="1.4"/>';
+    let x0 = 0, y0 = 0, x1 = 0, y1 = 0, body = "", metal = "", patas = "", ult = -9, sep = 0;
+    const cabe = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+    /* una pata: n, borde del cuerpo (x,y), dirección, largo y grosor del metal; opción de número dentro del cuerpo y escalón de etiqueta */
+    const pata = (n, x, y, dir, L, g, o) => {
+      o = o || {}; const u = usa.get(n), c = cual(n), col = c === "R" ? R : c === "N" ? N : ME, dx = dir === "izq" ? -1 : dir === "der" ? 1 : 0, dy = dir === "arriba" ? -1 : dir === "abajo" ? 1 : 0;
+      if (c) { sep = o.junta && n - ult === 1 ? 17 - sep : 0; ult = n; L += sep; } const px = x + dx * L, py = y + dy * L;
+      metal += dx ? rect(Math.min(x, px), y - g / 2, L, g, 1, col, c ? col : "#6b747d") : rect(x - g / 2, Math.min(y, py), g, L, 1, col, c ? col : "#6b747d");
+      if (o.num !== false) patas += tx(x - dx * (o.ni || 9), y - dy * (o.ni || 9) + 3, n, "middle", o.nz || 8, CL);
+      const s0 = c ? 20 : 4; if (c) patas += bola(px + dx * 9, py + dy * 9, c); cabe(px + dx * 18 - 9, py + dy * 18 - 9, px + dx * 18 + 9, py + dy * 18 + 9);
+      if (!u) return; const z = o.z || 9, w = largo(u.nombre, z), f = tinta(u.nombre), nb = c ? ' font-weight="700"' : "";
+      if (dx) { patas += tx(px + dx * s0, y + 3, u.nombre, dx < 0 ? "end" : "start", z, f, nb); cabe(dx < 0 ? px - 22 - w : px, y - 8, dx < 0 ? px : px + 22 + w, y + 8); }
+      else if (o.giro) { const yy = py + dy * s0; patas += tx(px + 3, yy, u.nombre, dy < 0 ? "start" : "end", z, f, nb + ' transform="rotate(-90 ' + (px + 3) + " " + yy + ')"'); cabe(px - 6, dy < 0 ? py - 22 - w : py, px + 6, dy < 0 ? py : py + 22 + w); }
+      else { const yy = py + (dy > 0 ? (o.esc || 0) + 32 : -(o.esc || 0) - 23); if (o.esc) patas += '<path d="M' + px + " " + (py + dy * 19) + "V" + (yy - (dy > 0 ? 8 : -3)) + '" stroke="' + ME + '" stroke-width=".8" stroke-dasharray="2 2"/>'; patas += tx(px, yy, u.nombre, "middle", z, f, nb); cabe(px - w / 2, yy - 9, px + w / 2, yy + 4); }
     };
-    const hi = (id) => (rojas.has(String(id)) ? R : negras.has(String(id)) ? N : cu);
-    const t = dg.tipo; let w = 240, h = 150, body = "";
-    if (t === "fila3") {
-      const p = dg.pines; h = 168; const xs = [75, 120, 165];
-      body += '<rect x="45" y="22" width="150" height="56" rx="3" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>';
-      if (dg.pestana) body += '<rect x="75" y="8" width="90" height="16" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>' + tx(120, 20, "pestaña = " + dg.pestana, "middle", 8);
-      p.forEach((n, i) => { body += '<path d="M' + xs[i] + ' 78v36" stroke="' + hi(i + 1) + '" stroke-width="' + (hi(i + 1) === cu ? 3.5 : 5) + '"/>' + tx(xs[i], 56, i + 1, "middle", 12) + tx(xs[i], 138 + 18, n, "middle", 9) + punta(xs[i], 114, i + 1, "abajo"); });
-      w = 240; h = 188;
-    } else if (t === "dip") {
-      const p = dg.pines, n = p.length, m = Math.ceil(n / 2), s = 20; h = m * s + 46; w = 310;
-      body += '<rect x="100" y="14" width="80" height="' + (m * s + 12) + '" rx="4" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><path d="M130 14a10 10 0 0 0 20 0" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>';
-      for (let i = 0; i < m; i++) {
-        const y = 36 + i * s, id1 = i + 1, id2 = n - i;
-        body += '<path d="M84 ' + y + 'h16" stroke="' + hi(id1) + '" stroke-width="' + (hi(id1) === cu ? 3 : 4.5) + '"/>' + tx(112, y + 3, id1, "middle", 9) + tx(80, y + 3, p[i], "end", 9) + punta(84, y, id1, "izq", 66);
-        if (id2 > m || n % 2 === 0) body += '<path d="M180 ' + y + 'h16" stroke="' + hi(id2) + '" stroke-width="' + (hi(id2) === cu ? 3 : 4.5) + '"/>' + tx(168, y + 3, id2, "middle", 9) + tx(200, y + 3, p[id2 - 1], "start", 9) + punta(196, y, id2, "der", 66);
-      }
+    const sello = (x, y, w, z) => { const m = String((marca || "").replace(/ *\(.*$/, "") || pk.split(/[ (/]/)[0]).split(/ [\/–-] |–| y |, /)[0].slice(0, 18); return tx(x, y, m, "middle", Math.min(z || 11, w / Math.max(1, m.length * 0.63)), CL, ' font-weight="600"'); };
+    /* patas en abanico hacia abajo, con etiquetas escalonadas si los nombres no caben */
+    const abajo = (n, xs, y, L, g, o) => { const p = xs[1] - xs[0], largoMax = Math.max(...xs.map((_, i) => largo((usa.get(i + 1) || { nombre: "" }).nombre))), esc2 = largoMax > p - 4; xs.forEach((x, i) => pata(i + 1, x, y, "abajo", L, g, Object.assign({ esc: esc2 && i % 2 ? 12 : 0 }, o))); };
+    const mT = pk.match(/(?:QF[NP]|QFP)[^\d]*(\d+)/i), nP = mT ? +mT[1] : 0, tot = esObj ? 0 : lista.length, t = dg.tipo;
+    const op = /ranura|óptico|reflectiv/i.test(pk) && usa.size === 4;
+    if (op) {
+      const refl = /reflectiv/i.test(pk), num = !/sin número/i.test(pk) && !/sin número|no están impresos/i.test(dg.vista || ""), nm = (i) => usa.get(i).nombre, led = /[áa]nodo|c[áa]todo|led/i.test(nm(1) + nm(2)) ? "izq" : "der";
+      const W = refl ? 104 : 150, xi = 0, xd = W;
+      if (refl) { body += rect(0, 0, W, 84, 5, CU) + '<circle cx="28" cy="42" r="17" fill="' + (led === "izq" ? "#7a88b8" : "#0d0f12") + '" stroke="#77808a"/><circle cx="76" cy="42" r="17" fill="' + (led === "izq" ? "#0d0f12" : "#7a88b8") + '" stroke="#77808a"/>'; }
+      else { body += rect(0, 20, W, 44, 2, "#4a515a") + rect(0, 0, 50, 84, 4, CU) + rect(W - 50, 0, 50, 84, 4, CU) + tx(W / 2, 39, "ranura", "middle", 9, CL) + '<path d="M54 50h38" stroke="' + R + '" stroke-width="1.4" stroke-dasharray="3 2"/>'; }
+      const cx1 = refl ? 28 : 28, cx2 = refl ? 76 : W - 28, le = led === "izq" ? cx1 : cx2, fo = led === "izq" ? cx2 : cx1;
+      body += '<g fill="none" stroke="#fff" stroke-width="1.5"><path d="M' + (le - 7) + " 35h14l-7 12zM" + (le - 7) + " 47h14M" + le + " 27v8M" + le + ' 47v8"/><path d="M' + (fo - 5) + " 33v18M" + (fo - 5) + " 38l10-7M" + (fo - 5) + ' 46l10 7"/></g>' + tx(le, 72, "LED", "middle", 7, CL) + tx(fo, 72, "FOTO", "middle", 7, CL);
+      [[1, xi, 18, "izq"], [2, xi, 66, "izq"], [3, xd, 66, "der"], [4, xd, 18, "der"]].forEach(([n, x, y, d]) => pata(n, x, y, d, 14, 5, { num, ni: 8 })); cabe(0, 0, W, 84);
     } else if (t === "axial") {
-      h = 110; body += '<path d="M20 50h50M170 50h50" stroke="' + cu + '" stroke-width="3.5"/><rect x="70" y="32" width="100" height="36" rx="10" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><rect x="146" y="32" width="14" height="36" fill="currentColor" opacity=".85"/>' + tx(40, 82, dg.pines[0] || "Ánodo") + tx(200, 82, dg.pines[1] || "Cátodo") + tx(120, 102, "la banda marca el cátodo", "middle", 8) + punta(24, 50, dg.pines[0] || "Ánodo", "izq") + punta(216, 50, dg.pines[1] || "Cátodo", "der");
-      [["Ánodo", 24], ["Cátodo", 216]].forEach(() => {});
+      const smd = /SM[ABCD]|DO-21/i.test(pk) && !/DO-201/i.test(pk), a = lista[0] || "Ánodo", k = lista[1] || "Cátodo", fA = rojas.has(a) || rojas.has("1") ? "R" : negras.has(a) || negras.has("1") ? "N" : "", fK = rojas.has(k) || rojas.has("2") ? "R" : negras.has(k) || negras.has("2") ? "N" : "";
+      if (smd) body += rect(-12, 14, 16, 24, 1, ME, "#6b747d") + rect(116, 14, 16, 24, 1, ME, "#6b747d") + rect(0, 0, 120, 52, 4, CU) + rect(96, 1, 12, 50, 0, "#d9dee3", "none"); else body += '<path d="M-50 26H0M120 26h50" stroke="' + ME + '" stroke-width="5"/>' + rect(0, 6, 120, 40, 12, CU) + rect(92, 6.7, 14, 38.6, 0, "#d9dee3", "none");
+      const xa = smd ? -20 : -54, xk = smd ? 140 : 174; body += sello(46, 30, 84, 10) + (fA ? bola(xa, 26, fA) : "") + (fK ? bola(xk, 26, fK) : "") + tx(smd ? -8 : -30, 66, a, "middle", 10, TE, ' font-weight="600"') + tx(smd ? 128 : 150, 66, k, "middle", 10, TE, ' font-weight="600"') + tx(99, 84, "▲ la banda marca el cátodo", "middle", 8); cabe(-70, 0, 190, 86);
     } else if (t === "radial") {
-      h = 120; const a = dg.pines[0], b = dg.pines[1];
-      body += '<rect x="75" y="20" width="90" height="46" rx="8" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/><path d="M95 66v34M145 66v34" stroke="' + cu + '" stroke-width="3.5"/>' + tx(95, 112, a, "middle", 11) + tx(145, 112, b, "middle", 11) + (dg.polar ? tx(120, 48, "polarizado", "middle", 9) : tx(120, 48, "sin polaridad", "middle", 9)) + punta(95, 100, a, "abajo") + punta(145, 100, b, "abajo");
-    } else { // caja
-      const ent = Object.entries(dg.pines); h = Math.max(110, 26 * Math.ceil(ent.length / 2) + 50); w = 400;
-      body += '<rect x="95" y="12" width="110" height="' + (h - 40) + '" rx="6" fill="var(--hielo)" stroke="currentColor" stroke-width="2"/>' + tx(150, 30, "circuito", "middle", 9) + tx(150, 42, "(solo patas usadas)", "middle", 8);
-      ent.forEach(([id, nm], i) => { const izq = i % 2 === 0, y = 58 + Math.floor(i / 2) * 26, x = izq ? 95 : 205; body += '<path d="M' + x + ' ' + y + 'h' + (izq ? -22 : 22) + '" stroke="' + hi(id) + '" stroke-width="' + (hi(id) === cu ? 3 : 4.5) + '"/>' + tx(izq ? 70 : 230, y - 5, id + " " + nm, izq ? "end" : "start", 9) + punta(izq ? x - 22 : x + 22, y, id, izq ? "izq" : "der", 80); });
+      const a = lista[0], b = lista[1], cil = /cilíndr|snap|can/i.test(pk), disco = /disco|PTC/i.test(pk), mlcc = /MLCC/i.test(pk), fil = !cil && !disco && !mlcc;
+      if (mlcc) body += rect(0, 10, 110, 50, 3, "#c9a26b", "#7d5f34") + rect(0, 10, 22, 50, 3, ME) + rect(88, 10, 22, 50, 3, ME); else if (disco) body += '<ellipse cx="55" cy="38" rx="48" ry="38" fill="#c98a3a" stroke="#7d5322" stroke-width="1.6"/>'; else if (cil) body += rect(10, 0, 90, 84, 8, "#23324a") + rect(82, 1, 15, 82, 4, "#dfe4ea", "none") + tx(89, 28, "−", "middle", 14, "#23324a") + tx(89, 54, "−", "middle", 14, "#23324a"); else body += rect(0, 4, 110, 72, 4, "#c0492f", "#7a2c1b");
+      const yy = mlcc ? 60 : disco ? 74 : cil ? 84 : 76; body += tx(cil ? 46 : 55, yy / 2 + 4, dg.polar ? "polarizado" : "sin polaridad", "middle", 8.5, "#fff");
+      [[30, a, "1"], [80, b, "2"]].forEach(([x, nm, id]) => { const c = rojas.has(String(nm)) || rojas.has(id) ? "R" : negras.has(String(nm)) || negras.has(id) ? "N" : ""; const xx = mlcc ? (id === "1" ? 11 : 99) : x; body += '<path d="M' + xx + " " + yy + "v" + (mlcc ? 6 : 30) + '" stroke="' + (c === "R" ? R : c === "N" ? N : ME) + '" stroke-width="4"/>' + (c ? bola(xx, yy + 38, c) : "") + tx(xx, yy + 60, nm, "middle", 11, TE, ' font-weight="600"'); }); cabe(0, 0, 110, yy + 64); cabe(-20, 0, 130, 0);
+    } else if (mT) { /* cuatro lados: numeración antihoraria desde la marca */
+      const m = nP / 4, p = nP >= 80 ? 7.4 : nP >= 44 ? 12 : nP >= 32 ? 14 : 17, S = m * p + 26, gn = p * 0.5, L = /QFN/i.test(pk) ? 7 : 13, c0 = 13 + p / 2, nz = Math.min(7.5, p * 0.62);
+      body += rect(0, 0, S, S, 3, CU) + '<circle cx="11" cy="11" r="3" fill="' + CL + '"/>'; if (/QFN/i.test(pk)) body += rect(S * 0.27, S * 0.27, S * 0.46, S * 0.46, 2, "none", "#77808a");
+      body += sello(S / 2, S / 2 + 3, S * (/QFN/i.test(pk) ? 0.44 : 0.6), 12);
+      for (let i = 0; i < nP; i++) { const l = Math.floor(i / m), j = i % m, q = c0 + j * p, n = i + 1, u = usa.has(n), o = { num: nP < 80 || u, nz, ni: 8, z: 8, giro: true, junta: p < 17 }; if (l === 0) pata(n, 0, q, "izq", L, gn, o); else if (l === 1) pata(n, q, S, "abajo", L, gn, o); else if (l === 2) pata(n, S, S - q, "der", L, gn, o); else pata(n, S - q, 0, "arriba", L, gn, o); }
+      if (usa.has(nP + 1)) { const c = cual(nP + 1); body += c ? bola(S / 2, S * 0.64, c) : ""; body += tx(S / 2, S * 0.36, "pad: " + String(usa.get(nP + 1).nombre).split(" ")[0], "middle", 7, CL); } cabe(0, 0, S, S);
+    } else if (/SOT-?23|SOT-?89|SOT-?223|TO-?252|DPAK|TO-?263|D2PAK|SOT-?553/i.test(pk) && !/TO-?220|TO-?92/i.test(pk.split("/")[0])) {
+      const s23 = /SOT-?23/i.test(pk), s89 = /SOT-?89/i.test(pk), gr = /TO-?2[56]|PAK/i.test(pk), five = /TO-?263/i.test(pk) && usa.size === 5, n = usa.size;
+      if (five) { body += rect(-4, -26, 158, 30, 2, ME, "#6b747d") + rect(0, 0, 150, 78, 3, CU) + sello(75, 34, 120, 14); [1, 2, 3, 4, 5].forEach((q, i) => pata(q, 19 + i * 28, 78, "abajo", 22, 9, { esc: i % 2 ? 12 : 0 })); cabe(-4, -40, 154, 78); }
+      else { const W = gr ? 130 : s89 || /223/.test(pk) ? 124 : 110, H = gr ? 78 : 52, xs = [W * 0.17, W * 0.5, W * 0.83];
+        body += rect(0, 0, W, H, 4, CU) + sello(W / 2, H / 2 + (s23 && n <= 3 ? 5 : 1), W * 0.8, 13);
+        if (s23 && n <= 3) { pata(1, xs[0], H, "abajo", 14, 13); pata(2, xs[2], H, "abajo", 14, 13); pata(3, xs[1], 0, "arriba", 14, 13); }
+        else if (n > 3) { [1, 2, 3].forEach((q, i) => pata(q, xs[i], H, "abajo", 14, 12, { esc: i === 1 ? 12 : 0 })); if (n === 6) [6, 5, 4].forEach((q, i) => pata(q, xs[i], 0, "arriba", 14, 12, { esc: i === 1 ? 12 : 0 })); else { pata(5, xs[0], 0, "arriba", 14, 12); pata(4, xs[2], 0, "arriba", 14, 12); } }
+        else { const tab = dg.pestana || (usa.get(2) || {}).nombre; body = rect(gr ? -2 : W * 0.24, gr ? -24 : -16, gr ? W + 4 : W * 0.52, 28, 2, ME, "#6b747d") + body + (tab ? tx(W / 2, gr ? -30 : -21, "aleta = " + tab, "middle", 8) : ""); [1, 2, 3].forEach((q, i) => pata(q, xs[i], H, "abajo", gr && i === 1 ? 6 : gr ? 24 : 14, gr ? 9 : 13, { esc: i === 1 && !gr && Math.max(...[1, 2, 3].map((z) => largo(usa.get(z).nombre))) > 38 ? 12 : gr && i === 1 ? 18 : 0 })); cabe(0, gr ? -40 : -30, W, H); }
+        cabe(0, 0, W, H); }
+    } else if (t === "fila3" || /TO-?220|Multiwatt|ZIP|SIP/i.test(pk)) {
+      const n = usa.size, pot = /TO-?220|TO-?247|Multiwatt|ZIP|TO-?126/i.test(pk), dos = /2 patas/i.test(pk), ir = /receptor|IR/i.test(pk) && n === 3 && !/TO/.test(pk);
+      if (n > 5) { const p = 18, W = n * p + 16; body += rect(0, 0, W, 74, 3, CU) + '<circle cx="16" cy="14" r="8" fill="#fff" stroke="#77808a"/><circle cx="' + (W - 16) + '" cy="14" r="8" fill="#fff" stroke="#77808a"/>' + sello(W / 2, 34, 150, 16); for (let i = 0; i < n; i++) pata(i + 1, 17 + i * p, 74, "abajo", 18, 6, { giro: true, z: 8.5, nz: 8 }); cabe(0, 0, W, 74); }
+      else if (pot) { const W = 116, p = n === 5 ? 21 : 36, xs = Array.from({ length: n }, (_, i) => W / 2 + (i - (n - 1) / 2) * p); body += rect(0, 0, W, 44, 3, ME, "#6b747d") + '<circle cx="' + W / 2 + '" cy="17" r="9" fill="#fff" stroke="#6b747d" stroke-width="1.4"/>' + rect(0, 34, W, 66, 3, CU) + sello(W / 2, 66, 100, 14) + (dg.pestana ? tx(W + 6, 16, "aleta =", "start", 8) + tx(W + 6, 26, dg.pestana, "start", 8) : ""); if (dg.pestana) cabe(0, 0, W + 12 + largo(dg.pestana, 8), 0); if (dos && n === 3) { pata(1, xs[0], 100, "abajo", 34, 6); pata(3, xs[2], 100, "abajo", 34, 6); } else xs.forEach((x, i) => pata(i + 1, x, 100, "abajo", 34, n === 5 ? 5 : 7, { esc: i % 2 ? 12 : 0 })); cabe(0, 0, W, 100); }
+      else { const W = 40 + (n - 1) * 32, xs = Array.from({ length: n }, (_, i) => 20 + i * 32), pl = /TO-?92S|UA|SIP/i.test(pk), H = pl ? 46 : 54; body += ir ? rect(0, 0, W, 62, 6, CU) + '<circle cx="' + W / 2 + '" cy="28" r="20" fill="#20242a" stroke="#77808a" stroke-width="1.6"/>' : pl ? '<path d="M8 0H' + (W - 8) + "L" + W + " 10V" + H + "H0V10z\" fill=\"" + CU + '" stroke="' + BO + '" stroke-width="1.4"/>' : '<path d="M0 ' + H + "V26Q0 0 " + W / 2 + " 0T" + W + " 26V" + H + 'z" fill="' + CU + '" stroke="' + BO + '" stroke-width="1.4"/>'; const h = ir ? 62 : H; if (!ir) body += sello(W / 2, h / 2 + 1, W * 0.84, 12); abajo(n, xs, h, 36, 5, { ni: 8 }); cabe(0, 0, W, h); }
+    } else { /* DIP, SOP, TSSOP, DFN…: dos filas, vista superior */
+      const sn = /sin número/i.test(pk) ? { num: false } : {}, max = Math.max(...usa.keys()), mn = pk.match(/(?:DIP|SOP|SOIC|SO|DFN\S*)-?\s*(\d+)/i), n = esObj ? Math.max(mn ? +mn[1] : 0, max + (max % 2)) : tot + (tot % 2), m = n / 2, dipR = /DIP/i.test(pk) && !/^(SO|HTS|TSS)/i.test(pk), p = n > 30 ? 13 : 20, W = dipR ? 84 : 74, H = m * p + 10, pad = /EP|HSOP|HTSSOP|ESOP|ETSSOP/i.test(pk);
+      body += rect(0, 0, W, H, dipR ? 3 : 2, CU) + (dipR ? '<path d="M' + (W / 2 - 9) + " 0a9 9 0 0 0 18 0z\" fill=\"#6b747d\"/>" : '<circle cx="21" cy="9" r="3" fill="#cfd6dd"/>') + (pad ? rect(W * 0.3, 14, W * 0.4, H - 28, 2, "none", "#77808a") : "");
+      if (H > 60 || !marca) { const cx = W / 2, cy = H / 2, m0 = String(marca || ""); if (m0) body += '<g transform="rotate(-90 ' + cx + " " + cy + ')">' + sello(cx, cy + 4, H * 0.8, 12) + "</g>"; }
+      for (let i = 0; i < m; i++) { const y = 5 + p / 2 + i * p; pata(i + 1, 0, y, "izq", dipR ? 15 : 12, Math.min(7, p * 0.5), sn); const b = n - i; if (esObj || b <= tot) pata(b, W, y, "der", dipR ? 15 : 12, Math.min(7, p * 0.5), sn); } cabe(0, 0, W, H);
     }
-    const hayL = rojas.size || negras.size, tot = h + (dg.vista ? 12 : 0) + (hayL ? 14 : 0);
-    const leyenda = hayL ? tx(w / 2, tot - 3, (rojas.size ? "R = punta roja (+)" : "") + (rojas.size && negras.size ? "   " : "") + (negras.size ? "N = punta negra (−)" : ""), "middle", 9) : "";
-    const pie = dg.vista ? tx(w / 2, h + 8, dg.vista.length > 60 ? dg.vista.slice(0, 57) + "…" : dg.vista, "middle", dg.vista.length > 42 ? 6.5 : 8) : "";
-    return '<svg viewBox="0 0 ' + w + " " + tot + '" role="img" aria-label="Figura de medición, ' + esc(dg.paquete || t) + '" style="width:100%;max-width:' + Math.min(w * 1.3, 340) + 'px;height:auto;color:inherit">' + bajo + body + pie + leyenda + "</svg>";
+    sueltas.forEach(([k, nm]) => { y1 += 13; body += tx((x0 + x1) / 2, y1, k + " = " + nm, "middle", 8.5); });
+    /* pie: vista (en renglones) y leyenda de puntas */
+    let W = x1 - x0; const min = 250; if (W < min) { const f = (min - W) / 2; x0 -= f; x1 += f; W = min; }
+    const cx = (x0 + x1) / 2, ren = [], cab = Math.floor(W / 5); let pie = ""; [pk, dg.vista || ""].filter(Boolean).forEach((s, k) => { let l = ""; s.split(" ").forEach((w) => { if ((l + " " + w).length > cab) { ren.push([l, k]); l = w; } else l = l ? l + " " + w : w; }); if (l) ren.push([l, k]); });
+    ren.forEach(([s, k]) => { y1 += k ? 10.5 : 15; pie += tx(cx, y1, s, "middle", k ? 8 : 9.5, TE, k ? ' opacity=".8"' : ' font-weight="700"'); });
+    if (rojas.size || negras.size) { y1 += 18; const a = rojas.size, b = negras.size, xa = a && b ? cx - 92 : cx - 40; if (a) pie += bola(xa, y1 - 3, "R") + tx(xa + 12, y1, "punta roja (+)", "start", 9); if (b) pie += bola(a ? cx + 8 : xa, y1 - 3, "N") + tx((a ? cx + 8 : xa) + 12, y1, "punta negra (−)", "start", 9); y1 += 6; }
+    const vb = [x0 - 6, y0 - 4, W + 12, y1 - y0 + 10].map((v) => Math.round(v * 10) / 10);
+    return '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Encapsulado ' + esc(pk || t) + '" style="width:100%;max-width:' + Math.round(Math.min(vb[2] * 1.35, 460)) + 'px;height:auto;color:inherit">' + metal + body + patas + pie + "</svg>";
   }
+  /* Función habitual de una pata a partir de su nombre; vacío si no es un nombre estándar */
+  const FUN = [[/^([adps]?gnd[ab]?|vssa?|masa)\b/i, "Tierra (0 V), referencia de las mediciones"], [/^(vcc|vdd|vs|vin|v\+|vcc1|vcc2|vsup|dvdd|avdd|vdd5v)$/i, "Alimentación"], [/^(vm[ab]?|vbb\d?)$/i, "Alimentación de potencia del motor"], [/^(vcc_io|vint|v3p3out|5vout|vreg|vreg5|vdd3v3|v3)$/i, "Regulador interno o alimentación lógica: lleva su condensador"],
+    [/^(nc|n\.c\.)$/i, "Sin conexión"], [/^(out|vout|salida|do)$/i, "Salida"], [/^sda\b/i, "Datos del bus I²C (con resistencia de subida)"], [/^scl\b/i, "Reloj del bus I²C (con resistencia de subida)"], [/^(clk|sck|sclk|pd_sck)$/i, "Reloj"], [/^dio$/i, "Datos en serie, entrada y salida"], [/^(din|di|mosi)$/i, "Entrada de datos"], [/^(dout|miso)$/i, "Salida de datos"], [/^(csn|\/cs|stb)$/i, "Selección del chip"],
+    [/^step$/i, "Un pulso = un paso del motor"], [/^(dir|cw\/ccw)$/i, "Sentido de giro"], [/^(en|\/?enable)$/i, "Habilitación"], [/^n?sleep$/i, "Reposo"], [/^n?reset$/i, "Reinicio"], [/^(n?fault|alert|diag)$/i, "Aviso de falla"], [/^(ms|mode|m)\d$/i, "Elige los micropasos"], [/^([ab]?v?ref)$/i, "Tensión de referencia"], [/(isen|sense|^cs$)/i, "Mide la corriente en una resistencia a tierra"], [/^(br[ab]|nf[ab])$/i, "Mide la corriente en una resistencia a tierra"],
+    [/^(cp\d|cp[oi]|vcp)$/i, "Bomba de carga: lleva su condensador"], [/^(out\d?[ab]?\d?|out[a-d]|[ab]out\d|o[ab]\d?)$/i, "Salida al motor o a la carga"], [/^([abcd]?in\d?[ab]?|i[ab])$/i, "Entrada de control"], [/^sw$/i, "Salida conmutada hacia la bobina"], [/^(bst|boot|bs)$/i, "Condensador de bootstrap"], [/^fb$/i, "Realimentación: vigila la tensión de salida"], [/^ánodo/i, "Ánodo (+)"], [/^cátodo/i, "Cátodo (−)"], [/^colector/i, "Colector"], [/^emisor/i, "Emisor"], [/^base$/i, "Base"], [/^(compuerta|gate)/i, "Compuerta"], [/^(drenador|drain)/i, "Drenador"], [/^(surtidor|source)/i, "Surtidor"],
+    [/^seg\d/i, "Segmento del display"], [/^(grid|gr|dig)\d/i, "Dígito del display"], [/^wp$/i, "Protección contra escritura"], [/^ro$/i, "Salida del receptor"], [/^\/re$/i, "Habilita el receptor (activo en bajo)"], [/^de$/i, "Habilita el transmisor (activo en alto)"], [/^vb$/i, "Alimentación flotante del lado alto"], [/^ho$/i, "Salida a la compuerta alta"], [/^lo$/i, "Salida a la compuerta baja"], [/^t[12]$/i, "Terminal principal del triac"]];
+  const funPata = (p, h) => {
+    const s = String(p).trim(), todas = Object.values(h.diagrama.pines).join(" ");
+    if (/^A\d$/i.test(s)) return /SDA/i.test(todas) ? "Dirección del chip en el bus" : "";
+    if (/MOSFET/.test(h.categoria) && /^[GDS]\d?$/i.test(s)) return { G: "Compuerta", D: "Drenador", S: "Surtidor" }[s[0].toUpperCase()];
+    if (/Triac/.test(h.categoria) && /^G$/i.test(s)) return "Compuerta";
+    if (/Comunicación/.test(h.categoria) && /^[AB]$/.test(s)) return s === "A" ? "Línea de datos + del cable (DMX: pata 3 del XLR)" : "Línea de datos − del cable (DMX: pata 2 del XLR)";
+    if (/^COM$/.test(s)) return /\bHO\b/.test(todas) ? "Tierra, retorno del lado bajo" : "";
+    const f = FUN.find(([re]) => re.test(s)); return f ? f[1] : "";
+  };
   function imprimirFicha(h, esp, pasos, ex) {
     let z = document.getElementById("imprimible"); if (!z) { z = el("div", { id: "imprimible" }); document.body.append(z); }
     z.replaceChildren(el("h1", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }),
