@@ -5,7 +5,11 @@ src, docf, memf, out = sys.argv[1:5]
 B = json.load(open(docf)); mem = json.load(open(memf))
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"; FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 import re as _re
-def limpia(t): return _re.sub(r'[\ue000-\uf8ff]', '•', t)
+import os as _os
+BANDA = float(_os.environ.get('BANDA', '0.12'))  # súbela (p. ej. 0.45) si queda texto original bajo la traducción
+def limpia(t):
+    t = _re.sub('[①-⑨]', lambda m: str(ord(m[0]) - 0x245f) + ')', t)
+    return _re.sub(r'[\ue000-\uf8ff]', '•', t)
 
 def itb(page, r, es, **kw):
     es = limpia(es)
@@ -39,7 +43,13 @@ for pn, page in enumerate(doc):
         p = c.most_common(1)[0][0] if c else (255, 255, 255)
         return tuple(v / 255 for v in p[:3])
     for b, bb, es, m in ops:
-        hh = min(bb[3] - bb[1], b["size"] * 1.2); page.add_redact_annot(pymupdf.Rect(bb[0] + 0.5, bb[1] + 0.3 * hh, bb[2] - 0.5, bb[3] - 0.3 * hh), fill=fondo(bb))
+        # una franja fina por renglón: las fuentes chinas tienen cajas muy altas y una caja completa borraría las filas vecinas
+        ff = fondo(bb)
+        for lb in ([bb] if m == "linea" else [x["bbox"] for x in b["lines"]]):
+            vert = lb[3] - lb[1] > 2.2 * b["size"]
+            if vert: hh = min(lb[3] - lb[1], b["size"] * 1.2); q = pymupdf.Rect(lb[0] + 0.5, lb[1] + 0.3 * hh, lb[2] - 0.5, lb[3] - 0.3 * hh)
+            else: cy = (lb[1] + lb[3]) / 2; q = pymupdf.Rect(lb[0] + 0.5, cy - BANDA * b["size"], lb[2] - 0.5, cy + BANDA * b["size"])
+            page.add_redact_annot(q, fill=ff)
     page.apply_redactions(images=0, graphics=0)
     otros = [ln["bbox"] for x in bl for ln in x["lines"]]
     try:
@@ -86,7 +96,8 @@ for pn, page in enumerate(doc):
             r = pymupdf.Rect(bb[0], bb[1] - 1, bb[0] + max(ancho, f.text_length(es, fontsize=size)) + 1, bb[3] + size * 0.5)
             rc = itb(page, r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=size, color=col, align=0)
         else:
-            s = size
+            s = size; mw = max([f.text_length(w, fontsize=size) for w in limpia(es).split()] or [0]) + 1
+            if mw > r.width: r = pymupdf.Rect(r.x0 - (mw - r.width) / 2, r.y0, r.x1 + (mw - r.width) / 2, r.y1)
             while True:
                 rc = itb(page, r, es, fontname=fn, fontfile=(FB if b["bold"] else FR), fontsize=s, color=col, align=0)
                 if rc >= 0 or s < size * 0.6: break

@@ -8,7 +8,9 @@ def units(b):
     return [(l["text"], "linea", l["bbox"], i) for i, l in enumerate(L)]
 UNITS = {"Vdc","Adc","mAdc","nAdc","Vpk","mhos","mAmps","Volts","Amps"}
 SHORT = {"to","or","of","at","in","on","is","an","as","no","by","and","for","per","max","min","typ"}
+CJK = re.compile("[\u4e00-\u9fff]")
 def necesita(t):
+    if CJK.search(t): return True
     t = re.sub(r"https?://\S+|www\.\S+|\S+@\S+", "", t)
     for w in re.findall(r"[A-Za-z]+", t):
         if w in UNITS: continue
