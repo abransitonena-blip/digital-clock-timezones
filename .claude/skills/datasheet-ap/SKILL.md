@@ -57,3 +57,14 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 - Pieza nueva: agrégala a `LZ_PZ`; si es de caja, sus patas salen del texto «Nombre: pata, pata».
 - Traducir: `trPagina` saca los textos con su lugar, los manda a Claude y `trPon` los pone encima. Si se pierde una cifra deja el original. Las páginas sin texto se leen como imagen y salen debajo. Se guarda en `taller/datos/trad` (o en el navegador), por página y con la suma del texto original.
 - Las hojas cuyo PDF tiene texto girado o encimado (s8550, b772, l9110s) pierden cifras con `traducir`: déjalas en inglés, se leen con el botón.
+
+## La hoja del equipo (Mis equipos)
+
+Cada equipo es una hoja tipo Word: `notas` es la lista de renglones **en el orden en que se ven** (no por fecha). Cada renglón lleva `sec` (apartado) y `k`:
+
+- Texto (`HJ_T`): `""` párrafo, `n` paso numerado, `l` viñeta, `c` casilla, `h` subtítulo, `a` aviso. `ok` marca el paso hecho.
+- Recursos (`HJ_OT`): `m` tabla (`cab`, `fil: [{c: []}]`), `f` foto (`r` = `foto.i`), `g` unir patas (`r` = id del arreglo), `d` componente (`r` = id de la ficha).
+
+`eqLimpio` convierte lo guardado antes (`v` distinto de 2) y garantiza que cada foto y cada arreglo tenga su renglón. Un recurso nuevo se agrega en cuatro lugares: `HJ_OT` y `eqLimpio`, `cuerpo` (pantalla), `insertar` (menú) y `pdfEquipo` (PDF). `hjTexto` da su versión en texto para la búsqueda, el técnico y la bitácora. Las listas de pasos hechos están en `HJ_PL`; las de tarjetas salen del `diagnostico` de cada ficha.
+
+Para no saturar la pantalla: arriba solo van los cinco botones de siempre; lo demás entra por «Insertar», «⋯» o la barra del renglón que se está tocando.
