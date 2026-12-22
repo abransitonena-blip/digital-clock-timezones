@@ -45,3 +45,7 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 - `busca(q, todos)` en `index.html` acepta faltas de ortografía y nombres de taller. Los nombres viven en `APODOS` (`k` frases, `de` qué hojas entran, `pri` cuáles van primero). Si el usuario usa otra palabra para una pieza, agrégala ahí. Un número que no existe nunca se cambia en silencio: se avisa que es otro.
 - La herramienta «¿Está al revés?» usa `diagrama.pines` de las hojas Hall con `tipo: fila3` y tres patas. Copia el orden de la hoja, nunca lo supongas: el 3144 es VCC, GND, OUT; el OH44E en SOT-23 dibujado aquí es VCC, OUT, GND.
 - `biblioteca.py agregar` puede traer otra pieza parecida: compara el PDF y la foto antes de integrar.
+
+## Arreglos dibujados (Mis equipos)
+
+`AR_T` en `index.html` guarda las piezas que se pueden dibujar: dos lados con `[rótulo, función, dónde está]` y `ok`, los pares de patas que van juntas. Para agregar una pieza basta un renglón nuevo; si no hay hoja o medición que confirme el orden, deja `ok` fuera y la app solo comparará por nombre. Cada equipo guarda sus dibujos en `arreglos` (`antes` y `ahora` como textos "izquierda-derecha", porque la nube no acepta listas dentro de listas).
