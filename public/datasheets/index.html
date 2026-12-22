@@ -229,7 +229,9 @@
   .invf { display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; } .invn { justify-self: start; font-family: var(--mono); font-weight: 600; white-space: normal; text-align: left; } button.invn { border: 0; background: none; padding: 0; color: var(--cobre); text-decoration: underline; }
   .repa { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; } .repa header { display: flex; gap: 8px; justify-content: space-between; align-items: start; } .repa p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; } .repa .ins { white-space: nowrap; flex: none; } .repa > small { color: var(--suave); }
   .rfotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .rfotos:empty { display: none; } .rfotos figure { margin: 0; display: grid; gap: 4px; } .rfotos img { width: 100%; border-radius: 8px; display: block; } .racc { display: flex; gap: 8px; flex-wrap: wrap; }
-  .lreemp { display: grid; gap: 8px; }
+  .lreemp { display: grid; gap: 8px; } .gtit { margin: 10px 0 0 !important; } .gtit::first-letter { text-transform: uppercase; } .herr > textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); color: inherit; }
+  .orden { width: 100%; text-align: left; white-space: normal; justify-items: stretch; } .orden p { font-size: .9rem; } .repa header h4, .repa header b { overflow-wrap: anywhere; min-width: 0; margin: 0; } .orde td:first-child { font-family: inherit !important; width: 6.5em !important; color: var(--suave); } .orde .larga { font-family: inherit !important; white-space: pre-line; }
+  .linea { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--linea); display: grid; gap: 14px; } .linea li { position: relative; } .linea li::before { content: ""; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--cobre); } .linea p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .linea small { color: var(--suave); }
   .reemp { display: grid; gap: 2px; text-align: left; justify-items: start; padding: 10px 12px; white-space: normal; height: auto; }
   .reemp b { font-family: var(--mono); } .reemp span { font-size: .86rem; color: var(--suave); } .reemp small { color: var(--aviso); } .reemp small.si { color: var(--placa); }
   .hrej { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
@@ -543,16 +545,47 @@ window.CATALOGO = window.CATALOGO || [];
   const EQUIPO_FILAS = ["X (pan)", "Y (tilt)", "HR1", "HR2", "HR3", "HR4"];
   const PASOS_DIAG = ["Anoté el mensaje exacto de la pantalla", "5 V correctos en la main y en el conector del sensor", "Señal S en reposo firme (no flotando)", "S cambia al pasar el imán / la tarjeta por la ranura", "Modo diodo comparado con una placa buena", "Continuidad del cable y conector (moviéndolo)", "Probé cambiando el sensor de entrada (X ↔ Y)", "El imán y el aspa están bien puestos y a buena distancia", "Giré el eje a mano y S cambió en el origen", "El motor de ese eje se mueve al encender"];
 
-  /* ---------- mi taller: cajón e historial (se guardan en este navegador) ---------- */
-  const inv = new Map(), reps = [];
+  /* ---------- mi taller: cajón y bitácora ----------
+     En claude.ai se guardan en la base de datos de la página (solo quien puede editarla); en otro sitio, en este navegador. */
+  const inv = new Map(), reps = [], locales = { inv: [], rep: [] };
+  const nube = { estado: window.claude && window.claude.use ? "cargando" : "local", db: null, assets: null };
   const abrirTaller = () => new Promise((ok, fallo) => { if (!window.indexedDB) return fallo(new Error("sin IDB")); const q = indexedDB.open("dsap-taller", 1); q.onupgradeneeded = () => { q.result.createObjectStore("inv", { keyPath: "id" }); q.result.createObjectStore("rep", { keyPath: "id" }); }; q.onsuccess = () => ok(q.result); q.onerror = () => fallo(q.error); });
   const tallerOp = async (caja, modo, fn) => { const db = await abrirTaller(); return new Promise((ok, fallo) => { const tx = db.transaction(caja, modo), rq = fn(tx.objectStore(caja)); tx.oncomplete = () => { db.close(); ok(rq && rq.result); }; tx.onerror = tx.onabort = () => { db.close(); fallo(tx.error); }; }); };
   const NO_GUARDA = "No se pudo guardar: el navegador está en modo privado o sin espacio.";
+  const falloGuardar = (e) => e && e.message === "cargando" ? "Todavía estoy cargando tus datos. Espera unos segundos y guarda otra vez." : e && e.code === "quota_exceeded" ? "No se guardó: la página llegó a su límite de espacio. Quita fotos u órdenes viejas." : nube.estado === "nube" ? "No se guardó. Revisa tu conexión y prueba otra vez; lo que escribiste sigue aquí." : NO_GUARDA;
+  const docT = (caja, id) => nube.db.collection("taller/datos/" + caja).doc(txt(id).replace(/[^A-Za-z0-9_\-.~:@+]/g, "_").slice(0, 150) || "x");
+  const listoT = () => { if (nube.estado === "cargando") throw new Error("cargando"); };
+  const guardaT = async (caja, v) => { listoT(); return nube.db ? docT(caja, v.id).set(JSON.parse(JSON.stringify(v))) : tallerOp(caja, "readwrite", (s) => s.put(v)); };
+  const borraT = async (caja, id) => { listoT(); return nube.db ? docT(caja, id).delete() : tallerOp(caja, "readwrite", (s) => s.delete(id)); };
+  /* fotos: en la nube son archivos y la orden guarda solo su id; en el navegador van dentro de la orden */
+  const esFotoId = (f) => /^[0-9a-f]{32}$/.test(f), fotoSrc = (f) => esFotoId(f) ? "/_blob/" + f : /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) ? f : "";
+  const aBlob = (u) => { const b = atob(u.slice(u.indexOf(",") + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); };
+  async function subeFotos(l) { listoT(); if (!nube.db) return [...l]; const r = []; for (const f of l) { if (esFotoId(f)) r.push(f); else if (nube.assets) r.push((await nube.assets.upload(aBlob(f))).id); else throw new Error("sin fotos"); } return r; }
+  const borraFotos = (l) => { if (nube.assets) l.filter(esFotoId).forEach((f) => { if (!reps.some((x) => (x.fotos || []).includes(f))) nube.assets.delete(f).catch(() => {}); }); };
+  async function conectaNube() {
+    const tope = setTimeout(() => { if (nube.estado === "cargando") { nube.estado = nube.db ? "nube" : "local"; aviso(nube.db ? "No llega la nube; revisa tu conexión" : "Tu taller se guarda solo en este aparato por ahora"); usaLocales(); refresca(); } }, 15000);
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || (user && !(await user.canEdit()))) { clearTimeout(tope); nube.estado = "local"; usaLocales(); refresca(); return; }
+      nube.db = db; window.claude.use("assets").then((a) => { nube.assets = a; }).catch(() => {}); nube.estado = "cargando"; const faltan = new Set(["inv", "rep"]);
+      const oye = (caja, pon) => db.collection("taller/datos/" + caja).onSnapshot((s) => { if (s.metadata.fromCache && s.empty) return; pon(s.docs.map((d) => ({ ...d.data() })).filter((x) => x && typeof x.id === "string")); if (!s.metadata.fromCache) { faltan.delete(caja); if (!faltan.size) { clearTimeout(tope); nube.estado = "nube"; } } refresca(); }, () => { clearTimeout(tope); nube.estado = "nube"; aviso("Se perdió la conexión con la nube. Recarga la página antes de anotar algo."); refresca(); });
+      oye("inv", (l) => { inv.clear(); l.forEach((x) => inv.set(x.id, x)); }); oye("rep", (l) => { reps.splice(0, reps.length, ...l); });
+    } catch (e) { clearTimeout(tope); if (!nube.db) { nube.estado = "local"; usaLocales(); } refresca(); }
+  }
+  const usaLocales = () => { if (nube.db) return; locales.inv.forEach((x) => { if (!inv.has(x.id)) inv.set(x.id, x); }); locales.rep.forEach((x) => { if (!reps.some((z) => z.id === x.id)) reps.push(x); }); };
+  let refrescaT = 0; const refresca = () => { clearTimeout(refrescaT); refrescaT = setTimeout(() => { render(); if (pintaBitacora && !$("detalle").hidden) pintaBitacora(); }, 60); };
+  async function subeLocales() { /* pasa a la nube lo que se guardó antes en este aparato */
+    let n = 0; try {
+      for (const x of [...locales.inv]) { if (!inv.has(x.id)) await guardaT("inv", x); await tallerOp("inv", "readwrite", (s) => s.delete(x.id)); locales.inv.splice(locales.inv.indexOf(x), 1); n++; }
+      for (const x of [...locales.rep]) { if (!reps.some((z) => z.id === x.id)) await guardaT("rep", { ...x, fotos: await subeFotos(x.fotos || []) }); await tallerOp("rep", "readwrite", (s) => s.delete(x.id)); locales.rep.splice(locales.rep.indexOf(x), 1); n++; }
+      return "Listo: " + n + (n === 1 ? " registro pasó" : " registros pasaron") + " a la nube.";
+    } catch (e) { return "Pasaron " + n + ". Los demás siguen en este aparato; prueba otra vez."; }
+  }
   const tengo = (id) => (inv.get(id) || { n: 0 }).n;
   async function ponInv(id, n, lugar, nombre) {
     const v = { id, n: Math.max(0, Math.min(99999, Math.round(n) || 0)), lugar: txt(lugar).slice(0, 60) }; if (nombre) v.nombre = txt(nombre).slice(0, 80);
     const borra = !v.n && !v.lugar;
-    try { await tallerOp("inv", "readwrite", (s) => borra ? s.delete(id) : s.put(v)); } catch (e) { aviso(NO_GUARDA); return false; }
+    try { await (borra ? borraT("inv", id) : guardaT("inv", v)); } catch (e) { aviso(falloGuardar(e)); return false; }
     if (borra) inv.delete(id); else inv.set(id, v); return true;
   }
   const cola = { p: Promise.resolve() }; /* un guardado a la vez, en orden */
@@ -570,10 +603,11 @@ window.CATALOGO = window.CATALOGO || [];
   }
   const fechaEs = (f) => { const d = new Date(f + "T12:00:00"); return isNaN(d) ? f : d.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }); };
   const hoyISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const ESTADOS = ["En proceso", "Reparado", "Sin reparación"];
+  const ESTADOS = ["Recibido", "En proceso", "Espera de pieza", "Por revisar", "Reparado", "Entregado", "Sin reparación"];
+  const CATEG = ["Cabeza móvil beam", "Cabeza móvil LED", "Par LED", "Barra o panel LED", "Láser", "Estrobo", "Máquina de humo", "Consola DMX", "Audio", "Tarjeta suelta", "Fuente o balastro", "Otro"];
   const nuevoId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   let repInicial = null;
-  function registrarEn(equipo) { repInicial = { equipo }; abrirHerr("historial"); }
+  function registrarEn(equipo, busca) { repInicial = busca ? { busca: equipo } : { equipo }; abrirHerr("historial"); }
 
   function montarInventario() {
     const caja = el("div", { class: "herr" }), lista = el("div", { class: "lreemp" }), busca = el("input", { type: "search", placeholder: "Buscar en mi cajón", "aria-label": "Buscar en mi cajón" }), cab = el("p", { class: "hayuda", "aria-live": "polite" });
@@ -592,49 +626,153 @@ window.CATALOGO = window.CATALOGO || [];
   }
   const dlPartes = () => el("datalist", { id: "dlPartes" }, base().filter((h) => tipoDe(h) === "comp").map((h) => el("option", { value: h.parte })));
 
+  /* ---------- bitácora de equipos: una orden por equipo o folio; cada cambio queda anotado con hora ---------- */
+  const estadoOk = (e) => e === "Reparado" || e === "Entregado";
+  const horaEs = (t) => { const d = new Date(t); return isNaN(d) ? txt(t) : d.toLocaleString("es", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+  const calTexto = (x) => x.calidad && x.calidad.ok ? "Aprobado" + (x.calidad.quien ? " por " + x.calidad.quien : "") + (x.calidad.fecha ? ", " + fechaEs(x.calidad.fecha) : "") : "";
+  const CAMPOS_B = [["equipo", "Equipo"], ["folio", "Folio"], ["serie", "Serie"], ["categoria", "Categoría"], ["cantidad", "Piezas"], ["fecha", "Fecha"], ["estado", "Estado"], ["falla", "Daño"], ["medidas", "Medidas"], ["piezas", "Se cambió"], ["notas", "Notas"], ["tecnico", "Técnico"]];
+  const corto = (t, n) => { t = txt(t); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  function cambios(a, y) { /* lo que cambió entre lo guardado y lo nuevo */
+    if (!a) return ["Se abrió la orden. Estado: " + y.estado + (y.falla ? ". Daño: " + corto(y.falla, 300) : "") + (y.piezas ? ". Se cambió: " + corto(y.piezas, 300) : "")];
+    const r = []; for (const [k, t] of CAMPOS_B) { const u = txt(a[k]), v = txt(y[k]); if (u === v) continue; r.push(t + ": " + (["falla", "medidas", "piezas", "notas"].includes(k) ? (v ? corto(v, 300) : "se borró") : (u || "vacío") + " → " + (v || "vacío"))); }
+    if (calTexto(a) !== calTexto(y)) r.push("Calidad: " + (calTexto(y) || "sin aprobar"));
+    const fa = (a.fotos || []).length, fy = (y.fotos || []).length; if (fa !== fy) r.push("Fotos: " + fa + " → " + fy); return r;
+  }
+  const quien = { get v() { try { return localStorage.getItem("dsap-quien") || ""; } catch (e) { return ""; } }, set v(t) { try { localStorage.setItem("dsap-quien", t); } catch (e) {} } };
+  /* guarda una orden: compara con la última versión y agrega el renglón a la bitácora */
+  async function guardaOrden(y, nota, autor) {
+    const a = reps.find((z) => z.id === y.id), c = cambios(a, y); if (nota) c.unshift(nota); if (!c.length) return y;
+    const por = autor || txt(y.tecnico) || quien.v; y.bitacora = [...((a && a.bitacora) || []), { t: new Date().toISOString(), por, x: c.join(". ") }].slice(-300);
+    await guardaT("rep", y); const i = reps.findIndex((z) => z.id === y.id); if (i < 0) reps.push(y); else reps[i] = y;
+    if (a) { const quedan = new Set(y.fotos || []); borraFotos((a.fotos || []).filter((f) => !quedan.has(f))); } return y;
+  }
+  const mismaMaquina = (x) => reps.filter((z) => z.id !== x.id && x.serie && canon(z.serie) === canon(x.serie));
+  const delModelo = (nombre) => { const k = canon(nombre); return k ? reps.filter((z) => canon(z.equipo) === k) : []; };
+  function catDe(nombre) { const k = canon(nombre); if (!k) return ""; const h = base().find((z) => tipoDe(z) !== "comp" && canon(z.parte) === k); if (h) return h.tipoEquipo || (tipoDe(h) === "tar" ? "Tarjeta suelta" : ""); const r = delModelo(nombre).find((z) => z.categoria); return r ? r.categoria : ""; }
+  const resumenTexto = (x) => [x.equipo + (x.cantidad > 1 ? " × " + x.cantidad : ""), x.folio ? "Folio: " + x.folio : "", x.serie ? "Serie: " + x.serie : "", "Fecha: " + fechaEs(x.fecha), "Estado: " + x.estado, x.falla ? "Daño: " + x.falla : "", x.medidas ? "Medidas: " + x.medidas : "", x.piezas ? "Se cambió: " + x.piezas : "", calTexto(x) ? "Calidad: " + calTexto(x) : "", x.notas ? "Notas: " + x.notas : ""].filter(Boolean).join("\n");
+
+  /* ---------- PDF de la bitácora ---------- */
+  let jspdfP = null;
+  const cargarJsPdf = () => jspdfP || (jspdfP = new Promise((ok, fallo) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = () => ok(window.jspdf.jsPDF); s.onerror = () => { jspdfP = null; s.remove(); fallo(new Error("sin lector")); }; document.head.append(s); }));
+  const tp = (t) => txt(t).replace(/Ω/g, "ohm").replace(/→/g, "->").replace(/[−‐‑]/g, "-").replace(/≈/g, "~").replace(/μ/g, "µ").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/[^\n\x20-\x7E\xA0-\xFF“”‘’–—…•€™]/g, "");
+  const imagenPdf = (src, tipo) => new Promise((ok) => { const i = new Image(); i.onload = () => { try { const k = Math.min(1, 1000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); const g = c.getContext("2d"); if (tipo !== "PNG") { g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); } g.drawImage(i, 0, 0, c.width, c.height); ok({ d: c.toDataURL(tipo === "PNG" ? "image/png" : "image/jpeg", 0.8), w: c.width, h: c.height, tipo: tipo || "JPEG" }); } catch (e) { ok(null); } }; i.onerror = () => ok(null); i.src = src; });
+  async function lienzoPdf(titulo, sub) {
+    const J = await cargarJsPdf(), d = new J({ unit: "mm", format: "letter" }), M = 14, W = d.internal.pageSize.getWidth(), H = d.internal.pageSize.getHeight(), z = { d, M, W, H, y: M };
+    const logo = await imagenPdf("img/logo-datasheet-ap.png", "PNG"); let x = M; if (logo) { const h = 16, w = Math.min(40, h * logo.w / logo.h); d.setFillColor(15, 26, 26).roundedRect(M - 1.5, M - 4.5, w + 3, h + 3, 2, 2, "F"); d.addImage(logo.d, "PNG", M, M - 3, w, h); x = M + w + 5; }
+    d.setFont("helvetica", "bold").setFontSize(15); const lt = d.splitTextToSize(tp(titulo), W - M - x); d.text(lt, x, M + 4); d.setFont("helvetica", "normal").setFontSize(9.5).setTextColor(90); d.text(tp(sub), x, M + 4 + lt.length * 6); d.setTextColor(0); z.y = M + Math.max(17, 8 + lt.length * 6); d.setDrawColor(184, 84, 24).setLineWidth(0.6).line(M, z.y, W - M, z.y); z.y += 6;
+    z.cabe = (h) => { if (z.y + h > H - 16) { d.addPage(); z.y = M + 2; return true; } return false; };
+    z.sec = (t) => { z.cabe(16); d.setFont("helvetica", "bold").setFontSize(11.5).text(tp(t), M, z.y + 4); z.y += 7; d.setFont("helvetica", "normal").setFontSize(10); };
+    z.tabla = (cols, filas, tam = 9) => { /* cols: [título, ancho] ; repite el encabezado en cada hoja */
+      const total = cols.reduce((a, c) => a + c[1], 0), an = cols.map((c) => c[1] / total * (W - 2 * M)), alto = tam * 0.42;
+      const fila = (v, cab) => { d.setFont("helvetica", cab ? "bold" : "normal").setFontSize(tam); const ls = v.map((t, i) => d.splitTextToSize(tp(t) || " ", an[i] - 3)); let desde = 0; const n = Math.max(...ls.map((l) => l.length));
+        while (desde < n) { if (z.y + alto + 3 > H - 16 || (!cab && desde === 0 && n * alto + 3 > H - 16 - z.y && n * alto < 150)) { d.addPage(); z.y = M + 2; if (!cab && cols.some((c) => c[0])) fila(cols.map((c) => c[0]), true); d.setFont("helvetica", cab ? "bold" : "normal").setFontSize(tam); }
+          const k = Math.max(1, Math.min(n - desde, Math.floor((H - 16 - z.y - 3) / alto))), h = k * alto + 3; let x = M; d.setDrawColor(190).setLineWidth(0.2);
+          ls.forEach((l, i) => { if (cab) d.setFillColor(228, 234, 232); d.rect(x, z.y, an[i], h, cab ? "FD" : "S"); const p = l.slice(desde, desde + k); if (p.length) d.text(p, x + 1.5, z.y + alto + 0.7, { lineHeightFactor: alto / (tam * 0.3528) }); x += an[i]; }); z.y += h; desde += k; } };
+      if (cols.some((c) => c[0])) fila(cols.map((c) => c[0]), true); filas.forEach((f) => fila(f, false)); z.y += 5; };
+    z.fin = () => { const n = d.getNumberOfPages(); for (let i = 1; i <= n; i++) { d.setPage(i); d.setFont("helvetica", "normal").setFontSize(8).setTextColor(120); d.text("DATASHEET AP · " + tp(horaEs(new Date())), M, H - 8); d.text("Hoja " + i + " de " + n, W - M, H - 8, { align: "right" }); d.setTextColor(0); } return d.output("blob"); };
+    return z;
+  }
+  async function pdfOrden(x) {
+    const z = await lienzoPdf(x.equipo + (x.cantidad > 1 ? " × " + x.cantidad : ""), "Bitácora de reparación" + (x.folio ? " · Folio " + x.folio : "")), { d, M, W } = z;
+    z.tabla([["", 26], ["", 74]], [["Categoría", x.categoria], ["Folio", x.folio], ["Serie", x.serie], ["Fecha de entrada", fechaEs(x.fecha)], ["Piezas", String(x.cantidad || 1)], ["Estado", x.estado], ["Técnico", x.tecnico], ["Daño", x.falla], ["Qué se midió", x.medidas], ["Qué se cambió", x.piezas], ["Revisión de calidad", calTexto(x)], ["Notas", x.notas]].filter((f) => txt(f[1]).trim()), 10);
+    const im = (await Promise.all((x.fotos || []).map((f) => imagenPdf(fotoSrc(f))))).filter(Boolean);
+    if (im.length) { const an = (W - 2 * M - 6) / 2; for (let i = 0; i < im.length; i += 2) { const par = im.slice(i, i + 2).map((q) => { const k = Math.min(an / q.w, 78 / q.h); return { q, w: q.w * k, h: q.h * k }; }), h = Math.max(...par.map((p) => p.h)); if (!i) { z.cabe(h + 12); z.sec("Fotos"); } else z.cabe(h + 4); par.forEach((p, j) => d.addImage(p.q.d, "JPEG", M + j * (an + 6), z.y, p.w, p.h)); z.y += h + 4; } }
+    if ((x.bitacora || []).length) { z.sec("Bitácora de cambios"); z.tabla([["Fecha y hora", 24], ["Quién", 18], ["Qué pasó", 58]], x.bitacora.map((b) => [horaEs(b.t), b.por, b.x])); }
+    z.cabe(28); z.y += 18; d.setDrawColor(60).setLineWidth(0.3).setFontSize(9); ["Técnico", "Revisión de calidad", "Recibe"].forEach((t, i) => { const an = (W - 2 * M - 16) / 3, x0 = M + i * (an + 8); d.line(x0, z.y, x0 + an, z.y); d.text(t, x0 + an / 2, z.y + 5, { align: "center" }); });
+    return z.fin();
+  }
+  async function pdfLista(v, sub) {
+    const z = await lienzoPdf("Control de equipos reparados", sub + " · " + v.length + (v.length === 1 ? " orden" : " órdenes") + ", " + v.reduce((a, x) => a + (x.cantidad || 1), 0) + " piezas"), g = new Map();
+    v.forEach((x) => { const c = x.categoria || "Sin categoría"; if (!g.has(c)) g.set(c, []); g.get(c).push(x); });
+    for (const [c, l] of [...g].sort((a, b) => a[0].localeCompare(b[0], "es"))) { z.sec(c + " (" + l.length + ")"); z.tabla([["Fecha", 13], ["Pzas.", 7], ["Producto", 18], ["Folio", 11], ["Daño y qué se cambió", 29], ["Estado", 12], ["Rev. calidad", 14]], l.map((x) => [fechaEs(x.fecha), String(x.cantidad || 1), x.equipo, x.folio, [x.falla, x.piezas ? "Se cambió: " + x.piezas : ""].filter(Boolean).join(". "), x.estado, calTexto(x)]), 8); }
+    return z.fin();
+  }
+  async function entrega(nombre, datos, est) { /* guarda o comparte un archivo, según dónde esté abierta la página */
+    const dice = (t) => { if (est) est.textContent = t; else aviso(t); };
+    if (window.claude && window.claude.use) { try { const d = await window.claude.use("downloads"); if (!d) return dice("Aquí no se pueden guardar archivos. Abre la página en un navegador."); await d.save({ filename: nombre, data: datos }); dice("Guardado: " + nombre + (/\.pdf$/.test(nombre) ? ". Ya lo puedes mandar por WhatsApp o correo." : ".")); } catch (e) { dice(e && e.code === "declined" ? "No se guardó el archivo." : "No se pudo guardar. Prueba en un navegador o en una computadora."); } return; }
+    const b = datos instanceof Blob ? datos : new Blob([datos]), f = /\.pdf$/.test(nombre) ? new File([b], nombre, { type: "application/pdf" }) : null;
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /Android|iPhone|iPad/.test(navigator.userAgent)) { try { await navigator.share({ files: [f], title: nombre }); return dice("PDF listo."); } catch (e) { if (e && e.name === "AbortError") return dice("No se compartió."); } }
+    const u = URL.createObjectURL(b), a = el("a", { href: u, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); dice("Descargado: " + nombre);
+  }
+  const nomArch = (t) => tp(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "bitacora";
+  const btnPdf = (texto, hace, nombre, est) => { const b = el("button", { type: "button", text: texto }); b.addEventListener("click", async () => { b.disabled = true; est.textContent = "Preparando el PDF…"; try { await entrega(nombre() + ".pdf", await hace(), est); } catch (e) { est.textContent = "No se pudo hacer el PDF. Revisa tu conexión y prueba otra vez."; } b.disabled = false; }); return b; };
+
+  let pintaBitacora = null; /* la vista abierta que debe refrescarse cuando llega algo de la nube */
   function montarHistorial() {
-    const caja = el("div", { class: "herr" }), ini = repInicial; repInicial = null;
+    const caja = el("div", { class: "herr" }), ini = repInicial; repInicial = null; const filtro = { q: (ini && ini.busca) || "", c: "", e: "", m: "", g: "fecha" };
+    const sel = (nombre, ops, v, fn) => { const s = el("select", { "aria-label": nombre }, ops.map(([k, t]) => el("option", { value: k, text: t }))); s.value = v; if (s.value !== v) s.value = ""; s.addEventListener("change", () => fn(s.value)); return s; };
+    const sub = (t) => { caja.replaceChildren(...t.filter(Boolean)); if (caja.isConnected) $("hojaDetalle").scrollTop = 0; };
     const ver = () => {
-      const busca = el("input", { type: "search", placeholder: "Buscar por equipo, falla o pieza", "aria-label": "Buscar en el historial" }), lista = el("div", { class: "lreemp" });
-      const pinta = () => { const q = busca.value.trim().toLowerCase(), v = reps.filter((x) => !q || [x.equipo, x.falla, x.medidas, x.piezas, x.notas, x.estado].join(" ").toLowerCase().includes(q)).sort((a, b) => txt(b.fecha).localeCompare(txt(a.fecha)) || txt(b.id).localeCompare(txt(a.id)));
-        lista.replaceChildren(...v.map((x) => el("article", { class: "repa" }, el("header", {}, el("b", { text: x.equipo }), el("span", { class: "ins " + (x.estado === "Reparado" ? "ok" : ""), text: x.estado })), el("small", { text: fechaEs(x.fecha) }), x.falla ? el("p", {}, el("b", { text: "Falla: " }), x.falla) : null, x.medidas ? el("p", {}, el("b", { text: "Medidas: " }), x.medidas) : null, x.piezas ? el("p", {}, el("b", { text: "Piezas cambiadas: " }), x.piezas) : null, x.notas ? el("p", { text: x.notas }) : null,
-          (x.fotos || []).length ? el("div", { class: "rfotos" }, x.fotos.map((f, i) => el("img", { src: f, alt: "Foto " + (i + 1) + " de " + x.equipo, loading: "lazy" }))) : null,
-          el("div", { class: "racc" }, el("button", { type: "button", text: "Editar", onclick: () => editar(x) }), btnBorrar("Borrar", async () => { try { await tallerOp("rep", "readwrite", (s) => s.delete(x.id)); reps.splice(reps.indexOf(x), 1); pinta(); aviso("Reparación borrada"); } catch (e) { aviso("No se pudo borrar"); } })))));
-        if (!v.length) lista.append(el("p", { text: reps.length ? "Ninguna reparación coincide con esa búsqueda." : "Todavía no hay reparaciones. Anota la primera y la próxima vez que falle lo mismo ya sabrás qué era." })); };
-      busca.addEventListener("input", pinta); pinta();
-      caja.replaceChildren(...[el("div", {}, el("button", { class: "pri", type: "button", text: "Anotar una reparación", onclick: () => editar({}) })), reps.length > 3 ? busca : null, lista, respaldo()].filter(Boolean));
+      const busca = el("input", { type: "search", placeholder: "Buscar folio, equipo, serie, daño o pieza", "aria-label": "Buscar en la bitácora", value: filtro.q }), lista = el("div", { class: "lreemp" }), filtros = el("div", { class: "hrej" }), cuenta = el("p", { class: "hayuda", "aria-live": "polite" }), est = el("p", { class: "hayuda", role: "status" }), res = el("div", { class: "herr" }), nube_ = el("div");
+      let v = [];
+      const visibles = () => { const q = filtro.q.trim().toLowerCase(), k = canon(q); return reps.filter((x) => (!filtro.c || (x.categoria || "Sin categoría") === filtro.c) && (!filtro.e || x.estado === filtro.e) && (!filtro.m || txt(x.fecha).startsWith(filtro.m)) && (!q || [x.equipo, x.folio, x.serie, x.falla, x.medidas, x.piezas, x.notas, x.estado, x.tecnico, x.categoria].join(" ").toLowerCase().includes(q) || (k && canon(x.equipo).includes(k)))).sort((a, b) => txt(b.fecha).localeCompare(txt(a.fecha)) || txt(b.id).localeCompare(txt(a.id))); };
+      const tarj = (x) => el("button", { type: "button", class: "repa orden", onclick: () => abrir(x.id) }, el("header", {}, el("b", { text: x.equipo + (x.cantidad > 1 ? " × " + x.cantidad : "") }), el("span", { class: "ins " + (estadoOk(x.estado) ? "ok" : "fi"), text: x.estado })), el("small", { text: [x.folio ? "Folio " + x.folio : "Sin folio", fechaEs(x.fecha), x.categoria].filter(Boolean).join(" · ") }), x.falla ? el("p", { text: corto(x.falla, 140) }) : null, x.piezas ? el("p", {}, el("b", { text: "Se cambió: " }), corto(x.piezas, 120)) : null, calTexto(x) ? el("small", { text: "Calidad: " + calTexto(x) }) : null);
+      const pinta = () => {
+        v = visibles(); cuenta.textContent = nube.estado === "cargando" ? "Cargando la bitácora…" : v.length === reps.length ? reps.length + (reps.length === 1 ? " orden, " : " órdenes, ") + reps.reduce((a, x) => a + (x.cantidad || 1), 0) + " piezas." : v.length + " de " + reps.length + " órdenes.";
+        const cl = { fecha: (x) => { const d = new Date(x.fecha + "T12:00:00"); return isNaN(d) ? "Sin fecha" : d.toLocaleDateString("es", { month: "long", year: "numeric" }); }, categoria: (x) => x.categoria || "Sin categoría", equipo: (x) => x.equipo, estado: (x) => x.estado, folio: (x) => x.folio ? "Folio " + x.folio : "Sin folio" }[filtro.g], g = new Map();
+        v.forEach((x) => { const k = cl(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); const gs = [...g]; if (filtro.g !== "fecha") gs.sort((a, b) => a[0].localeCompare(b[0], "es", { numeric: true }));
+        lista.replaceChildren(...gs.flatMap(([t, l]) => [el("h4", { class: "gtit", text: t + " (" + l.length + ")" }), ...l.map(tarj)]));
+        if (!v.length && nube.estado !== "cargando") lista.append(el("p", { text: reps.length ? "Ninguna orden coincide con esos filtros." : "Todavía no hay órdenes. Anota la primera: cada cambio que le hagas quedará en su bitácora con fecha y hora." }));
+        const cuentaDe = (f) => { const m = new Map(); reps.forEach((x) => f(x).forEach(([k, n]) => { if (k) m.set(k, (m.get(k) || 0) + n); })); return [...m].sort((a, b) => b[1] - a[1]).slice(0, 8); }, tab = (t, l) => l.length ? el("div", {}, el("h4", { text: t }), el("table", { class: "tpatas" }, l.map(([k, n]) => el("tr", {}, el("td", { text: String(n) }), el("td", { text: k }))))) : null;
+        res.replaceChildren(...[tab("Equipos que más llegan (piezas)", cuentaDe((x) => [[x.equipo, x.cantidad || 1]])), tab("Repuestos que más cambias", cuentaDe((x) => txt(x.piezas).split(/[,;\n]+/).map((s) => [s.trim().toUpperCase(), 1]))), tab("Por estado (órdenes)", cuentaDe((x) => [[x.estado, 1]]))].filter(Boolean));
+      };
+      const armaF = () => { const u = (f) => [...new Set(reps.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")), pon = (k) => (t) => { filtro[k] = t; pinta(); }; const ms = u((x) => txt(x.fecha).slice(0, 7)).reverse();
+        filtros.replaceChildren(sel("Categoría", [["", "Todas las categorías"], ...u((x) => x.categoria || "Sin categoría").map((t) => [t, t])], filtro.c, pon("c")), sel("Estado", [["", "Todos los estados"], ...ESTADOS.map((t) => [t, t])], filtro.e, pon("e")), sel("Mes", [["", "Todos los meses"], ...ms.map((t) => [t, new Date(t + "-15T12:00:00").toLocaleDateString("es", { month: "long", year: "numeric" })])], filtro.m, pon("m")), sel("Agrupar", [["fecha", "Agrupar por mes"], ["categoria", "Agrupar por categoría"], ["equipo", "Agrupar por equipo"], ["folio", "Agrupar por folio"], ["estado", "Agrupar por estado"]], filtro.g, pon("g"))); };
+      busca.addEventListener("input", () => { filtro.q = busca.value; pinta(); });
+      const pasa = () => { const n = locales.rep.length + locales.inv.length; nube_.replaceChildren(...(nube.estado === "nube" && n ? [el("div", { class: "uso" }, el("p", { text: "En este aparato hay " + n + (n === 1 ? " registro" : " registros") + " de antes que todavía no están en la nube." }), el("button", { type: "button", text: "Pasarlos a la nube", onclick: async (e) => { e.target.disabled = true; est.textContent = "Pasando…"; const m = await subeLocales(); est.textContent = m; pasa(); pinta(); render(); } }))] : [])); };
+      const todo = () => { armaF(); pinta(); pasa(); }; todo(); pintaBitacora = todo;
+      const csv = () => { const q = (t) => { t = txt(t); if (/^[=+\-@\t]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }; return "\ufeff" + [["Fecha", "Piezas", "Producto", "Categoría", "Folio", "Serie", "Estado", "Daño", "Medidas", "Se cambió", "Técnico", "Calidad", "Notas"], ...v.map((x) => [x.fecha, x.cantidad || 1, x.equipo, x.categoria, x.folio, x.serie, x.estado, x.falla, x.medidas, x.piezas, x.tecnico, calTexto(x), x.notas])].map((f) => f.map(q).join(",")).join("\r\n"); };
+      const queSale = () => [filtro.m ? new Date(filtro.m + "-15T12:00:00").toLocaleDateString("es", { month: "long", year: "numeric" }) : "Todas las fechas", filtro.c, filtro.e, filtro.q ? "«" + filtro.q + "»" : ""].filter(Boolean).join(" · ");
+      sub([el("div", { class: "racc" }, el("button", { class: "pri", type: "button", text: "Anotar un equipo", onclick: () => editar({}) })), nube_, busca, filtros, cuenta, el("div", { class: "racc" }, btnPdf("PDF de esta lista", () => pdfLista(v, queSale()), () => "control-equipos-" + (filtro.m || hoyISO()), est), el("button", { type: "button", text: "Excel (CSV)", onclick: () => entrega("control-equipos-" + (filtro.m || hoyISO()) + ".csv", csv(), est) })), est, lista, el("details", { class: "filtros" }, el("summary", { text: "Resumen: qué llega más y qué se cambia más" }), res), respaldo()]);
     };
-    const editar = (x) => {
-      const eq = el("input", { type: "text", list: "dlEquipos", maxlength: 120, value: x.equipo || "", placeholder: "Premiata Macchia-2R, n.º 3" }), fe = el("input", { type: "date", value: x.fecha || hoyISO() }), es = el("select", {}, ESTADOS.map((t) => el("option", { value: t, text: t }))); es.value = x.estado || ESTADOS[0];
+    const abrir = (id) => {
+      const est = el("p", { class: "hayuda", role: "status" });
+      const pinta = () => {
+        const x = reps.find((z) => z.id === id); if (!x) { ver(); return; }
+        const fila = (k, t) => txt(t).trim() ? el("tr", {}, el("td", { text: k }), el("td", { class: "larga", text: t })) : null, otras = mismaMaquina(x), av = el("textarea", { rows: 2, maxlength: 1500, placeholder: "Cambié el SS36, ya llegan 5 V. Falta probar pan…" }), es = el("select", {}, ESTADOS.map((t) => el("option", { value: t, text: t }))); es.value = x.estado; const pu = el("input", { type: "text", maxlength: 60, value: quien.v, placeholder: "Tu nombre" });
+        const anota = el("button", { class: "pri", type: "button", text: "Guardar avance" }); anota.addEventListener("click", async () => { const t = av.value.trim(); if (!t && es.value === x.estado) { est.textContent = "Escribe qué hiciste o cambia el estado."; av.focus(); return; } anota.disabled = true; quien.v = pu.value.trim(); const y = { ...x, estado: es.value }; delete y.bitacora; try { await guardaOrden(y, t, pu.value.trim()); est.textContent = "Avance guardado."; pinta(); } catch (e) { est.textContent = falloGuardar(e); anota.disabled = false; } });
+        const wa = el("a", { class: "btn", href: "https://wa.me/?text=" + encodeURIComponent(resumenTexto(x)), target: "_blank", rel: "noopener", text: "Enviar por WhatsApp" });
+        sub([el("div", { class: "racc" }, el("button", { type: "button", text: "← Bitácora", onclick: ver })), el("div", { class: "repa" }, el("header", {}, el("h4", { text: x.equipo + (x.cantidad > 1 ? " × " + x.cantidad : "") }), el("span", { class: "ins " + (estadoOk(x.estado) ? "ok" : "fi"), text: x.estado })), el("table", { class: "tpatas orde" }, [fila("Folio", x.folio), fila("Categoría", x.categoria), fila("Serie", x.serie), fila("Fecha", fechaEs(x.fecha)), fila("Daño", x.falla), fila("Medidas", x.medidas), fila("Se cambió", x.piezas), fila("Técnico", x.tecnico), fila("Calidad", calTexto(x)), fila("Notas", x.notas)].filter(Boolean)), (x.fotos || []).length ? el("div", { class: "rfotos" }, x.fotos.map((f, i) => el("a", { href: fotoSrc(f), target: "_blank", rel: "noopener" }, el("img", { src: fotoSrc(f), alt: "Foto " + (i + 1) + " de " + x.equipo, loading: "lazy" })))) : null),
+          el("div", { class: "racc" }, btnPdf("PDF para imprimir o mandar", () => pdfOrden(x), () => nomArch("bitacora " + (x.folio || "") + " " + x.equipo), est), wa, el("button", { type: "button", text: "Editar", onclick: () => editar(x) }), btnBorrar("Borrar", async () => { try { await borraT("rep", x.id); borraFotos(x.fotos || []); const i = reps.findIndex((z) => z.id === x.id); if (i >= 0) reps.splice(i, 1); aviso("Orden borrada"); ver(); } catch (e) { est.textContent = "No se pudo borrar."; } })), est,
+          el("h4", { text: "Anotar un avance" }), av, el("div", { class: "hrej" }, campo("Estado", es), campo("Quién lo anota", pu)), el("div", {}, anota),
+          el("h4", { text: "Bitácora de cambios" }), (x.bitacora || []).length ? el("ol", { class: "linea" }, [...x.bitacora].reverse().map((b) => el("li", {}, el("small", { text: horaEs(b.t) + (b.por ? " · " + b.por : "") }), el("p", { text: b.x })))) : el("p", { class: "hayuda", text: "Sin cambios anotados todavía." }),
+          otras.length ? el("h4", { text: "Este mismo equipo ya vino antes" }) : null, ...otras.map((z) => el("button", { type: "button", class: "reemp", onclick: () => abrir(z.id) }, el("b", { text: fechaEs(z.fecha) + (z.folio ? " · Folio " + z.folio : "") }), el("span", { text: corto([z.falla, z.piezas].filter(Boolean).join(" · ") || z.estado, 140) })))]);
+        pintaBitacora = () => { if (!av.value) { const n = reps.find((z) => z.id === id); if (n !== x) pinta(); } };
+      }; pinta();
+    };
+    const editar = (x0) => {
+      pintaBitacora = null; const x = { ...x0 };
+      const t = (v, ph, n, mas) => el("input", { type: "text", maxlength: n, value: v || "", placeholder: ph, ...mas });
+      const eq = t(x.equipo, "7RH TOUR", 120, { list: "dlEquipos" }), fo = t(x.folio, "4262, o Almacén", 40), se = t(x.serie, "Número de serie o etiqueta", 60), ca = el("select", {}, ["", ...CATEG].map((c) => el("option", { value: c, text: c || "Elige una" }))), cn = t(x.cantidad || 1, "1", 5, { inputmode: "numeric" }), te = t(x.tecnico || (x.id ? "" : quien.v), "Tu nombre", 60), fe = el("input", { type: "date", value: x.fecha || hoyISO() }), es = el("select", {}, ESTADOS.map((s) => el("option", { value: s, text: s }))); es.value = x.estado || ESTADOS[0];
+      if (x.categoria && !CATEG.includes(x.categoria)) ca.append(el("option", { value: x.categoria, text: x.categoria })); ca.value = x.categoria || catDe(x.equipo); eq.addEventListener("change", () => { if (!ca.value) ca.value = catDe(eq.value); });
       const area = (v, ph) => { const a = el("textarea", { rows: 2, placeholder: ph, maxlength: 4000 }); a.value = v || ""; return a; };
-      const fa = area(x.falla, "Se calienta, un capacitor reventó…"), me = area(x.medidas, "Entrada 24 V, 5 V = 0,3 V, SS36 en corto…"), no = area(x.notas, "Dónde compraste, qué revisar después…"), pz = el("input", { type: "text", maxlength: 400, value: x.piezas || "", placeholder: "SS36, XL1509" }), desc = el("input", { type: "checkbox" });
+      const fa = area(x.falla, "No prende, no mueve pan, capacitor reventado…"), me = area(x.medidas, "Entrada 24 V, 5 V = 0,3 V, SS36 en corto…"), no = area(x.notas, "Dónde compraste, qué revisar después…"), pz = t(x.piezas, "SS36, XL1509", 400), desc = el("input", { type: "checkbox" }), q0 = x.calidad || {}, qo = el("input", { type: "checkbox" }), qq = t(q0.quien, "Nombre", 60), qf = el("input", { type: "date", value: q0.fecha || "" }); qo.checked = !!q0.ok; qo.addEventListener("change", () => { if (qo.checked && !qf.value) qf.value = hoyISO(); });
       const fotos = [...(x.fotos || [])], tira = el("div", { class: "rfotos" }), err = el("p", { class: "hayuda", role: "alert" });
-      const pintaF = () => tira.replaceChildren(...fotos.map((f, i) => el("figure", {}, el("img", { src: f, alt: "Foto " + (i + 1) }), el("button", { type: "button", text: "Quitar", "aria-label": "Quitar foto " + (i + 1), onclick: () => { fotos.splice(i, 1); pintaF(); } })))); pintaF();
-      const arch = el("input", { type: "file", accept: "image/*", multiple: "" }); arch.addEventListener("change", async () => { for (const f of [...arch.files]) { if (fotos.length >= 8) { err.textContent = "Máximo 8 fotos por reparación."; break; } try { fotos.push(await achica(f)); } catch (e) { err.textContent = "No pude leer «" + f.name + "»."; } } arch.value = ""; pintaF(); });
-      const guardar = el("button", { class: "pri", type: "button", text: "Guardar reparación" });
+      const pintaF = () => tira.replaceChildren(...fotos.map((f, i) => el("figure", {}, el("img", { src: fotoSrc(f), alt: "Foto " + (i + 1) }), el("button", { type: "button", text: "Quitar", "aria-label": "Quitar foto " + (i + 1), onclick: () => { fotos.splice(i, 1); pintaF(); } })))); pintaF();
+      const arch = el("input", { type: "file", accept: "image/*", multiple: "" }); arch.addEventListener("change", async () => { for (const f of [...arch.files]) { if (fotos.length >= 8) { err.textContent = "Máximo 8 fotos por orden."; break; } try { fotos.push(await achica(f)); } catch (e) { err.textContent = "No pude leer «" + f.name + "»."; } } arch.value = ""; pintaF(); });
+      const guardar = el("button", { class: "pri", type: "button", text: "Guardar orden" });
       guardar.addEventListener("click", async () => {
-        if (!eq.value.trim()) { err.textContent = "Escribe qué equipo es."; eq.focus(); return; } guardar.disabled = true;
-        const y = { id: x.id || nuevoId(), equipo: eq.value.trim(), fecha: fe.value || hoyISO(), estado: es.value, falla: fa.value.trim(), medidas: me.value.trim(), piezas: pz.value.trim(), notas: no.value.trim(), fotos };
-        try { await tallerOp("rep", "readwrite", (s) => s.put(y)); } catch (e) { err.textContent = NO_GUARDA; guardar.disabled = false; return; }
-        const i = reps.findIndex((z) => z.id === y.id); if (i < 0) reps.push(y); else reps[i] = y;
-        let msg = "Reparación guardada";
-        if (desc.checked) { const usadas = []; for (const t of y.piezas.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)) { const k = canon(t), v = [...inv.values()].find((z) => z.n > 0 && canon((porId(z.id) || {}).parte || z.nombre) === k); if (v && await ponInv(v.id, v.n - 1, v.lugar, v.nombre)) usadas.push(t); } msg += usadas.length ? "; descontado: " + usadas.join(", ") : "; ninguna de esas piezas estaba en tu cajón"; render(); }
-        aviso(msg); ver();
+        if (!eq.value.trim()) { err.textContent = "Escribe qué equipo es."; eq.focus(); return; } guardar.disabled = true; err.textContent = "Guardando…"; if (te.value.trim()) quien.v = te.value.trim();
+        const y = { id: x.id || nuevoId(), equipo: eq.value.trim(), folio: fo.value.trim(), serie: se.value.trim(), categoria: ca.value, cantidad: Math.max(1, Math.min(9999, parseInt(cn.value, 10) || 1)), tecnico: te.value.trim(), fecha: fe.value || hoyISO(), estado: es.value, falla: fa.value.trim(), medidas: me.value.trim(), piezas: pz.value.trim(), notas: no.value.trim(), calidad: { ok: qo.checked, quien: qq.value.trim(), fecha: qo.checked ? qf.value : "" }, fotos };
+        try { y.fotos = await subeFotos(fotos); fotos.splice(0, fotos.length, ...y.fotos); await guardaOrden(y); } catch (e) { err.textContent = falloGuardar(e); guardar.disabled = false; return; }
+        let msg = "Orden guardada";
+        if (desc.checked) { const usadas = []; for (const s of y.piezas.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)) { const k = canon(s), v = [...inv.values()].find((z) => z.n > 0 && canon((porId(z.id) || {}).parte || z.nombre) === k); if (v && await ponInv(v.id, v.n - 1, v.lugar, v.nombre)) usadas.push(s); } msg += usadas.length ? "; descontado: " + usadas.join(", ") : "; ninguna de esas piezas estaba en tu cajón"; render(); }
+        aviso(msg); abrir(y.id);
       });
-      caja.replaceChildren(el("h4", { text: x.id ? "Editar reparación" : "Nueva reparación" }), el("datalist", { id: "dlEquipos" }, [...new Set([...reps.map((z) => z.equipo), ...base().filter((h) => tipoDe(h) !== "comp").map((h) => h.parte)])].map((t) => el("option", { value: t }))),
-        el("div", { class: "hrej" }, campo("Equipo", eq), campo("Fecha", fe), campo("Estado", es)), campo("Falla", fa), campo("Qué mediste", me), campo("Piezas cambiadas, separadas por comas", pz), x.id ? "" : el("label", { class: "interr" }, desc, "Descontar una de cada una de mi cajón"), campo("Notas", no), campo("Fotos (hasta 8)", arch), tira, err,
-        el("div", { class: "racc" }, guardar, el("button", { type: "button", text: "Cancelar", onclick: ver })));
+      sub([el("h4", { text: x.id ? "Editar orden" : "Nueva orden" }), el("datalist", { id: "dlEquipos" }, [...new Set([...reps.map((z) => z.equipo), ...base().filter((h) => tipoDe(h) !== "comp").map((h) => h.parte)])].map((s) => el("option", { value: s }))),
+        el("div", { class: "hrej" }, campo("Equipo", eq), campo("Categoría", ca), campo("Folio", fo), campo("Piezas", cn), campo("Fecha", fe), campo("Estado", es), campo("Serie", se), campo("Técnico", te)), campo("Daño", fa), campo("Qué mediste", me), campo("Qué se cambió, separado por comas", pz), x.id ? null : el("label", { class: "interr" }, desc, "Descontar una de cada una de mi cajón"), campo("Notas", no), el("label", { class: "interr" }, qo, "Aprobado por calidad"), el("div", { class: "hrej" }, campo("Quién revisó", qq), campo("Fecha de revisión", qf)), campo("Fotos (hasta 8)", arch), tira, err,
+        el("div", { class: "racc" }, guardar, el("button", { type: "button", text: "Cancelar", onclick: () => x.id ? abrir(x.id) : ver() }))]);
     };
-    if (ini) editar(ini); else ver(); return caja;
+    if (ini && !ini.busca) editar(ini); else ver(); return caja;
   }
 
   /* respaldo: un archivo .json con el cajón y el historial */
   function respaldo() {
     const est = el("p", { class: "hayuda", "aria-live": "polite" }), sube = el("input", { type: "file", accept: ".json,application/json", hidden: "" });
     const baja = async () => {
-      const nombre = "datasheet-ap-taller-" + hoyISO() + ".json", datos = JSON.stringify({ app: "datasheet-ap-taller", version: 1, fecha: hoyISO(), inventario: [...inv.values()], reparaciones: reps });
-      if (window.claude && window.claude.use) { try { const d = await window.claude.use("downloads"); if (!d) { est.textContent = "Aquí no se pueden guardar archivos. Abre la página en un navegador."; return; } await d.save({ filename: nombre, data: datos }); est.textContent = "Respaldo guardado."; } catch (e) { est.textContent = e && e.code === "declined" ? "No se guardó el respaldo." : "No se pudo guardar el respaldo. Prueba en un navegador o en una computadora."; } return; }
-      const u = URL.createObjectURL(new Blob([datos], { type: "application/json" })), a = el("a", { href: u, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); est.textContent = "Respaldo descargado.";
+      est.textContent = "Preparando el respaldo…"; let sinFoto = 0; const conFotos = []; for (const x of reps) { const fs = []; for (const f of x.fotos || []) { if (!esFotoId(f)) { fs.push(f); continue; } const i = await imagenPdf(fotoSrc(f)); if (i) fs.push(i.d); else sinFoto++; } conFotos.push({ ...x, fotos: fs }); }
+      const nombre = "datasheet-ap-taller-" + hoyISO() + ".json", datos = JSON.stringify({ app: "datasheet-ap-taller", version: 2, fecha: hoyISO(), inventario: [...inv.values()], reparaciones: conFotos });
+      await entrega(nombre, datos, est); if (sinFoto) est.textContent += " Ojo: " + sinFoto + " fotos no se pudieron incluir.";
     };
     sube.addEventListener("change", async () => {
       const f = sube.files[0]; sube.value = ""; if (!f) return;
@@ -642,13 +780,13 @@ window.CATALOGO = window.CATALOGO || [];
         const d = JSON.parse(await f.text()); if (!d || d.app !== "datasheet-ap-taller") throw new Error("otro");
         const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
         const iv = (Array.isArray(d.inventario) ? d.inventario : []).filter((x) => x && typeof x.id === "string" && x.id).map((x) => { const y = { id: x.id.slice(0, 120), n: Math.max(0, Math.min(99999, Math.round(Number(x.n)) || 0)), lugar: s(x.lugar, 60) }; if (x.nombre) y.nombre = s(x.nombre, 80); return y; });
-        const rp = (Array.isArray(d.reparaciones) ? d.reparaciones : []).filter((x) => x && typeof x.id === "string" && x.id && typeof x.equipo === "string").map((x) => ({ id: x.id.slice(0, 60), equipo: s(x.equipo, 120), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : hoyISO(), estado: ESTADOS.includes(x.estado) ? x.estado : ESTADOS[0], falla: s(x.falla, 4000), medidas: s(x.medidas, 4000), piezas: s(x.piezas, 400), notas: s(x.notas, 4000), fotos: (Array.isArray(x.fotos) ? x.fotos : []).filter((z) => typeof z === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(z)).slice(0, 8) }));
-        await tallerOp("inv", "readwrite", (t) => { iv.forEach((x) => t.put(x)); }); iv.forEach((x) => inv.set(x.id, x));
-        await tallerOp("rep", "readwrite", (t) => { rp.forEach((x) => t.put(x)); }); rp.forEach((x) => { const i = reps.findIndex((z) => z.id === x.id); if (i < 0) reps.push(x); else reps[i] = x; });
+        const rp = (Array.isArray(d.reparaciones) ? d.reparaciones : []).filter((x) => x && typeof x.id === "string" && x.id && typeof x.equipo === "string").map((x) => ({ id: x.id.slice(0, 60), equipo: s(x.equipo, 120), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : hoyISO(), estado: ESTADOS.includes(x.estado) ? x.estado : ESTADOS[0], folio: s(x.folio, 40), serie: s(x.serie, 60), categoria: s(x.categoria, 60), cantidad: Math.max(1, Math.min(9999, Math.round(Number(x.cantidad)) || 1)), tecnico: s(x.tecnico, 60), calidad: x.calidad && x.calidad.ok ? { ok: true, quien: s(x.calidad.quien, 60), fecha: s(x.calidad.fecha, 10) } : { ok: false, quien: "", fecha: "" }, bitacora: (Array.isArray(x.bitacora) ? x.bitacora : []).slice(-300).map((b) => ({ t: s(b && b.t, 30), por: s(b && b.por, 60), x: s(b && b.x, 3000) })), falla: s(x.falla, 4000), medidas: s(x.medidas, 4000), piezas: s(x.piezas, 400), notas: s(x.notas, 4000), fotos: (Array.isArray(x.fotos) ? x.fotos : []).filter((z) => typeof z === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(z)).slice(0, 8) }));
+        est.textContent = "Recuperando…"; for (const x of iv) { await guardaT("inv", x); inv.set(x.id, x); }
+        for (const x of rp) { x.fotos = await subeFotos(x.fotos); await guardaT("rep", x); const i = reps.findIndex((z) => z.id === x.id); if (i < 0) reps.push(x); else reps[i] = x; }
         render(); aviso("Recuperado: " + iv.length + " piezas y " + rp.length + " reparaciones"); abrirHerr(respaldo.vuelve);
-      } catch (e) { est.textContent = e && e.name === "QuotaExceededError" ? NO_GUARDA : "Ese archivo no es un respaldo de DATASHEET AP."; }
+      } catch (e) { est.textContent = e && (e.name === "SyntaxError" || e.message === "otro") ? "Ese archivo no es un respaldo de DATASHEET AP." : falloGuardar(e); }
     });
-    return el("section", { class: "sec nota" }, el("h4", { text: "Respaldo" }), el("p", { class: "hayuda", text: "Tu cajón y tu historial viven solo en este navegador. Si borras sus datos o cambias de teléfono, se pierden: guarda un respaldo de vez en cuando. Con ese archivo también los pasas a otro aparato. Al recuperar, lo del archivo reemplaza a lo que tenga el mismo nombre." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Guardar respaldo", onclick: baja }), el("button", { type: "button", text: "Recuperar respaldo", onclick: () => sube.click() })), sube, est);
+    return el("section", { class: "sec nota" }, el("h4", { text: "Respaldo" }), el("p", { class: "hayuda", text: (nube.db ? "Tu cajón y tu bitácora se guardan en la nube de esta página y salen en cualquier aparato donde entres con tu cuenta. Guarda también un respaldo de vez en cuando." : "Tu cajón y tu bitácora viven solo en este navegador. Si borras sus datos o cambias de teléfono, se pierden: guarda un respaldo de vez en cuando. Con ese archivo también los pasas a otro aparato.") + " Al recuperar, lo del archivo reemplaza a lo que tenga el mismo registro." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Guardar respaldo", onclick: baja }), el("button", { type: "button", text: "Recuperar respaldo", onclick: () => sube.click() })), sube, est);
   }
 
   /* ---------- reemplazos: valores de las hojas de datos ----------
@@ -693,7 +831,7 @@ window.CATALOGO = window.CATALOGO || [];
           el("p", { class: "hayuda", text: "La búsqueda por valores ya deja margen: 1,5 veces el voltaje y 2 veces la corriente. La corriente de la hoja supone buen disipador." }), el("p", { class: "hayuda", text: AVISO_R })); return caja;
       } },
     { id: "inventario", icono: "Memoria", nombre: "Mi cajón de piezas", resumen: "Anota qué piezas tienes, cuántas y dónde. El buscador de reemplazos te muestra primero las tuyas.", montar: () => { respaldo.vuelve = "inventario"; return montarInventario(); } },
-    { id: "historial", icono: "Equipo", nombre: "Historial de reparaciones", resumen: "Guarda por equipo la falla, lo que mediste, la pieza que cambiaste y fotos.", montar: () => { respaldo.vuelve = "historial"; return montarHistorial(); } },
+    { id: "historial", icono: "Equipo", nombre: "Bitácora de equipos", resumen: "Control por folio y categoría: daño, qué se cambió, calidad y fotos. Cada cambio queda con hora. Saca PDF y compártelo.", montar: () => { respaldo.vuelve = "historial"; return montarHistorial(); } },
     { id: "registro", icono: "Equipo", nombre: "Registro y lista de diagnóstico del equipo", resumen: "Anota las mediciones de cada sensor y marca los pasos que ya hiciste. Se guarda en este navegador.",
       montar() {
         const caja = el("div", { class: "herr" }), med = lsGet("dsap_med", {}), pas = lsGet("dsap_pasos", {}), nota = lsGet("dsap_nota", "");
@@ -751,7 +889,7 @@ window.CATALOGO = window.CATALOGO || [];
     x.style.setProperty("--c", colDe(t.icono)); return x;
   }
   function abrirHerr(id) {
-    const t = HERRAMIENTAS.find((x) => x.id === id); if (!t) return; const hoja = $("hojaDetalle");
+    const t = HERRAMIENTAS.find((x) => x.id === id); if (!t) return; const hoja = $("hojaDetalle"); pintaBitacora = null;
     const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }), el("div", { class: "etq", html: svgIco(t.icono) + "<span>Herramienta</span>" }), el("h2", { text: t.nombre }), el("p", { text: t.resumen }));
     cab.querySelector(".etq svg").style.color = "#f0a070";
     hoja.replaceChildren(cab, el("div", { class: "dc" }, t.montar())); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
@@ -902,7 +1040,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: h.compNota || "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
     const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["medir", "llave", "Medir", medirP, pasos.length], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
     if (tipoDe(h) === "comp") resumen.prepend(bloque("ok", "En mi cajón", controlInv(h.id)));
-    else cab.append(el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Anotar una reparación", onclick: () => registrarEn(h.parte) }));
+    else cab.append(el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Anotar una reparación", onclick: () => registrarEn(h.parte) }), delModelo(h.parte).length ? el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Ver su bitácora (" + delModelo(h.parte).length + ")", onclick: () => registrarEn(h.parte, true) }) : "");
     if (h.guiaFalla) cab.append(el("button", { class: "pri", type: "button", style: "margin-top:12px", text: "Guía paso a paso para esta falla", onclick: () => abrirGuia(h.guiaFalla) }));
     const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
@@ -1022,7 +1160,7 @@ window.CATALOGO = window.CATALOGO || [];
       el("p", { class: "pie", text: "DATASHEET AP · valores «típico» orientativos; compara con una tarjeta buena." }));
     window.print();
   }
-  function cerrarDetalle() { $("detalle").hidden = true; document.body.style.overflow = ""; }
+  function cerrarDetalle() { pintaBitacora = null; $("detalle").hidden = true; document.body.style.overflow = ""; }
   $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) cerrarDetalle(); });
 
   /* ---------- visor PDF ---------- */
@@ -1081,7 +1219,8 @@ window.CATALOGO = window.CATALOGO || [];
   /* Solo en GitHub Pages: guarda lo que ya abriste para usarlo sin internet */
   if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
   render();
-  const tallerListo = Promise.all([tallerOp("inv", "readonly", (s) => s.getAll()), tallerOp("rep", "readonly", (s) => s.getAll())]).then(([a, b]) => { (a || []).forEach((x) => inv.set(x.id, x)); reps.push(...(b || [])); if (a && a.length) render(); }).catch(() => {});
+  const tallerListo = Promise.all([tallerOp("inv", "readonly", (s) => s.getAll()), tallerOp("rep", "readonly", (s) => s.getAll())]).then(([a, b]) => { locales.inv = a || []; locales.rep = b || []; if (nube.estado === "local") { usaLocales(); refresca(); } }).catch(() => {});
+  if (nube.estado === "cargando") conectaNube();
   const cargar = window.CATALOGO && window.CATALOGO.length ? Promise.resolve(window.CATALOGO) : fetch("catalog.json").then((r) => r.json());
   cargar.then((c) => { window.CATALOGO = c; render(); return Promise.race([tallerListo, new Promise((ok) => setTimeout(ok, 1500))]); }).then(() => { const m = location.hash.slice(1); if (m && porId(m)) abrirDetalle(m); }).catch(() => {});
   dbOp("readonly", (s) => s.getAll()).then((r) => { propias = r || []; render(); }).catch(() => { $("btnAgregar").disabled = true; });
