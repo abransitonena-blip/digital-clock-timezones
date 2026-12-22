@@ -8,7 +8,7 @@ Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ay
 
 ## Pieza nueva
 1. `agregar PIEZA...` busca en LCSC y deja `herramientas/trabajo/<id>/` con PDF, foto, `texto.txt` y `ficha.json`.
-2. Completa `ficha.json` en español leyendo el PDF. Compara cada valor con el PDF; los de LCSC son solo una pista. Mira en `catalog.js` una ficha de la misma categoría para `diagrama`, `medir` y `sondas`. Si el PDF no da un dato, déjalo fuera; nunca lo inventes.
+2. Completa `ficha.json` en español leyendo el PDF. Cada paso de `medir` es `{t: título, x: texto}`. Compara cada valor con el PDF; los de LCSC son solo una pista. Mira en `catalog.js` una ficha de la misma categoría para `diagrama`, `medir` y `sondas`. Si el PDF no da un dato, déjalo fuera; nunca lo inventes.
 3. Mira `foto.jpg`: debe verse la pieza y su marcado. Borra de `_revisar` lo que ya esté hecho.
 4. `integrar <id>`.
 
@@ -55,7 +55,7 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 - `abreLienzo({titulo, fondo, trazos, clave, alGuardar})` en `index.html`: editor a pantalla completa. Todo son objetos (`l` trazo, `s` recta, `f` flecha, `r` cuadro, `o` óvalo, `w` cable, `t` texto, `z` pieza). Los cables guardan a qué pata van (`a`, `b`) y siguen a la pieza. `lzLee` valida lo guardado.
 - El dibujo se guarda como foto JPEG del equipo (`x.fotos`), con `tr` (trazos, para seguir editando) y `fb` (foto de fondo). La foto original nunca se cambia. Tope: 40 000 caracteres por dibujo y 110 000 por equipo; si se pasa queda solo la imagen.
 - Pieza nueva: agrégala a `LZ_PZ`; si es de caja, sus patas salen del texto «Nombre: pata, pata».
-- Traducir: `trPagina` saca los textos con su lugar, los manda a Claude y `trPon` los pone encima. Si se pierde una cifra deja el original. Las páginas sin texto se leen como imagen y salen debajo. Se guarda en `taller/datos/trad` (o en el navegador), por página y con la suma del texto original.
+- Traducir: `trPagina` saca los textos con su lugar, los manda a Claude y `trPon` los pone encima. Si se pierde una cifra deja el original. Las páginas sin texto se leen como imagen y salen debajo. El texto entra mientras Claude contesta (`trUna`), con tres pedidos a la vez (`trTurno`): primero lo que se ve, luego la página siguiente y, con «Todo», el resto. Lo que ya se sabe no se pide: `TR_G` es el glosario, solo términos completos y sin doble sentido, y `trMem` guarda lo ya traducido. Lo que pierde cifras se pide una segunda vez. Se guarda en `taller/datos/trad` (o en el navegador), por página y con la suma del texto original.
 - Las hojas cuyo PDF tiene texto girado o encimado (s8550, b772, l9110s) pierden cifras con `traducir`: déjalas en inglés, se leen con el botón.
 
 ## La hoja del equipo (Mis equipos)

@@ -22,7 +22,7 @@ MEM = os.path.join(TRAD, "memoria_traduccion.json")
 TRAB = os.path.join(AQUI, "trabajo")
 ENVIADO = os.path.join(AQUI, "enviado.json")
 CAT = os.path.join(DS, "catalog.js")
-SIN_HOJA = {"hr8549", "ss36"}  # buscadas y no encontradas
+SIN_HOJA = {"hr8549", "ss36", "motor-qd-42byg-39-15a"}  # buscadas y no encontradas
 MAX_MB, MAX_ARCH, ENVIO_MB, ENVIO_ARCH = 256, 511, 64, 255  # límites del Artifact
 
 ruta = lambda *p: os.path.join(DS, *p)
@@ -240,6 +240,7 @@ def errores(c):
         if es_pieza(e) and not (e.get("archivo") or e.get("traduccion")) and i not in SIN_HOJA: mal("sin hoja de datos")
         for s in e.get("especificaciones") or []:
             if len(s) != 2 or not str(s[1]).strip(): mal(f"especificación incompleta: {s}")
+        if any(not isinstance(z, dict) or not z.get("t") or not z.get("x") for z in e.get("medir") or []): mal("cada paso de medir lleva título (t) y texto (x)")
         d = e.get("diagrama")
         if d and d.get("pines"):
             P = d["pines"]; patas = set(P) if isinstance(P, dict) else {str(n + 1) for n in range(len(P))}
