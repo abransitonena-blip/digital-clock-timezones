@@ -65,6 +65,12 @@ Cada equipo es una hoja tipo Word: `notas` es la lista de renglones **en el orde
 - Texto (`HJ_T`): `""` párrafo, `n` paso numerado, `l` viñeta, `c` casilla, `h` subtítulo, `a` aviso. `ok` marca el paso hecho.
 - Recursos (`HJ_OT`): `m` tabla (`cab`, `fil: [{c: []}]`), `f` foto (`r` = `foto.i`), `g` unir patas (`r` = id del arreglo), `d` componente (`r` = id de la ficha).
 
-`eqLimpio` convierte lo guardado antes (`v` distinto de 2) y garantiza que cada foto y cada arreglo tenga su renglón. Un recurso nuevo se agrega en cuatro lugares: `HJ_OT` y `eqLimpio`, `cuerpo` (pantalla), `insertar` (menú) y `pdfEquipo` (PDF). `hjTexto` da su versión en texto para la búsqueda, el técnico y la bitácora. Las listas de pasos hechos están en `HJ_PL`; las de tarjetas salen del `diagnostico` de cada ficha.
+`eqLimpio` convierte lo guardado antes (`v` distinto de 2) y garantiza que cada foto y cada arreglo tenga su renglón. Un recurso nuevo se agrega en cuatro lugares: `HJ_OT` y `eqLimpio`, `cuerpo` (pantalla), `recursos` (menú y panel lateral, se toca o se arrastra) y `pdfEquipo` (PDF). `hjTexto` da su versión en texto para la búsqueda, el técnico y la bitácora. Las listas de pasos hechos están en `HJ_PL`; las de tarjetas salen del `diagnostico` de cada ficha.
 
-Para no saturar la pantalla: arriba solo van los cinco botones de siempre; lo demás entra por «Insertar», «⋯» o la barra del renglón que se está tocando.
+Para no saturar la pantalla: arriba solo van los seis botones de siempre; lo demás entra por «Insertar», «⋯» o la barra del renglón que se está tocando.
+
+La vista (letra chica, mediana o grande; fondo liso, cuadrícula o puntos) es de cada aparato (`dsap-hj`), no del equipo.
+
+## El editor de diagramas
+
+`abreLienzo` guarda objetos: `z` pieza, `w` cable, `t` texto y figuras. Las piezas nuevas llevan `e: 2` (patas sobre la cuadrícula de 20); las que no lo llevan son de la versión anterior y se dibujan con sus medidas viejas: no las conviertas. Una pieza nueva va en `LZ_PZ` (nombre, texto, tipo), en `LZ_CAT` (grupo del panel), y si no es de caja, en `lzForma` (patas) y `lzPinta` (símbolo). Los integrados del catálogo salen solos de `diagrama.pines` (`lzFicha`). `lzMejor` traza los cables sin encimarlos y `lzLista` saca la tabla de conexiones y piezas.
