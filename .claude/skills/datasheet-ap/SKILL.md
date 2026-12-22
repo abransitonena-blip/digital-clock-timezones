@@ -36,3 +36,6 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 - **Si falla** (`EFECTOS`): qué le pasa a la main, por tipo de pieza. Gana la primera regla que coincida con `"id categoría"`. Al agregar una pieza, mira que caiga en la regla correcta (LM317 no es LM324).
 - Al actualizar el Artifact conserva las capacidades `downloads`, `db` (regla `taller`, solo quien edita), `assets`, `user`, `sample` (con `images`), `dictation` y `speech`: si declaras otras, van todas juntas.
 - Dictado: `interpreta()` en `index.html` convierte lo hablado en campos sin internet (reglas en `REGLAS_V`, etapas en `ETAPAS`). En la app del teléfono no hay micrófono propio de la página: se usa el del teclado. Si cambias una regla, prueba frases reales antes de actualizar.
+- `TERMINOS` (index.html) son los tecnicismos: `grupo|término|otros nombres con coma|qué es|en el taller`. Si un nombre coincide con un dato de la ficha, se explica solo en la pestaña Datos.
+- `arreglaDicho` limpia lo dictado (unidades, repeticiones, nombres del taller). Los nombres que el dictado oye mal van en `TER_V`.
+- En `es.txt` usa signos normales: los anchos chinos (`，：（）`) y `․` salen como cuadritos en el PDF. Si una celda junta varias condiciones con sus valores, deja el original para que no se desalineen.
