@@ -49,3 +49,11 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 ## Arreglos dibujados (Mis equipos)
 
 `AR_T` en `index.html` guarda las piezas que se pueden dibujar: dos lados con `[rótulo, función, dónde está]` y `ok`, los pares de patas que van juntas. Para agregar una pieza basta un renglón nuevo; si no hay hoja o medición que confirme el orden, deja `ok` fuera y la app solo comparará por nombre. Cada equipo guarda sus dibujos en `arreglos` (`antes` y `ahora` como textos "izquierda-derecha", porque la nube no acepta listas dentro de listas).
+
+## Lienzo (dibujar con el dedo) y «Traducir» en el visor
+
+- `abreLienzo({titulo, fondo, trazos, clave, alGuardar})` en `index.html`: editor a pantalla completa. Todo son objetos (`l` trazo, `s` recta, `f` flecha, `r` cuadro, `o` óvalo, `w` cable, `t` texto, `z` pieza). Los cables guardan a qué pata van (`a`, `b`) y siguen a la pieza. `lzLee` valida lo guardado.
+- El dibujo se guarda como foto JPEG del equipo (`x.fotos`), con `tr` (trazos, para seguir editando) y `fb` (foto de fondo). La foto original nunca se cambia. Tope: 40 000 caracteres por dibujo y 110 000 por equipo; si se pasa queda solo la imagen.
+- Pieza nueva: agrégala a `LZ_PZ`; si es de caja, sus patas salen del texto «Nombre: pata, pata».
+- Traducir: `trPagina` saca los textos con su lugar, los manda a Claude y `trPon` los pone encima. Si se pierde una cifra deja el original. Las páginas sin texto se leen como imagen y salen debajo. Se guarda en `taller/datos/trad` (o en el navegador), por página y con la suma del texto original.
+- Las hojas cuyo PDF tiene texto girado o encimado (s8550, b772, l9110s) pierden cifras con `traducir`: déjalas en inglés, se leen con el botón.
