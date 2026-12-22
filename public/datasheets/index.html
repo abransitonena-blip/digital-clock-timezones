@@ -225,6 +225,10 @@
   .fgrid select { width: 100%; }
   .herr { display: grid; gap: 14px; }
   .herr h4 { margin: 6px 0 0; font-size: .95rem; }
+  .cinv { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .cinv button { min-width: 42px; min-height: 42px; font-size: 1.1rem; } .cinv input { width: 64px; text-align: center; } .cinv input + button + input { flex: 1 1 150px; width: auto; text-align: left; }
+  .invf { display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; } .invn { justify-self: start; font-family: var(--mono); font-weight: 600; white-space: normal; text-align: left; } button.invn { border: 0; background: none; padding: 0; color: var(--cobre); text-decoration: underline; }
+  .repa { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; } .repa header { display: flex; gap: 8px; justify-content: space-between; align-items: start; } .repa p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; } .repa .ins { white-space: nowrap; flex: none; } .repa > small { color: var(--suave); }
+  .rfotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .rfotos:empty { display: none; } .rfotos figure { margin: 0; display: grid; gap: 4px; } .rfotos img { width: 100%; border-radius: 8px; display: block; } .racc { display: flex; gap: 8px; flex-wrap: wrap; }
   .lreemp { display: grid; gap: 8px; }
   .reemp { display: grid; gap: 2px; text-align: left; justify-items: start; padding: 10px 12px; white-space: normal; height: auto; }
   .reemp b { font-family: var(--mono); } .reemp span { font-size: .86rem; color: var(--suave); } .reemp small { color: var(--aviso); } .reemp small.si { color: var(--placa); }
@@ -272,6 +276,7 @@
     <select id="fPaq" aria-label="Encapsulado"><option value="">Todos los encapsulados</option></select>
     <select id="orden" aria-label="Orden"><option value="parte">Orden: número de parte</option><option value="trad">Traducidas primero</option><option value="pag">Menos páginas primero</option></select>
     <label class="interr"><input type="checkbox" id="soloEs"> Solo traducción completa</label>
+    <label class="interr"><input type="checkbox" id="soloMias"> Solo las que tengo</label>
   </div></details>
   <div class="modos" id="modos" role="group" aria-label="Tipo de ficha"></div>
   <div class="chips" id="sistemas" role="group" aria-label="Sistema"></div>
@@ -436,6 +441,7 @@ window.CATALOGO = window.CATALOGO || [];
 
   /* ---------- tarjetas ---------- */
   const estadoTags = (h) => el("div", { class: "estado" },
+    tengo(h.id) ? el("span", { class: "ins ok", text: "Tienes " + tengo(h.id) }) : null,
     h.traduccion ? el("span", { class: "ins ok", html: ic("trad", "ico") + "Español completo" }) : null,
     h.ficha ? el("span", { class: "ins fi", html: ic("es", "ico") + "Ficha en español" }) : null,
     el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? (h.original || "Original en inglés") : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
@@ -536,6 +542,115 @@ window.CATALOGO = window.CATALOGO || [];
   const sel = (op, def, fn) => { const s = el("select", {}, op.map(([t], i) => el("option", { value: i, text: t }))); s.value = def; s.addEventListener("input", fn); return s; };
   const EQUIPO_FILAS = ["X (pan)", "Y (tilt)", "HR1", "HR2", "HR3", "HR4"];
   const PASOS_DIAG = ["Anoté el mensaje exacto de la pantalla", "5 V correctos en la main y en el conector del sensor", "Señal S en reposo firme (no flotando)", "S cambia al pasar el imán / la tarjeta por la ranura", "Modo diodo comparado con una placa buena", "Continuidad del cable y conector (moviéndolo)", "Probé cambiando el sensor de entrada (X ↔ Y)", "El imán y el aspa están bien puestos y a buena distancia", "Giré el eje a mano y S cambió en el origen", "El motor de ese eje se mueve al encender"];
+
+  /* ---------- mi taller: cajón e historial (se guardan en este navegador) ---------- */
+  const inv = new Map(), reps = [];
+  const abrirTaller = () => new Promise((ok, fallo) => { if (!window.indexedDB) return fallo(new Error("sin IDB")); const q = indexedDB.open("dsap-taller", 1); q.onupgradeneeded = () => { q.result.createObjectStore("inv", { keyPath: "id" }); q.result.createObjectStore("rep", { keyPath: "id" }); }; q.onsuccess = () => ok(q.result); q.onerror = () => fallo(q.error); });
+  const tallerOp = async (caja, modo, fn) => { const db = await abrirTaller(); return new Promise((ok, fallo) => { const tx = db.transaction(caja, modo), rq = fn(tx.objectStore(caja)); tx.oncomplete = () => { db.close(); ok(rq && rq.result); }; tx.onerror = tx.onabort = () => { db.close(); fallo(tx.error); }; }); };
+  const NO_GUARDA = "No se pudo guardar: el navegador está en modo privado o sin espacio.";
+  const tengo = (id) => (inv.get(id) || { n: 0 }).n;
+  async function ponInv(id, n, lugar, nombre) {
+    const v = { id, n: Math.max(0, Math.min(99999, Math.round(n) || 0)), lugar: txt(lugar).slice(0, 60) }; if (nombre) v.nombre = txt(nombre).slice(0, 80);
+    const borra = !v.n && !v.lugar;
+    try { await tallerOp("inv", "readwrite", (s) => borra ? s.delete(id) : s.put(v)); } catch (e) { aviso(NO_GUARDA); return false; }
+    if (borra) inv.delete(id); else inv.set(id, v); return true;
+  }
+  const cola = { p: Promise.resolve() }; /* un guardado a la vez, en orden */
+  const enCola = (fn) => (cola.p = cola.p.then(fn, fn));
+  function controlInv(id, nombre) {
+    const v = () => inv.get(id) || { n: 0, lugar: "" }, n = el("input", { type: "text", inputmode: "numeric", "aria-label": "Cantidad que tengo", value: v().n }), l = el("input", { type: "text", placeholder: "Lugar: cajón 3, caja azul…", "aria-label": "Lugar donde está", maxlength: 60, value: v().lugar || "" });
+    const guarda = () => { const c = parseInt(n.value, 10) || 0, d = l.value; enCola(async () => { if (await ponInv(id, c, d, nombre)) render(); }); };
+    const suma = (d) => { n.value = Math.max(0, (parseInt(n.value, 10) || 0) + d); guarda(); };
+    n.addEventListener("change", guarda); l.addEventListener("change", guarda);
+    return el("div", { class: "cinv" }, el("button", { type: "button", text: "−", "aria-label": "Quitar una", onclick: () => suma(-1) }), n, el("button", { type: "button", text: "+", "aria-label": "Agregar una", onclick: () => suma(1) }), l);
+  }
+  const btnBorrar = (texto, fn) => { const b = el("button", { type: "button", text: texto }); let t = 0; b.addEventListener("click", () => { if (t) { clearTimeout(t); t = 0; fn(); return; } b.textContent = "Toca otra vez para borrar"; t = setTimeout(() => { t = 0; b.textContent = texto; }, 3500); }); return b; };
+  function achica(f) {
+    return new Promise((ok, fallo) => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 1400 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.8)); }; i.onerror = () => { URL.revokeObjectURL(u); fallo(new Error("imagen")); }; i.src = u; });
+  }
+  const fechaEs = (f) => { const d = new Date(f + "T12:00:00"); return isNaN(d) ? f : d.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }); };
+  const hoyISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const ESTADOS = ["En proceso", "Reparado", "Sin reparación"];
+  const nuevoId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  let repInicial = null;
+  function registrarEn(equipo) { repInicial = { equipo }; abrirHerr("historial"); }
+
+  function montarInventario() {
+    const caja = el("div", { class: "herr" }), lista = el("div", { class: "lreemp" }), busca = el("input", { type: "search", placeholder: "Buscar en mi cajón", "aria-label": "Buscar en mi cajón" }), cab = el("p", { class: "hayuda", "aria-live": "polite" });
+    const pinta = () => {
+      const q = canon(busca.value), v = [...inv.values()].map((x) => ({ ...x, h: porId(x.id) })).map((x) => ({ ...x, t: x.h ? x.h.parte : x.nombre || x.id })).filter((x) => !q || canon(x.t + " " + x.lugar).includes(q)).sort((a, b) => a.t.localeCompare(b.t, "es", { numeric: true }));
+      cab.textContent = inv.size ? inv.size + (inv.size === 1 ? " pieza distinta, " : " piezas distintas, ") + [...inv.values()].reduce((a, b) => a + b.n, 0) + " en total." : "Todavía no hay nada. Agrega aquí tus piezas, o abre cualquier componente y usa «En mi cajón».";
+      lista.replaceChildren(...v.map((x) => el("div", { class: "invf" }, x.h ? el("button", { type: "button", class: "invn", text: x.t, onclick: () => abrirDetalle(x.id) }) : el("b", { class: "invn", text: x.t }), controlInv(x.id, x.nombre))));
+      if (inv.size && !v.length) lista.append(el("p", { text: "Nada en tu cajón coincide con esa búsqueda." }));
+    };
+    const np = el("input", { type: "text", list: "dlPartes", placeholder: "Ej. IRFZ44N o fusible 5 A", maxlength: 80 }), nc = entrada("1"), nl = el("input", { type: "text", placeholder: "Cajón 3", maxlength: 60 });
+    const agrega = () => { const t = np.value.trim(); if (!t) { np.focus(); return; } const k = canon(t), hit = base().find((h) => tipoDe(h) === "comp" && canon(h.parte) === k), id = hit ? hit.id : "x:" + k, c = Math.max(1, parseInt(nc.value, 10) || 1), a = inv.get(id);
+      enCola(async () => { if (await ponInv(id, (a ? a.n : 0) + c, nl.value.trim() || (a ? a.lugar : ""), hit ? "" : t)) { np.value = ""; nc.value = ""; render(); pinta(); aviso(t + " guardado en tu cajón"); np.focus(); } }); };
+    np.addEventListener("keydown", (e) => { if (e.key === "Enter") agrega(); }); busca.addEventListener("input", pinta); pinta();
+    caja.append(el("h4", { text: "Agregar una pieza" }), el("div", { class: "hrej" }, campo("Pieza", np), campo("Cantidad", nc), campo("Lugar", nl)), el("div", {}, el("button", { class: "pri", type: "button", text: "Agregar a mi cajón", onclick: agrega })), dlPartes(), el("h4", { text: "Lo que tengo" }), cab, busca, lista, respaldo());
+    return caja;
+  }
+  const dlPartes = () => el("datalist", { id: "dlPartes" }, base().filter((h) => tipoDe(h) === "comp").map((h) => el("option", { value: h.parte })));
+
+  function montarHistorial() {
+    const caja = el("div", { class: "herr" }), ini = repInicial; repInicial = null;
+    const ver = () => {
+      const busca = el("input", { type: "search", placeholder: "Buscar por equipo, falla o pieza", "aria-label": "Buscar en el historial" }), lista = el("div", { class: "lreemp" });
+      const pinta = () => { const q = busca.value.trim().toLowerCase(), v = reps.filter((x) => !q || [x.equipo, x.falla, x.medidas, x.piezas, x.notas, x.estado].join(" ").toLowerCase().includes(q)).sort((a, b) => txt(b.fecha).localeCompare(txt(a.fecha)) || txt(b.id).localeCompare(txt(a.id)));
+        lista.replaceChildren(...v.map((x) => el("article", { class: "repa" }, el("header", {}, el("b", { text: x.equipo }), el("span", { class: "ins " + (x.estado === "Reparado" ? "ok" : ""), text: x.estado })), el("small", { text: fechaEs(x.fecha) }), x.falla ? el("p", {}, el("b", { text: "Falla: " }), x.falla) : null, x.medidas ? el("p", {}, el("b", { text: "Medidas: " }), x.medidas) : null, x.piezas ? el("p", {}, el("b", { text: "Piezas cambiadas: " }), x.piezas) : null, x.notas ? el("p", { text: x.notas }) : null,
+          (x.fotos || []).length ? el("div", { class: "rfotos" }, x.fotos.map((f, i) => el("img", { src: f, alt: "Foto " + (i + 1) + " de " + x.equipo, loading: "lazy" }))) : null,
+          el("div", { class: "racc" }, el("button", { type: "button", text: "Editar", onclick: () => editar(x) }), btnBorrar("Borrar", async () => { try { await tallerOp("rep", "readwrite", (s) => s.delete(x.id)); reps.splice(reps.indexOf(x), 1); pinta(); aviso("Reparación borrada"); } catch (e) { aviso("No se pudo borrar"); } })))));
+        if (!v.length) lista.append(el("p", { text: reps.length ? "Ninguna reparación coincide con esa búsqueda." : "Todavía no hay reparaciones. Anota la primera y la próxima vez que falle lo mismo ya sabrás qué era." })); };
+      busca.addEventListener("input", pinta); pinta();
+      caja.replaceChildren(...[el("div", {}, el("button", { class: "pri", type: "button", text: "Anotar una reparación", onclick: () => editar({}) })), reps.length > 3 ? busca : null, lista, respaldo()].filter(Boolean));
+    };
+    const editar = (x) => {
+      const eq = el("input", { type: "text", list: "dlEquipos", maxlength: 120, value: x.equipo || "", placeholder: "Premiata Macchia-2R, n.º 3" }), fe = el("input", { type: "date", value: x.fecha || hoyISO() }), es = el("select", {}, ESTADOS.map((t) => el("option", { value: t, text: t }))); es.value = x.estado || ESTADOS[0];
+      const area = (v, ph) => { const a = el("textarea", { rows: 2, placeholder: ph, maxlength: 4000 }); a.value = v || ""; return a; };
+      const fa = area(x.falla, "Se calienta, un capacitor reventó…"), me = area(x.medidas, "Entrada 24 V, 5 V = 0,3 V, SS36 en corto…"), no = area(x.notas, "Dónde compraste, qué revisar después…"), pz = el("input", { type: "text", maxlength: 400, value: x.piezas || "", placeholder: "SS36, XL1509" }), desc = el("input", { type: "checkbox" });
+      const fotos = [...(x.fotos || [])], tira = el("div", { class: "rfotos" }), err = el("p", { class: "hayuda", role: "alert" });
+      const pintaF = () => tira.replaceChildren(...fotos.map((f, i) => el("figure", {}, el("img", { src: f, alt: "Foto " + (i + 1) }), el("button", { type: "button", text: "Quitar", "aria-label": "Quitar foto " + (i + 1), onclick: () => { fotos.splice(i, 1); pintaF(); } })))); pintaF();
+      const arch = el("input", { type: "file", accept: "image/*", multiple: "" }); arch.addEventListener("change", async () => { for (const f of [...arch.files]) { if (fotos.length >= 8) { err.textContent = "Máximo 8 fotos por reparación."; break; } try { fotos.push(await achica(f)); } catch (e) { err.textContent = "No pude leer «" + f.name + "»."; } } arch.value = ""; pintaF(); });
+      const guardar = el("button", { class: "pri", type: "button", text: "Guardar reparación" });
+      guardar.addEventListener("click", async () => {
+        if (!eq.value.trim()) { err.textContent = "Escribe qué equipo es."; eq.focus(); return; } guardar.disabled = true;
+        const y = { id: x.id || nuevoId(), equipo: eq.value.trim(), fecha: fe.value || hoyISO(), estado: es.value, falla: fa.value.trim(), medidas: me.value.trim(), piezas: pz.value.trim(), notas: no.value.trim(), fotos };
+        try { await tallerOp("rep", "readwrite", (s) => s.put(y)); } catch (e) { err.textContent = NO_GUARDA; guardar.disabled = false; return; }
+        const i = reps.findIndex((z) => z.id === y.id); if (i < 0) reps.push(y); else reps[i] = y;
+        let msg = "Reparación guardada";
+        if (desc.checked) { const usadas = []; for (const t of y.piezas.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)) { const k = canon(t), v = [...inv.values()].find((z) => z.n > 0 && canon((porId(z.id) || {}).parte || z.nombre) === k); if (v && await ponInv(v.id, v.n - 1, v.lugar, v.nombre)) usadas.push(t); } msg += usadas.length ? "; descontado: " + usadas.join(", ") : "; ninguna de esas piezas estaba en tu cajón"; render(); }
+        aviso(msg); ver();
+      });
+      caja.replaceChildren(el("h4", { text: x.id ? "Editar reparación" : "Nueva reparación" }), el("datalist", { id: "dlEquipos" }, [...new Set([...reps.map((z) => z.equipo), ...base().filter((h) => tipoDe(h) !== "comp").map((h) => h.parte)])].map((t) => el("option", { value: t }))),
+        el("div", { class: "hrej" }, campo("Equipo", eq), campo("Fecha", fe), campo("Estado", es)), campo("Falla", fa), campo("Qué mediste", me), campo("Piezas cambiadas, separadas por comas", pz), x.id ? "" : el("label", { class: "interr" }, desc, "Descontar una de cada una de mi cajón"), campo("Notas", no), campo("Fotos (hasta 8)", arch), tira, err,
+        el("div", { class: "racc" }, guardar, el("button", { type: "button", text: "Cancelar", onclick: ver })));
+    };
+    if (ini) editar(ini); else ver(); return caja;
+  }
+
+  /* respaldo: un archivo .json con el cajón y el historial */
+  function respaldo() {
+    const est = el("p", { class: "hayuda", "aria-live": "polite" }), sube = el("input", { type: "file", accept: ".json,application/json", hidden: "" });
+    const baja = async () => {
+      const nombre = "datasheet-ap-taller-" + hoyISO() + ".json", datos = JSON.stringify({ app: "datasheet-ap-taller", version: 1, fecha: hoyISO(), inventario: [...inv.values()], reparaciones: reps });
+      if (window.claude && window.claude.use) { try { const d = await window.claude.use("downloads"); if (!d) { est.textContent = "Aquí no se pueden guardar archivos. Abre la página en un navegador."; return; } await d.save({ filename: nombre, data: datos }); est.textContent = "Respaldo guardado."; } catch (e) { est.textContent = e && e.code === "declined" ? "No se guardó el respaldo." : "No se pudo guardar el respaldo. Prueba en un navegador o en una computadora."; } return; }
+      const u = URL.createObjectURL(new Blob([datos], { type: "application/json" })), a = el("a", { href: u, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); est.textContent = "Respaldo descargado.";
+    };
+    sube.addEventListener("change", async () => {
+      const f = sube.files[0]; sube.value = ""; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text()); if (!d || d.app !== "datasheet-ap-taller") throw new Error("otro");
+        const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+        const iv = (Array.isArray(d.inventario) ? d.inventario : []).filter((x) => x && typeof x.id === "string" && x.id).map((x) => { const y = { id: x.id.slice(0, 120), n: Math.max(0, Math.min(99999, Math.round(Number(x.n)) || 0)), lugar: s(x.lugar, 60) }; if (x.nombre) y.nombre = s(x.nombre, 80); return y; });
+        const rp = (Array.isArray(d.reparaciones) ? d.reparaciones : []).filter((x) => x && typeof x.id === "string" && x.id && typeof x.equipo === "string").map((x) => ({ id: x.id.slice(0, 60), equipo: s(x.equipo, 120), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : hoyISO(), estado: ESTADOS.includes(x.estado) ? x.estado : ESTADOS[0], falla: s(x.falla, 4000), medidas: s(x.medidas, 4000), piezas: s(x.piezas, 400), notas: s(x.notas, 4000), fotos: (Array.isArray(x.fotos) ? x.fotos : []).filter((z) => typeof z === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(z)).slice(0, 8) }));
+        await tallerOp("inv", "readwrite", (t) => { iv.forEach((x) => t.put(x)); }); iv.forEach((x) => inv.set(x.id, x));
+        await tallerOp("rep", "readwrite", (t) => { rp.forEach((x) => t.put(x)); }); rp.forEach((x) => { const i = reps.findIndex((z) => z.id === x.id); if (i < 0) reps.push(x); else reps[i] = x; });
+        render(); aviso("Recuperado: " + iv.length + " piezas y " + rp.length + " reparaciones"); abrirHerr(respaldo.vuelve);
+      } catch (e) { est.textContent = e && e.name === "QuotaExceededError" ? NO_GUARDA : "Ese archivo no es un respaldo de DATASHEET AP."; }
+    });
+    return el("section", { class: "sec nota" }, el("h4", { text: "Respaldo" }), el("p", { class: "hayuda", text: "Tu cajón y tu historial viven solo en este navegador. Si borras sus datos o cambias de teléfono, se pierden: guarda un respaldo de vez en cuando. Con ese archivo también los pasas a otro aparato. Al recuperar, lo del archivo reemplaza a lo que tenga el mismo nombre." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Guardar respaldo", onclick: baja }), el("button", { type: "button", text: "Recuperar respaldo", onclick: () => sube.click() })), sube, est);
+  }
+
   /* ---------- reemplazos: valores de las hojas de datos ----------
      [id, familia, tensión V, corriente A, RDS(on) mΩ, encapsulado, orden de patas, nivel lógico (4,5–5 V), VGS máx.] */
   const REEMP = [
@@ -557,9 +672,9 @@ window.CATALOGO = window.CATALOGO || [];
     const o = REEMP.find((x) => x.id === id); if (!o) return [];
     return REEMP.filter((x) => x.id !== id && famSirve(o.fam, x.fam) && x.v >= o.v && x.i >= o.i && (!o.r || x.r <= o.r) && (!o.logico || x.logico))
       .map((x) => ({ x, directo: x.pq === o.pq && x.pines === o.pines, aviso: [x.pq !== o.pq ? "otro encapsulado" : x.pines !== o.pines ? "otro orden de patas" : "", o.vgs && x.vgs < o.vgs ? "su compuerta aguanta solo ±" + x.vgs + " V" : ""].filter(Boolean).join("; ") }))
-      .sort((a, b) => (b.directo - a.directo) || (!!a.aviso - !!b.aviso) || a.x.v - b.x.v);
+      .sort((a, b) => (!!tengo(b.x.id) - !!tengo(a.x.id)) || (b.directo - a.directo) || (!!a.aviso - !!b.aviso) || a.x.v - b.x.v);
   }
-  const filaR = (x, nota, ok) => el("button", { type: "button", class: "reemp", onclick: () => abrirDetalle(x.id) }, el("b", { text: (porId(x.id) || { parte: x.id }).parte }), el("span", { text: datosR(x) }), nota ? el("small", { class: ok ? "si" : "", text: nota }) : null);
+  const filaR = (x, nota, ok) => el("button", { type: "button", class: "reemp", onclick: () => abrirDetalle(x.id) }, el("b", { text: (porId(x.id) || { parte: x.id }).parte }), el("span", { text: datosR(x) }), nota ? el("small", { class: ok ? "si" : "", text: nota }) : null, tengo(x.id) ? el("small", { class: "si", text: "Tienes " + tengo(x.id) + (inv.get(x.id).lugar ? " en " + inv.get(x.id).lugar : "") }) : null);
   const notaR = (y) => y.directo ? "Mismo encapsulado y patas" + (y.aviso ? "; ojo: " + y.aviso : "") : "Cumple los valores, pero: " + y.aviso;
   const AVISO_R = "Se comparan tensión, corriente, RDS(on), nivel lógico y patas. En conmutación rápida revisa también la carga de compuerta o el tiempo de recuperación, y en transistores la ganancia. Confirma siempre con las dos hojas antes de soldar.";
   const HERRAMIENTAS = [
@@ -571,12 +686,14 @@ window.CATALOGO = window.CATALOGO || [];
           l1.replaceChildren(el("p", { class: "hayuda", text: "La original: " + datosR(o) }), ...(v.length ? v.map((y) => filaR(y.x, notaR(y), y.directo)) : [el("p", { text: "En la biblioteca no hay otra que iguale todos sus valores. Busca una igual." })])); });
         const fam = el("select", {}, [...new Set(REEMP.map((x) => x.fam))].map((f) => el("option", { value: f, text: f }))), v = entrada("24"), i = entrada("2"), l2 = el("div", { class: "lreemp", "aria-live": "polite" });
         const f = () => { const a = num(v.value), b = num(i.value); if (a === null || b === null || a <= 0 || b <= 0) { l2.replaceChildren(); return; }
-          const s = REEMP.filter((x) => famSirve(fam.value, x.fam) && x.v >= a * 1.5 && x.i >= b * 2).sort((m, n) => m.v - n.v || m.i - n.i);
+          const s = REEMP.filter((x) => famSirve(fam.value, x.fam) && x.v >= a * 1.5 && x.i >= b * 2).sort((m, n) => (!!tengo(n.id) - !!tengo(m.id)) || m.v - n.v || m.i - n.i);
           l2.replaceChildren(...(s.length ? s.map((x) => filaR(x, x.logico ? "Se activa con 4,5 a 5 V en la compuerta" : "", true)) : [el("p", { text: "Ninguna de la biblioteca cumple con ese margen." })])); };
         [fam, v, i].forEach((e) => e.addEventListener("input", f));
         caja.append(el("h4", { text: "Se quemó una pieza" }), campo("Pieza original", sel), l1, el("h4", { text: "Busco por valores" }), el("div", { class: "hrej" }, campo("Tipo", fam), campo("Voltaje del circuito (V)", v), campo("Corriente de trabajo (A)", i)), l2,
           el("p", { class: "hayuda", text: "La búsqueda por valores ya deja margen: 1,5 veces el voltaje y 2 veces la corriente. La corriente de la hoja supone buen disipador." }), el("p", { class: "hayuda", text: AVISO_R })); return caja;
       } },
+    { id: "inventario", icono: "Memoria", nombre: "Mi cajón de piezas", resumen: "Anota qué piezas tienes, cuántas y dónde. El buscador de reemplazos te muestra primero las tuyas.", montar: () => { respaldo.vuelve = "inventario"; return montarInventario(); } },
+    { id: "historial", icono: "Equipo", nombre: "Historial de reparaciones", resumen: "Guarda por equipo la falla, lo que mediste, la pieza que cambiaste y fotos.", montar: () => { respaldo.vuelve = "historial"; return montarHistorial(); } },
     { id: "registro", icono: "Equipo", nombre: "Registro y lista de diagnóstico del equipo", resumen: "Anota las mediciones de cada sensor y marca los pasos que ya hiciste. Se guarda en este navegador.",
       montar() {
         const caja = el("div", { class: "herr" }), med = lsGet("dsap_med", {}), pas = lsGet("dsap_pasos", {}), nota = lsGet("dsap_nota", "");
@@ -683,7 +800,7 @@ window.CATALOGO = window.CATALOGO || [];
     return q.split(/\s+/).filter(Boolean).every((tk) => { const c = canon(tk); return (c.length >= 4 && /[0-9]/.test(tk) && p.clave.includes(c)) || p.crudo.includes(tk); });
   }
   function render() {
-    $("filtros").hidden = ["guias", "herr"].includes(render.modo); { const nf = [$("fFab").value, $("fPaq").value, $("orden").value !== "parte" ? "x" : "", $("soloEs").checked ? "x" : ""].filter(Boolean).length; $("filtrosRes").textContent = nf ? nf + (nf > 1 ? " activos" : " activo") : ""; }
+    $("filtros").hidden = ["guias", "herr"].includes(render.modo); { const nf = [$("fFab").value, $("fPaq").value, $("orden").value !== "parte" ? "x" : "", $("soloEs").checked ? "x" : "", $("soloMias").checked ? "x" : ""].filter(Boolean).length; $("filtrosRes").textContent = nf ? nf + (nf > 1 ? " activos" : " activo") : ""; }
     const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
     const cuenta = {}; lista.forEach((h) => { cuenta[h.categoria || "Otros"] = (cuenta[h.categoria || "Otros"] || 0) + 1; });
     const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["guias", "rel", "Guías", SISTEMAS.length], ["herr", "llave", "Herramientas", HERRAMIENTAS.length], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
@@ -695,7 +812,7 @@ window.CATALOGO = window.CATALOGO || [];
     const chips = $("chips"); chips.replaceChildren(chip("", "Todas", lista.length, "#56645f"), ...Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es")).map((k) => chip(k, k, cuenta[k], colDe(k))));
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
-    const idsSis = sis ? idsDeSistema(sis) : null; let v = lista.filter((h) => (!cat || (h.categoria || "Otros") === cat) && (!idsSis || idsSis.has(h.id)) && (!paqSel.value || paqueteDe(h) === paqSel.value) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
+    const idsSis = sis ? idsDeSistema(sis) : null; let v = lista.filter((h) => (!$("soloMias").checked || tengo(h.id) > 0) && (!cat || (h.categoria || "Otros") === cat) && (!idsSis || idsSis.has(h.id)) && (!paqSel.value || paqueteDe(h) === paqSel.value) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
       (!q || coincide(h, q)));
     const o = $("orden").value;
     v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
@@ -703,7 +820,7 @@ window.CATALOGO = window.CATALOGO || [];
     $("conteo").textContent = v.length + " de " + lista.length + " hojas";
     const comp = todos.filter((h) => tipoDe(h) === "comp"); $("cifras").replaceChildren(...[[comp.length, "hojas"], [comp.filter((h) => h.traduccion).length, "traducidas completas"], [todos.length - comp.length, "equipos y tarjetas"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
   }
-  document.addEventListener("click", (e) => { if (e.target.id === "limpiaF") { $("q").value = ""; $("fFab").value = ""; $("fPaq").value = ""; $("soloEs").checked = false; render.cat = ""; render.sis = ""; render(); } });
+  document.addEventListener("click", (e) => { if (e.target.id === "limpiaF") { $("q").value = ""; $("fFab").value = ""; $("fPaq").value = ""; $("soloEs").checked = false; $("soloMias").checked = false; render.cat = ""; render.sis = ""; render(); } });
   function chip(valor, texto, n, color) {
     const b = el("button", { class: "chip", type: "button", "aria-pressed": String((render.cat || "") === valor), onclick: () => { render.cat = valor; render(); } }, el("i"), texto, el("small", { text: n }));
     b.querySelector("i").style.setProperty("--c", color); return b;
@@ -784,6 +901,8 @@ window.CATALOGO = window.CATALOGO || [];
     const comps = el("div", { class: "panel" }); const cr = (h.componentes || []).map(porId).filter(Boolean);
     if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: h.compNota || "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
     const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["medir", "llave", "Medir", medirP, pasos.length], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    if (tipoDe(h) === "comp") resumen.prepend(bloque("ok", "En mi cajón", controlInv(h.id)));
+    else cab.append(el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Anotar una reparación", onclick: () => registrarEn(h.parte) }));
     if (h.guiaFalla) cab.append(el("button", { class: "pri", type: "button", style: "margin-top:12px", text: "Guía paso a paso para esta falla", onclick: () => abrirGuia(h.guiaFalla) }));
     const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
@@ -956,14 +1075,15 @@ window.CATALOGO = window.CATALOGO || [];
     if (!r.parte) { er.textContent = "Escribe el número de parte."; return; }
     try { await dbOp("readwrite", (s) => s.put(r)); propias.push(r); $("dlg").close(); render(); aviso("Hoja guardada en este navegador"); } catch (e) { er.textContent = "No se pudo guardar (¿modo privado o sin espacio?)."; }
   });
-  ["q", "fFab", "fPaq", "orden", "soloEs"].forEach((id) => $(id).addEventListener("input", render));
+  ["q", "fFab", "fPaq", "orden", "soloEs", "soloMias"].forEach((id) => $(id).addEventListener("input", render));
 
   /* ---------- inicio ---------- */
   /* Solo en GitHub Pages: guarda lo que ya abriste para usarlo sin internet */
   if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
   render();
+  const tallerListo = Promise.all([tallerOp("inv", "readonly", (s) => s.getAll()), tallerOp("rep", "readonly", (s) => s.getAll())]).then(([a, b]) => { (a || []).forEach((x) => inv.set(x.id, x)); reps.push(...(b || [])); if (a && a.length) render(); }).catch(() => {});
   const cargar = window.CATALOGO && window.CATALOGO.length ? Promise.resolve(window.CATALOGO) : fetch("catalog.json").then((r) => r.json());
-  cargar.then((c) => { window.CATALOGO = c; render(); const m = location.hash.slice(1); if (m && porId(m)) abrirDetalle(m); }).catch(() => {});
+  cargar.then((c) => { window.CATALOGO = c; render(); return Promise.race([tallerListo, new Promise((ok) => setTimeout(ok, 1500))]); }).then(() => { const m = location.hash.slice(1); if (m && porId(m)) abrirDetalle(m); }).catch(() => {});
   dbOp("readonly", (s) => s.getAll()).then((r) => { propias = r || []; render(); }).catch(() => { $("btnAgregar").disabled = true; });
 })();
 </script>
