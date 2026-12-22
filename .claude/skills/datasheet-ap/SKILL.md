@@ -39,3 +39,9 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 - `TERMINOS` (index.html) son los tecnicismos: `grupo|término|otros nombres con coma|qué es|en el taller`. Si un nombre coincide con un dato de la ficha, se explica solo en la pestaña Datos.
 - `arreglaDicho` limpia lo dictado (unidades, repeticiones, nombres del taller). Los nombres que el dictado oye mal van en `TER_V`.
 - En `es.txt` usa signos normales: los anchos chinos (`，：（）`) y `․` salen como cuadritos en el PDF. Si una celda junta varias condiciones con sus valores, deja el original para que no se desalineen.
+
+## Buscador y sensores al revés
+
+- `busca(q, todos)` en `index.html` acepta faltas de ortografía y nombres de taller. Los nombres viven en `APODOS` (`k` frases, `de` qué hojas entran, `pri` cuáles van primero). Si el usuario usa otra palabra para una pieza, agrégala ahí. Un número que no existe nunca se cambia en silencio: se avisa que es otro.
+- La herramienta «¿Está al revés?» usa `diagrama.pines` de las hojas Hall con `tipo: fila3` y tres patas. Copia el orden de la hoja, nunca lo supongas: el 3144 es VCC, GND, OUT; el OH44E en SOT-23 dibujado aquí es VCC, OUT, GND.
+- `biblioteca.py agregar` puede traer otra pieza parecida: compara el PDF y la foto antes de integrar.

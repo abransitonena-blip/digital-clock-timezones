@@ -51,6 +51,16 @@
   .barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linea); padding-block: 12px; display: grid; gap: 10px; }
   .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .fila > input[type=search] { flex: 1 1 260px; width: auto; }
+  .fila { position: relative; }
+  #sugiere { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(16,28,26,.45); max-height: min(60vh, 430px); overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+  #sugiere button { width: 100%; border: 0; background: none; padding: 7px 9px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; text-align: left; min-height: 48px; }
+  #sugiere button[aria-selected="true"], #sugiere button:hover { background: var(--hielo); }
+  #sugiere .mi { width: 40px; height: 36px; border-radius: 7px; overflow: hidden; display: grid; place-items: center; background: var(--hielo); } #sugiere .mi img { width: 100%; height: 100%; object-fit: cover; } #sugiere .mi svg { width: 20px; height: 20px; color: var(--cobre); }
+  #sugiere b { display: block; font-weight: 600; overflow-wrap: anywhere; } #sugiere small { display: block; color: var(--suave); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sugiere p { margin: 4px 9px 6px; color: var(--suave); font-size: .84rem; }
+  #otros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; font-size: .9rem; }
+  table.pt { width: 100%; border-collapse: collapse; font-size: .92rem; } table.pt th { text-align: left; font-weight: 600; color: var(--suave); font-size: .82rem; } table.pt th, table.pt td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  .vered { border: 1px solid var(--linea); border-left: 4px solid var(--aviso); border-radius: 10px; padding: 10px 14px; background: var(--panel); } .vered.bien { border-left-color: var(--placa); } .vered.mal { border-left-color: #c8442f; } .vered h4 { margin: 0 0 4px; } .vered p { margin: 4px 0; }
   .fila > select { flex: 0 1 170px; width: auto; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
   .chip { flex: 0 0 auto; border-radius: 999px; padding: 5px 12px; font-size: .82rem; gap: 6px; }
@@ -286,7 +296,8 @@
 </div></header>
 <div class="barra"><div class="caja" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)">
   <div class="fila">
-    <input id="q" type="search" placeholder="Buscar o escribe lo que lees en el chip: HR8549, 74HC04D, 1117…" aria-label="Buscar">
+    <input id="q" type="search" placeholder="Número o nombre: HR8549, sensor de imán, main…" aria-label="Buscar" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list">
+    <div id="sugiere" role="listbox" aria-label="Sugerencias" hidden></div>
     <button class="pri" id="btnAgregar" type="button">＋ Agregar</button>
   </div>
   <details class="filtros" id="filtros"><summary>Filtros y orden <small id="filtrosRes"></small></summary><div class="fgrid">
@@ -301,7 +312,7 @@
   <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
 </div></div>
 <main class="caja">
-  <div class="conteo" id="conteo" aria-live="polite"></div>
+  <div class="conteo" id="conteo" aria-live="polite"></div><div id="otros" hidden></div>
   <div class="rejilla" id="rejilla"></div>
   <div class="vacio" id="vacio" hidden>No hay hojas que coincidan con la búsqueda o los filtros.<br><button type="button" class="chip" id="limpiaF">Quitar búsqueda y filtros</button></div>
 </main>
@@ -547,7 +558,7 @@ window.CATALOGO = window.CATALOGO || [];
         { n: "Entrada de control DMX512 (RS-485)", t: "Transceptor diferencial que recibe el DMX de la consola.", c: ["sn75176b", "max485"], f: [] },
         { n: "Motores paso a paso", t: "Mueven pan, tilt, prisma, gobos y color. En tu main hay siete chips «MT2408» de 20 pines junto a los conectores; según tu observación son los que controlan los motores.", c: ["a4988", "drv8825", "drv8833", "l298", "l297", "uln2003a"], f: ["MT2408 (no se encontró hoja de datos)"] },
         { n: "Pantalla y botones (HY-DIS)", t: "Tarjeta aparte con pantalla, LED, cinco botones y micrófono, con su propio microcontrolador Nuvoton. Se conecta a la main por los conectores rotulados DMX, COM y LAMP.", c: ["hy-dis-170722"], f: [] },
-        { n: "Sensores de posición (origen)", t: "Tu main tiene seis entradas de sensor rotuladas X_HR(S), Y_HR(S) y HR1(S) a HR4(S). En tus fotos hay una placa Hall Y-B189-2 (+5V, GND, S1) y una placa óptica de 4 ranuras (− S S +). Qué sensor va en cada entrada no está confirmado. Si el equipo marca error de posición, usa la guía de diagnóstico.", c: ["sensor-hall-y-b189-2", "sensor-optico-106bs379a", "itr9608-f", "tcst2103", "a3144", "tcrt5000"], f: [], guia: "diagnostico" },
+        { n: "Sensores de posición (origen)", t: "Tu main tiene seis entradas de sensor rotuladas X_HR(S), Y_HR(S) y HR1(S) a HR4(S). En tus fotos hay una placa Hall Y-B189-2 (+5V, GND, S1) y una placa óptica de 4 ranuras (− S S +). Qué sensor va en cada entrada no está confirmado. Si el equipo marca error de posición, usa la guía de diagnóstico.", c: ["sensor-hall-y-b189-2", "sensor-hall-2", "sensor-optico-106bs379a", "itr9608-f", "tcst2103", "a3144", "tcrt5000"], f: [], guia: "diagnostico" },
         { n: "Temperatura y ventilación", t: "Sensores de temperatura y ventiladores que protegen el equipo.", c: ["lm35"], f: [] }
       ],
       fuentes: [["Elation: placa de pantalla de un cabezal Platinum Beam (ejemplo de placas separadas)", "https://www.fullcompass.com/prod/536720-elation-210011776v20-platinum-beam-display-pcb-assembly"], ["Guía de usuario BEAM-1800 (cabezal con lámpara de descarga)", "https://www.techfak.uni-bielefeld.de/csra/rc/_downloads/BEAM1800.pdf"]] }
@@ -1234,7 +1245,7 @@ window.CATALOGO = window.CATALOGO || [];
       h: ["Main QL.5V > Pantalla.+ | pos | 5 V | Medido en la main: 5 V contra GND.", "Main QL.GND > Pantalla.− | neg | 0 V | Medido en la main: 0,002 V. En la pantalla, la segunda pata está unida a su plano de tierra.", "Main QL.+ > Pantalla.última | sen | 3,7 V | Señal. Medido en la main sin pantalla: unos 3,7 V.", "Main QL.− > Pantalla.↑ | sen | 3,7 V | Señal. Con este hilo y el otro de señal al revés, la pantalla no hacía nada."],
       orden: { "Main QL": ["5V", "+", "−", "GND"], Pantalla: ["+", "−", "↑", "última"] }, i: { "Main QL": "main-ql-beam-8chxy-p2", Pantalla: "pl-cs6-2207" }, ojo: "Nunca unas + con + ni − con −. Conecta siempre con el equipo apagado.", base: "Comprobado: con este orden la pantalla y la main funcionan juntas. DISP visto de frente, empezando por la pata pegada a la palabra DISP.", c: ["main-ql-beam-8chxy-p2", "pl-cs6-2207"] },
     { id: "sensor", n: "Sensor de posición (Hall u óptico)", k: "hall optico sensor home origen x y gobo color s", que: "Tres hilos: dos lo alimentan y el tercero avisa.", h: ["Main.5V > Sensor.5V | pos | 5 V | Mide 5V contra GND en el conector del sensor.", "Sensor.S > Main.S | sen | 0 ↔ 5 V | Acerca el imán o tapa la ranura: debe cambiar entre alto y bajo.", "Main.GND > Sensor.GND | neg | 0 V | Si está abierto, S se queda en alto."],
-      b: { Sensor: "Hall: lo activa un imán. Óptico: lo activa algo que tapa la ranura." }, base: "Rótulos GND, S y 5V de la main QL. Muchas salidas son de colector abierto y necesitan una resistencia a 5 V, que suele estar en la main.", c: ["sensor-hall-y-b189-2", "sensor-optico-106bs379a", "itr9608-f"], r: /^(a3144|oh44e|us1881|ss41f|drv5013|kth1601|itr9606|itr9707|lth301|tcst2103)$/ },
+      b: { Sensor: "Hall: lo activa un imán. Óptico: lo activa algo que tapa la ranura." }, base: "Rótulos GND, S y 5V de la main QL. Muchas salidas son de colector abierto y necesitan una resistencia a 5 V, que suele estar en la main.", c: ["sensor-hall-y-b189-2", "sensor-hall-2", "sensor-optico-106bs379a", "itr9608-f"], r: /^(a3144|oh44e|us1881|ss41f|drv5013|kth1601|itr9606|itr9707|lth301|tcst2103)$/ },
     { id: "encoder", n: "Encoder de X o Y (dos señales)", k: "encoder a b pan tilt posicion rueda", que: "Como el sensor, pero con dos señales: comparándolas la main sabe hacia dónde se mueve el eje.", h: ["Main.5V > Encoder.5V | pos | 5 V | Debe estar fijo al mover el eje.", "Encoder.A > Main.A | sen | pulsos | Gira el eje despacio con la mano: sube y baja.", "Encoder.B > Main.B | sen | pulsos | Igual que A. Si una no cambia, falla ese lado o su hilo.", "Main.GND > Encoder.GND | neg | 0 V | "], base: "Rótulos GND, A, B y 5V de los conectores X e Y de la main QL." },
     { id: "motor", n: "Motor paso a paso con su driver", k: "motor paso driver step dir bobina a4988 drv8825 hr4988 pan tilt gobo", que: "El micro solo da órdenes; el driver mete la corriente a las dos bobinas.", h: ["Micro.STEP > Driver.STEP | sen | pulsos | Un pulso, un paso.", "Micro.DIR > Driver.DIR | sen | alto/bajo | Decide hacia qué lado gira.", "Micro.EN > Driver.ENABLE | sen | bajo = sí | En alto, el driver suelta el motor.", "Fuente.V+ > Driver.VBB | pos | 12–36 V | Voltaje del motor. En el A4988, de 8 a 35 V.", "Fuente.3,3V > Driver.VDD | pos | 3,3–5 V | Alimenta la parte lógica del chip.", "Fuente.GND > Driver.GND | neg | 0 V | ",
         "Driver.1A > Motor.bob. 1 | bob | bobina 1 | ", "Driver.1B > Motor.bob. 1' | bob | bobina 1 | Entre estos dos hilos: pocos ohmios. Abierto = bobina o cable cortado.", "Driver.2A > Motor.bob. 2 | bob | bobina 2 | ", "Driver.2B > Motor.bob. 2' | bob | bobina 2 | Debe medir parecido a la bobina 1."],
@@ -1489,8 +1500,8 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
       p: [["Pruébalo solo, con cable corto y la dirección 001.", "Si funciona, el problema está en la línea o en la dirección."], ["Revisa el XLR: pata 1 tierra, 2 dato −, 3 dato +.", "Continuidad hasta la tarjeta y nada cruzado."], ["Mide la alimentación del receptor, patas 8 y 5.", "5 V en el 75176 y el MAX485; 3,3 V si es de 3,3 V."], ["Prueba con otro receptor igual.", "Es la pieza que más sufre con descargas en la línea."]] },
     { id: "calor", n: "Se calienta, se apaga o se reinicia", sec: "fuente", k: "calienta temperatura apaga reinicia ventilador ntc", c: ["Ventilador parado o filtro tapado", "Capacitores de la fuente gastados", "Corto parcial en una tarjeta"],
       p: [["Limpia filtros y mira que giren todos los ventiladores.", "Todos giran sin ruido."], ["Mide la fuente mientras el equipo trabaja.", "El voltaje no se cae al mover X y Y."], ["Con la main sola y fuente limitada, busca qué pieza se calienta primero.", "Ninguna quema al minuto."]], g: "caliente" },
-    { id: "sensor", n: "Comprobar un sensor", sec: "mecanica", k: "sensor hall optico ntc probar", c: ["Sin alimentación", "Salida pegada en alto o en bajo", "Cable abierto"],
-      p: [["Hall u óptico: mide + contra GND.", "5 V, o lo que diga la tarjeta."], ["Mide S contra GND y activa el sensor.", "Cambia entre casi 0 V y casi el voltaje de alimentación."], ["NTC: apagado y desconectado, mide ohmios y caliéntalo con los dedos.", "La resistencia baja poco a poco. Abierto o 0 Ω: dañado."]], g: "diagnostico" }
+    { id: "sensor", n: "Comprobar un sensor", sec: "mecanica", k: "sensor hall optico ntc probar iman invertido reves no cambia", c: ["Sin alimentación", "Salida pegada en alto o en bajo", "Cable abierto"],
+      p: [["Hall u óptico: mide + contra GND.", "5 V, o lo que diga la tarjeta."], ["Mide S contra GND y activa el sensor.", "Cambia entre casi 0 V y casi el voltaje de alimentación."], ["NTC: apagado y desconectado, mide ohmios y caliéntalo con los dedos.", "La resistencia baja poco a poco. Abierto o 0 Ω: dañado."], ["Hall sin respuesta: usa la herramienta ¿Está al revés?", "Te dice si está invertido, sin voltaje o pegado."]], g: "diagnostico" }
   ];
   const DG_FALLA = { muerto: "general", pantalla: "pantalla", conector: "pantalla", nomanda: "pantalla", xy: "sensor", golpe: "encoder", motor: "motor", lampara: "balastro", dmx: "dmx", calor: "reductor", sensor: "sensor" }, DG_SIS = { cabezal: "general", balastro: "balastro", diagnostico: "sensor" };
   let tecInicial = null, tec = lee1("dsap-tec") || { t: [], eq: "" }, tecFotos = []; const irTecnico = (v) => { tecInicial = v || null; abrirHerr("tecnico"); };
@@ -1554,7 +1565,47 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     caja.append(sin, hilo, panel, nota, el("div", { class: "racc" }, el("button", { type: "button", text: "Diagramas de conexión", onclick: () => irDiagrama() })), el("h4", { text: "Fallas comunes" }), bus, lf, el("p", { class: "hayuda", text: "Los códigos de error cambian con cada marca. En la pantalla suelen decir el eje o la parte: Pan es X, Tilt es Y, Reset es buscar su origen, Hall es el sensor y Lamp es la lámpara." })); pinta(); return caja;
   }
 
+  /* ---------- ¿está al revés? Compara lo medido en un sensor de tres hilos con lo que debe dar ---------- */
+  const rolPata = (p) => (/^(gnd|−|v−|tierra)/i.test(p) ? "neg" : /^(vcc|vdd|vs|\+|5v)/i.test(p) ? "pos" : "sen");
+  const patasHall = (h) => (esHall(h) && h.diagrama && Array.isArray(h.diagrama.pines) && h.diagrama.pines.length === 3 ? h.diagrama.pines.map((p) => ({ p, r: rolPata(p) })) : null);
+  const NOM_ROL = { pos: "Positivo", neg: "Tierra (GND)", sen: "Señal" };
+  /* v: { a: alimentación, pos, neg, s1: señal sin imán, s2: con imán, sola: señal de la main sin sensor }; null = no medido */
+  function veredicto(v, lineal) {
+    const a = v.a || 5, alto = a * 0.7, h = (x) => x !== null && x !== undefined, sal = (tono, t, ...p) => ({ tono, t, p });
+    if (h(v.pos) && h(v.neg) && (v.pos < -0.5 || (v.pos < 0.8 && v.neg >= alto))) return sal("mal", "Positivo y tierra están al revés", "Apaga y desconecta el sensor. Corrige los dos hilos antes de volver a encender.", "Alimentado al revés pudo dañarse, aunque algunas hojas dicen que lo aguanta. Pruébalo después con el imán.");
+    if (h(v.neg) && v.neg > 0.4) return sal("mal", "La tierra no está a 0 V", "El hilo de tierra está abierto o en el lugar equivocado. Con el equipo apagado, busca continuidad entre esa pata y el GND de la main.");
+    if (h(v.pos) && v.pos < 0.8 && h(v.s1) && v.s1 >= alto) return sal("mal", "Positivo y señal parecen cambiados", "Los " + a + " V están llegando a la pata de señal. Apaga y sigue cada hilo por su función, no por su color.");
+    if (h(v.pos) && v.pos < 0.8) return sal("mal", "No le llega voltaje", "Mide los " + a + " V en la main, en el mismo conector. Si ahí sí están, el hilo o el conector está abierto.");
+    if (h(v.pos) && v.pos < a * 0.85) return sal("mal", "El voltaje está bajo", "Debe haber unos " + a + " V y hay " + coma(v.pos) + ". Desconecta el sensor y mide otra vez en la main.", "Si sube a " + a + " V, el sensor está mal conectado o en corto. Si sigue bajo, revisa la salida de " + a + " V de la main.");
+    if (!h(v.s1) || !h(v.s2)) return h(v.pos) || h(v.neg) ? sal("", "Hasta aquí la alimentación se ve bien", "Falta medir la señal sin imán y con imán.") : null;
+    const cambia = Math.abs(v.s1 - v.s2);
+    if (lineal) return cambia > 0.15 ? sal("bien", "El sensor responde", "Este tipo da un voltaje que sube o baja poco a poco según el imán.") : sal("mal", "La señal no se mueve", "Este tipo descansa cerca de la mitad de la alimentación. Prueba el otro polo del imán y acércalo a la cara marcada.");
+    if (cambia >= a * 0.5) return sal("bien", "El sensor funciona y está bien conectado", "Si el equipo no lo reconoce, revisa el hilo de señal hasta la main y la posición del imán.");
+    if (Math.max(v.s1, v.s2) < 0.8) { if (!h(v.sola)) return sal("mal", "La señal está pegada en 0 V", "Quita el sensor y mide solo la señal de la main contra GND. Anótalo abajo para saber de qué lado está la falla.");
+      return v.sola >= 2.5 ? sal("mal", "La main está bien; el sensor o su cable baja la señal", "Las causas más comunes son señal y tierra cambiadas, el sensor dañado, o suciedad y soldadura uniendo dos puntos.", "Con todo apagado, mide continuidad entre señal y GND en la placa del sensor. No debe pitar.") : sal("mal", "La main no sube la señal", "Compara con otra entrada de sensor que sí funcione. Si esa sube sola, la entrada mala está en corto o le falta su resistencia a " + a + " V.", "Si ninguna sube, puede que en este equipo la resistencia vaya en la placa del sensor."); }
+    if (Math.min(v.s1, v.s2) >= alto) return sal("mal", "La señal está pegada en alto", "Voltea el imán y acércalo a la cara marcada. Muchos sensores solo ven un polo.", "Si no baja con ningún polo, el sensor está dañado o su tierra no llega.");
+    return sal("", "La señal cambia poco", "No llega claro ni a alto ni a bajo. Revisa la soldadura, el conector y la resistencia de la señal.");
+  }
+  const coma = (x) => String(x).replace(".", ",") + " V";
+  let revInicial = ""; const irAlReves = (id) => { revInicial = id || ""; abrirHerr("alreves"); };
+  function montarAlReves() {
+    const caja = el("div", { class: "herr" }), hs = base().filter(patasHall).sort((a, b) => txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true })), ini = hs.some((h) => h.id === revInicial) ? revInicial : "a3144"; revInicial = "";
+    const sel = el("select", {}, hs.map((h) => el("option", { value: h.id, text: h.parte + " · " + h.nombre }))), dib = el("div", {}), ali = el("select", {}, el("option", { value: "5", text: "5 V" }), el("option", { value: "3.3", text: "3,3 V" }), el("option", { value: "12", text: "12 V" })), res = el("div", { "aria-live": "polite" }), sola = el("div", { hidden: true });
+    const e = Object.fromEntries(["pos", "neg", "s1", "s2", "sola"].map((k) => [k, el("input", { type: "text", inputmode: "text", autocomplete: "off", placeholder: { pos: "5", neg: "0", s1: "5", s2: "0,2", sola: "5" }[k] })])); sel.value = ini; if (!sel.value && hs[0]) sel.value = hs[0].id;
+    const lin = () => /lineal/i.test((porId(sel.value) || {}).nombre || ""), ESP = { pos: () => "Lo mismo que la alimentación", neg: () => "0 V", sen: () => (lin() ? "Cerca de la mitad; se mueve con el imán" : "Alto sin imán, casi 0 V con imán") };
+    const pinta = () => { const h = porId(sel.value); if (!h) return; dib.replaceChildren(el("div", { class: "figm", html: figMedir(h.diagrama, null, h.parte) }), el("table", { class: "pt" }, el("thead", {}, el("tr", {}, ["Pata", "Es", "Debe marcar"].map((t) => el("th", { text: t })))), el("tbody", {}, patasHall(h).map((x, i) => el("tr", {}, el("td", { text: (i + 1) + " · " + x.p }), el("td", { text: NOM_ROL[x.r] }), el("td", { text: ESP[x.r]() })))))); mide(); };
+    const mide = () => { const v = { a: num(ali.value) }; Object.keys(e).forEach((k) => { v[k] = num(e[k].value.replace("−", "-")); }); const r = veredicto(v, lin()); sola.hidden = !(v.s1 !== null && v.s2 !== null && Math.max(v.s1, v.s2) < 0.8 && !lin()); res.replaceChildren(...(r ? [el("div", { class: "vered " + r.tono }, el("h4", { text: r.t }), r.p.map((t) => el("p", { text: t })))] : [])); };
+    sel.addEventListener("input", pinta); ali.addEventListener("input", mide); Object.values(e).forEach((x) => x.addEventListener("input", mide)); sola.append(campo("Señal de la main con el sensor desconectado (V)", e.sola));
+    const ord = new Map(); hs.forEach((h) => { const k = patasHall(h).map((x) => NOM_ROL[x.r]).join(" → "); ord.set(k, [...(ord.get(k) || []), h]); });
+    caja.append(campo("Qué sensor trae", sel), dib, el("p", { class: "hayuda", text: "Si es una placa de tres hilos, elige el chip que trae montado. Los rótulos 5V, GND y S de la placa mandan sobre el color del cable." }), el("h4", { text: "Escribe lo que mediste" }), el("p", { class: "hayuda", text: "Punta negra fija en el GND de la fuente o de la main, no en el del sensor. Punta roja en cada pata. Con todo conectado y encendido." }),
+      el("div", { class: "hrej" }, campo("Alimentación del sensor", ali), campo("Donde va el positivo (V)", e.pos), campo("Donde va la tierra (V)", e.neg), campo("Señal sin imán (V)", e.s1), campo("Señal con imán (V)", e.s2)), sola, res,
+      el("h4", { text: "No todos traen el mismo orden" }), el("p", { class: "hayuda", text: "Cara marcada hacia ti y patas abajo. En los SOT-23, la tierra es la pata que va sola. Cambiar uno por otro de distinto orden deja la señal en la tierra." }), ...[...ord].map(([k, l]) => el("p", {}, el("b", { text: k + ": " }), l.map((h) => h.parte).join(", ") + ".")),
+      el("p", { class: "hayuda", text: "Apaga siempre antes de mover un hilo o un conector." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Ver su hoja", onclick: () => abrirDetalle(sel.value) }), el("button", { type: "button", text: "Ver el diagrama", onclick: () => irDiagrama("sensor") })));
+    pinta(); return caja;
+  }
+
   const HERRAMIENTAS = [
+    { id: "alreves", icono: "Sensor", nombre: "¿Está al revés?", resumen: "Sensores Hall de tres hilos: elige el tuyo, escribe lo que mediste y te digo si está invertido, sin voltaje o dañado.", montar: montarAlReves },
     { id: "tecnico", icono: "Sensor", nombre: "Técnico", resumen: "Sube fotos y cuenta qué le pasa: te digo qué se ve, qué suele fallar y qué medir, en orden.", montar: montarTecnico },
     { id: "diagramas", icono: "Tarjeta", nombre: "Diagramas de conexión", resumen: "Qué hilo va a dónde: positivo, negativo y señales, en dibujos simples. Toca un hilo para ver qué medir, o dibuja el tuyo.", montar: montarDiagramas },
     { id: "terminos", icono: "Memoria", nombre: "Tecnicismos explicados", resumen: "Qué significan VDS, duty, pull-up, encoder y lo demás que sale en las hojas, y para qué te sirve al medir.", montar: montarTerminos },
@@ -1674,16 +1725,75 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
   const tipoDe = (h) => h.categoria === "Equipo" ? "eq" : h.categoria === "Tarjeta" ? "tar" : "comp";
   /* Búsqueda tolerante: ignora mayúsculas, espacios y guiones y confunde O/0, I/L/1, S/5, B/8, Z/2, G/6 como se leen mal los marcados de chips */
   const canon = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").replace(/[oq]/g, "0").replace(/[il]/g, "1").replace(/s/g, "5").replace(/b/g, "8").replace(/z/g, "2").replace(/g/g, "6");
-  const pajar = new WeakMap();
-  function coincide(h, q) {
-    let p = pajar.get(h);
-    if (!p) { p = { crudo: [h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" "), (h.marcas || []).join(" ")].join(" ").toLowerCase(), clave: [h.parte, ...(h.etiquetas || []), ...(h.marcas || [])].map(canon).filter(Boolean).join("|") }; pajar.set(h, p); }
-    if (p.crudo.includes(q)) return true;
-    return q.split(/\s+/).filter(Boolean).every((tk) => { const c = canon(tk); return (c.length >= 4 && /[0-9]/.test(tk) && p.clave.includes(c)) || p.crudo.includes(tk); });
+  const llano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), palabras = (t) => llano(t).split(/[^a-z0-9.+]+/).filter(Boolean);
+  /* Cómo le dicen en el taller. k: cada frase es una lista de palabras que deben estar todas; de: qué hojas entran */
+  const esHall = (h) => /hall/i.test(h.nombre || "") && !/corriente/i.test(h.nombre), nomEs = (re, cat) => (h) => (!cat || cat.includes(h.categoria)) && re.test(llano(h.nombre));
+  const APODOS = [
+    { n: "Sensor de imán (Hall)", k: "iman|imanes|magnetico|magnetica|magneto|hall|hal|efecto hall|jol|jall", pri: ["a3144", "hal3144e", "sensor-hall-2"], de: (h) => esHall(h) || nomEs(/encoder magnetico/)(h) },
+    { n: "Sensor óptico o de ranura", k: "ranura|herradura|optico|optica|optointerruptor|sensor luz|reflectivo|interruptor optico", de: nomEs(/optic|ranura|luz ambiente/, ["Sensor", "Tarjeta"]) },
+    { n: "Encoder", k: "encoder|codificador|enconder|posicion eje", de: nomEs(/encoder|optico de ranura|opticos de ranura/) },
+    { n: "Main o tarjeta principal", k: "main|tarjeta principal|tarjeta madre|placa principal|placa madre|mainboard", de: nomEs(/\(main\)/, ["Tarjeta"]) },
+    { n: "Pantalla o display", k: "pantalla|display|displey|lcd|tablero botones", de: (h) => nomEs(/pantalla|display/, ["Tarjeta"])(h) || nomEs(/display|led.*(teclado|digitos)|segmentos/)(h) },
+    { n: "Driver de motor", k: "driver motor|motor paso|motor pasos|paso paso|puente h|controlador motor|stepper|puente motor", de: nomEs(/motor|puente h/, ["Driver"]) },
+    { n: "Regulador de voltaje", k: "regulador|regulador voltaje|estabilizador|reductor|ldo", de: (h) => h.categoria === "Regulador" },
+    { n: "Fuente", k: "fuente|fuente poder|eliminador|pwm fuente|alimentacion", de: (h) => /Fuente/.test(h.categoria) || nomEs(/^fuente/)(h) },
+    { n: "Balastro", k: "balastro|balastra|ballast|ignitor|encendedor lampara", de: (h) => /Balastro/.test(h.categoria) || /balastro/.test(llano(h.nombre)) },
+    { n: "Optoacoplador", k: "optoacoplador|opto|optoaislador|acoplador", de: (h) => h.categoria === "Optoacoplador" },
+    { n: "Memoria", k: "memoria|eeprom|flash", de: (h) => h.categoria === "Memoria" },
+    { n: "Micro o procesador", k: "micro|microcontrolador|procesador|cerebro|cpu|mcu", de: (h) => h.categoria === "Microcontrolador" },
+    { n: "Comunicación DMX (RS-485)", k: "dmx|rs485|max485|transceptor|comunicacion", de: (h) => h.categoria === "Comunicación" },
+    { n: "Sensor de temperatura", k: "temperatura|termistor|ntc|termometro", de: nomEs(/temperatura|termometro|ntc/) },
+    { n: "Sensor de corriente", k: "sensor corriente|medir corriente|shunt", de: nomEs(/corriente/, ["Sensor"]) },
+    { n: "MOSFET", k: "mosfet|mosfets|fet", de: (h) => h.categoria === "MOSFET" },
+    { n: "Triac o SCR", k: "triac|scr|tiristor", de: (h) => /Triac/.test(h.categoria) },
+    { n: "Capacitor", k: "capacitor|condensador|filtro|electrolitico", de: (h) => h.categoria === "Capacitor" },
+    { n: "Cabezal móvil o equipo", k: "cabezal|cabeza|cabeza movil|robotica|beam", de: (h) => h.categoria === "Equipo" }
+  ].map((a) => ({ ...a, fr: a.k.split("|").map((x) => x.split(" ")) }));
+  const VACIAS = new Set("de del la el los las un una unos con que para por en y o a lo se me es busco quiero dame".split(" ")), GENERICAS = new Set("sensor sensores chip pieza componente integrado circuito modulo datasheet hoja".split(" "));
+  const pajarProp = new Map();
+  function pajaDe(h) {
+    const c0 = [h.parte, h.nombre, h.descripcion, h.categoria, h.fabricante, (h.etiquetas || []).join(" "), (h.marcas || []).join(" ")].join("|"); let p = pajarProp.get(h.id); if (p && p.c0 === c0) return p;
+    const claves = [h.parte, ...(h.marcas || [])].map(canon).filter(Boolean);
+    p = { c0, crudo: llano([h.parte, h.nombre, h.fabricante, h.categoria, h.descripcion, (h.etiquetas || []).join(" "), (h.caracteristicas || []).join(" "), (h.marcas || []).join(" ")].join(" ")), nombre: llano(h.nombre), claves, clave: [...claves, ...(h.etiquetas || []).map(canon)].filter(Boolean).join("|") };
+    pajarProp.set(h.id, p); return p;
+  }
+  /* distancia de escritura: cambiar, quitar, poner o voltear dos letras; corta en cuanto pasa de m */
+  function lejos(a, b, m) {
+    if (Math.abs(a.length - b.length) > m) return m + 1; let v2 = null, v1 = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const v = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { let d = Math.min(v[j - 1] + 1, v1[j] + 1, v1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (v2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, v2[j - 2] + 1); v.push(d); mn = Math.min(mn, d); } if (mn > m) return m + 1; v2 = v1; v1 = v; }
+    return v1[b.length];
+  }
+  let vocab = null, vocabN = -1;
+  function vocabulario(todos) {
+    if (vocab && vocabN === todos.length) return vocab; vocabN = todos.length; const m = new Map(); APODOS.forEach((a) => a.fr.flat().forEach((w) => m.set(w, 50)));
+    todos.forEach((h) => palabras([h.nombre, h.categoria, h.fabricante, h.categoria === "Equipo" ? h.parte : "", (h.etiquetas || []).join(" ")].join(" ")).forEach((w) => { if (w.length > 3 && !/\d/.test(w)) m.set(w, (m.get(w) || 0) + 1); })); return (vocab = m);
+  }
+  const tolera = (n) => (n < 4 ? 0 : n < 7 ? 1 : 2);
+  const acierta = (p, tk) => { const c = canon(tk); return (c.length >= 4 && /[0-9]/.test(tk) && p.clave.includes(c)) || p.crudo.includes(tk); };
+  /* Devuelve { vale(h) → puntos (0 = no sale), nota } para lo escrito, con faltas de ortografía y nombres de taller */
+  function busca(q0, todos) {
+    const q = llano(q0).trim(); if (!q) return null; const pajas = new Map(todos.map((h) => [h, pajaDe(h)])), cq = canon(q); let nota = "";
+    const porNom = APODOS.find((a) => llano(a.n) === q), trozos = (porNom ? porNom.fr[0].join(" ") : q).split(/\s+/).map((t) => t.replace(/^[^a-z0-9+]+|[^a-z0-9]+$/g, "") || t); let tks = trozos.filter((t) => t && !VACIAS.has(t)); if (!tks.length) tks = trozos;
+    const enAlgo = (t) => { for (const p of pajas.values()) if (acierta(p, t)) return true; return false; }, conoce = (t) => vocabulario(todos).has(t) || APODOS.some((a) => a.fr.flat().some((w) => w.startsWith(t)));
+    const arregla = (t) => { if (/\d/.test(t) || t.length < 4 || conoce(t) || enAlgo(t)) return t; let mej = t, md = tolera(t.length) + 1, mf = 0; vocabulario(todos).forEach((f, w) => { const d = lejos(t, w, tolera(t.length)); if (d < md || (d === md && f > mf && d <= tolera(t.length))) { md = d; mej = w; mf = f; } }); return mej; };
+    const bien = tks.map(arregla); if (bien.join(" ") !== tks.join(" ")) { nota = "Entendí: " + bien.join(" ") + "."; tks = bien; }
+    let gr = null, largo = 0; APODOS.forEach((a) => a.fr.forEach((f) => { if (f.length > largo && f.every((w) => tks.includes(w))) { gr = a; largo = f.length; gr.usa = f; } })); if (porNom) { gr = porNom; gr.usa = porNom.fr[0]; }
+    let resto = gr ? tks.filter((t) => !gr.fr.some((f) => f.length === 1 && f[0] === t) && !gr.usa.includes(t)) : tks; if (gr) resto = resto.filter((t) => !GENERICAS.has(t));
+    const puntos = (h) => {
+      const p = pajas.get(h) || pajaDe(h), c = p.claves; let n = 0;
+      if (cq.length >= 2) n = c[0] === cq ? 100 : c.includes(cq) ? 90 : c.some((x) => x.startsWith(cq)) && cq.length >= 3 ? 80 : 0;
+      if (gr && gr.de(h) && resto.every((t) => acierta(p, t))) n = Math.max(n, (gr.pri || []).includes(h.id) ? 65 : 60);
+      if (p.crudo.includes(q) || tks.every((t) => acierta(p, t))) n = Math.max(n, tks.every((t) => p.nombre.includes(t)) ? 40 : 10);
+      return n; };
+    let mapa = new Map(todos.map((h) => [h, puntos(h)])), hay = [...mapa.values()].some(Boolean);
+    if (!hay && /\d/.test(q) && cq.length >= 4) { /* número que no está: los que se escriben casi igual, dicho con claridad */
+      const d = todos.map((h) => [h, Math.min(...pajas.get(h).claves.map((x) => Math.min(lejos(cq, x, 2), lejos(cq, x.slice(0, cq.length), 2))))]), m = Math.min(...d.map((x) => x[1])); if (m <= (cq.length >= 7 ? 2 : 1)) { mapa = new Map(d.map(([h, x]) => [h, x === m ? 30 : 0])); nota = "No tengo «" + q0.trim() + "». Se escriben parecido; revisa el marcado, pueden ser piezas distintas."; hay = true; } }
+    if (!hay && tks.length > 1) { const cu = (h) => tks.filter((t) => !GENERICAS.has(t) && acierta(pajas.get(h), t)).length, mx = Math.max(...todos.map(cu)); if (mx > 0) { mapa = new Map(todos.map((h) => [h, cu(h) === mx ? 5 : 0])); nota = "Nada lleva todas esas palabras. Estos llevan algunas."; } }
+    return { vale: (h) => (mapa.has(h) ? mapa.get(h) : puntos(h)), nota, grupo: gr };
   }
   function render() {
     $("filtros").hidden = ["guias", "herr"].includes(render.modo); { const nf = [$("fFab").value, $("fPaq").value, $("orden").value !== "parte" ? "x" : "", $("soloEs").checked ? "x" : "", $("soloMias").checked ? "x" : ""].filter(Boolean).length; $("filtrosRes").textContent = nf ? nf + (nf > 1 ? " activos" : " activo") : ""; }
-    const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim().toLowerCase(), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
+    const todos = base(), modo = render.modo || "comp", lista = todos.filter((h) => modo === "todo" || tipoDe(h) === modo), q = $("q").value.trim(), bus = busca(q, todos), cat = render.cat || "", fab = $("fFab").value, solo = $("soloEs").checked;
     const grupo = (h) => (modo === "eq" && h.tipoEquipo) || h.categoria || "Otros", cuenta = {}; lista.forEach((h) => { cuenta[grupo(h)] = (cuenta[grupo(h)] || 0) + 1; });
     const nEq = todos.filter((h) => tipoDe(h) === "eq").length, nTar = todos.filter((h) => tipoDe(h) === "tar").length; $("modos").replaceChildren(...[["comp", "chip", "Componentes", todos.length - nEq - nTar], ["eq", "Equipo", "Equipos", nEq], ["tar", "Tarjeta", "Tarjetas", nTar], ["guias", "rel", "Guías", SISTEMAS.length], ["herr", "llave", "Herramientas", HERRAMIENTAS.length], ["todo", "info", "Todo", todos.length]].map(([k, icn, t, n]) => { const b = el("button", { type: "button", "aria-pressed": String(modo === k), onclick: () => { render.modo = k; render.cat = ""; render(); } }); b.innerHTML = (k === "eq" ? svgIco("Equipo") : k === "tar" ? svgIco("Tarjeta") : ic(icn, "ico")) + "<span></span><small></small>"; b.querySelector("span").textContent = t; b.querySelector("small").textContent = n; return b; }));
     if (modo === "herr") { $("sistemas").replaceChildren(); $("chips").replaceChildren(); $("fPaq").hidden = true; $("rejilla").replaceChildren(...HERRAMIENTAS.map(tarjetaHerr)); $("vacio").hidden = true; $("conteo").textContent = HERRAMIENTAS.length + " herramientas: registro de diagnóstico y calculadoras de taller"; return; }
@@ -1695,9 +1805,9 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     const fabs = [...new Set(lista.map((h) => txt(h.fabricante).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const sel = $("fFab"), act = sel.value; sel.replaceChildren(el("option", { value: "", text: "Todos los fabricantes" }), ...fabs.map((f) => el("option", { value: f, text: f }))); sel.value = fabs.includes(act) ? act : "";
     const idsSis = sis ? idsDeSistema(sis) : null; let v = lista.filter((h) => (!$("soloMias").checked || tengo(h.id) > 0) && (!cat || grupo(h) === cat) && (!idsSis || idsSis.has(h.id)) && (!paqSel.value || paqueteDe(h) === paqSel.value) && (!sel.value || h.fabricante === sel.value) && (!solo || h.traduccion) &&
-      (!q || coincide(h, q)));
-    const o = $("orden").value;
-    v.sort((a, b) => o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
+      (!bus || bus.vale(h) > 0));
+    const o = $("orden").value; const otros = $("otros"); otros.replaceChildren(); if (bus) { if (bus.nota) otros.append(el("span", { text: bus.nota })); if (modo !== "todo") [["comp", "Componentes"], ["tar", "Tarjetas"], ["eq", "Equipos"]].forEach(([k, t]) => { const n = k === modo ? 0 : todos.filter((h) => tipoDe(h) === k && bus.vale(h) > 0).length; if (n) otros.append(el("button", { type: "button", class: "chip", text: "También en " + t + " (" + n + ")", onclick: () => { render.modo = k; render.cat = ""; render(); } })); }); } otros.hidden = !otros.childNodes.length;
+    v.sort((a, b) => bus && o === "parte" && bus.vale(b) !== bus.vale(a) ? bus.vale(b) - bus.vale(a) : o === "trad" ? (!!b.traduccion - !!a.traduccion) || txt(a.parte).localeCompare(txt(b.parte), "es") : o === "pag" ? (a.paginas || 999) - (b.paginas || 999) : txt(a.parte).localeCompare(txt(b.parte), "es", { numeric: true }));
     $("rejilla").replaceChildren(...v.map(tarjeta)); $("vacio").hidden = v.length > 0;
     $("conteo").textContent = v.length + " de " + lista.length + " hojas";
     const comp = todos.filter((h) => tipoDe(h) === "comp"); $("cifras").replaceChildren(...[[comp.length, "hojas"], [comp.filter((h) => h.traduccion).length, "traducidas completas"], [todos.length - comp.length, "equipos y tarjetas"]].map(([n, l]) => el("div", {}, el("b", { text: n }), el("span", { text: l }))));
@@ -1765,7 +1875,8 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
       if ((h.fotos || []).length) fotoP.append(bloque("chip", "Más fotos", el("div", { class: "miniaturas" }, h.fotos.map((f) => el("figure", {}, el("img", { src: f.src, alt: f.t, loading: "lazy" }), el("figcaption", { text: f.t }))))));
     }
     /* cómo medir */
-    const medirP = el("div", { class: "panel" }); const pasos = [...(h.medir || []), ...(h.diagnostico || []).map((x) => (typeof x === "string" ? { t: "", x } : x))];
+    const medirP = el("div", { class: "panel" }); const alRev = patasHall(h) ? h.id : h.categoria === "Tarjeta" && esHall(h) ? (h.componentes || []).find((c) => patasHall(porId(c) || {})) : ""; const pasos = [...(h.medir || []), ...(h.diagnostico || []).map((x) => (typeof x === "string" ? { t: "", x } : x))];
+    if (alRev) medirP.append(bloque("alerta", "¿Estará conectado al revés?", el("p", { text: "Escribe los voltajes que mediste y compara con lo que debe marcar cada pata." }), el("button", { class: "pri", type: "button", text: "Revisar conexión", onclick: () => irAlReves(alRev) })));
     if (pasos.length) {
       medirP.append(bloque("llave", "Cómo medir con multímetro", h.diagrama ? el("div", { class: "figm", html: figMedir(h.diagrama, null, h.parte) }) : null,
         el("ol", { class: "pasos" }, pasos.map((p, ip) => { const li = el("li", {}); if (p.t) li.append(el("b", { text: p.t + ". " })); li.append(document.createTextNode(p.x)); (h.sondas || []).filter((sd) => sd.paso === ip).forEach((sd) => { li.append(el("div", { class: "figm", html: figMedir(h.diagrama, sd, h.parte) })); if (sd.lectura) li.append(el("div", { class: "lect", text: "Lectura: " + sd.lectura })); }); return li; })),
@@ -1969,6 +2080,22 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     try { await dbOp("readwrite", (s) => s.put(r)); propias.push(r); $("dlg").close(); render(); aviso("Guardado en este navegador"); } catch (e) { er.textContent = "No se pudo guardar (¿modo privado o sin espacio?)."; }
   });
   ["q", "fFab", "fPaq", "orden", "soloEs", "soloMias"].forEach((id) => $(id).addEventListener("input", render));
+  /* ---------- sugerencias mientras se escribe ---------- */
+  { const q = $("q"), caja = $("sugiere"); let act = -1;
+    const cierra = () => { caja.hidden = true; act = -1; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
+    const marca = (n) => { const b = [...caja.querySelectorAll("button")]; if (!b.length) return; act = (n + b.length) % b.length; b.forEach((x, i) => x.setAttribute("aria-selected", String(i === act))); q.setAttribute("aria-activedescendant", b[act].id); b[act].scrollIntoView({ block: "nearest" }); };
+    const fila = (mi, t, s, hace) => el("button", { type: "button", role: "option", "aria-selected": "false", tabindex: "-1", onpointerdown: (e) => e.preventDefault(), onclick: () => { cierra(); hace(); } }, mi, el("span", {}, el("b", { text: t }), el("small", { text: s })));
+    const pinta = () => {
+      const t = q.value.trim(); if (t.length < 2) return cierra(); const todos = base(), bus = busca(t, todos), ll = llano(t), ps = palabras(t).filter((w) => !VACIAS.has(w)), f = [];
+      const usa = (a) => () => { q.value = a.n; render.modo = "todo"; render.cat = ""; render(); };
+      const grupos = APODOS.filter((a) => a === bus.grupo || (ps.length && ps.every((w) => w.length > 1 && (llano(a.n) + " " + a.k).split(/[ |()]+/).some((x) => x.startsWith(w))))).sort((a, b) => (b === bus.grupo) - (a === bus.grupo)).slice(0, 3);
+      grupos.forEach((a) => { const n = todos.filter(a.de).length; if (n) f.push(fila(el("span", { class: "mi", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>' }), a.n, "Ver las " + n + " hojas", usa(a))); });
+      todos.map((h) => [h, bus.vale(h)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || (tipoDe(b[0]) === "tar") - (tipoDe(a[0]) === "tar") || txt(a[0].parte).localeCompare(txt(b[0].parte), "es", { numeric: true })).slice(0, 7).forEach(([h]) => { const mi = el("span", { class: "mi" }); if (h.imagen) mi.append(el("img", { src: h.imagen, alt: "", loading: "lazy" })); else mi.innerHTML = svgIco(h.categoria); f.push(fila(mi, h.parte, h.nombre || h.categoria, () => abrirDetalle(h.id))); });
+      if (ll.length >= 3) HERRAMIENTAS.filter((x) => ps.length && ps.every((w) => llano(x.nombre + " " + x.resumen).includes(w))).slice(0, 2).forEach((x) => f.push(fila(el("span", { class: "mi", html: svgIco(x.icono) }), x.nombre, "Herramienta", () => abrirHerr(x.id))));
+      f.forEach((b, i) => { b.id = "sug" + i; }); caja.replaceChildren(...(bus.nota ? [el("p", { text: bus.nota })] : []), ...f); if (!f.length) return cierra(); act = -1; caja.hidden = false; q.setAttribute("aria-expanded", "true"); q.removeAttribute("aria-activedescendant"); };
+    q.addEventListener("input", pinta); q.addEventListener("focus", () => { if (q.value.trim().length > 1) pinta(); }); q.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== q) cierra(); }, 150));
+    q.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (caja.hidden) pinta(); if (!caja.hidden) { e.preventDefault(); marca(act < 0 && e.key === "ArrowUp" ? -1 : act + (e.key === "ArrowDown" ? 1 : -1)); } } else if (e.key === "Enter") { e.preventDefault(); const b = act >= 0 && caja.querySelectorAll("button")[act]; if (b) b.click(); else { cierra(); q.blur(); } } else if (e.key === "Escape" && !caja.hidden) { e.preventDefault(); e.stopPropagation(); cierra(); } });
+    document.addEventListener("pointerdown", (e) => { if (!caja.contains(e.target) && e.target !== q) cierra(); }); }
 
   /* ---------- inicio ---------- */
   /* Solo en GitHub Pages: guarda lo que ya abriste para usarlo sin internet */
