@@ -26,3 +26,8 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 4. Commit y push a la rama de trabajo.
 
 `estado` lista lo que falta: traducciones, fotos, dibujos y guías.
+
+## Equipos y bitácora
+- `python3 herramientas/catalogo_equipos.py CARPETA` baja los modelos de Steelpro y arma las fichas de equipos (`auto: 1`); los de Premiata y los nombres del taller están en sus tablas. No edites a mano las fichas `auto`: se regeneran.
+- La bitácora vive en la base de datos del Artifact, en `taller/datos/rep` (órdenes) y `taller/datos/inv` (cajón), no en el repositorio. Nunca copies esas órdenes ni nombres de personas aquí.
+- Al actualizar el Artifact conserva las capacidades `downloads`, `db` (regla `taller`, solo quien edita), `assets` y `user`: si declaras otras, van todas juntas.

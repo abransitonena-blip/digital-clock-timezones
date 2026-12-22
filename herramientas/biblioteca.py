@@ -282,6 +282,7 @@ def paquete():
     head = re.sub(r'<meta charset[^>]*>|<meta name="viewport"[^>]*>|<link rel="manifest"[^>]*>|<meta name="theme-color"[^>]*>', "", head)
     html = re.sub(r'<script src="catalog\.js[^"]*"></script>\s*', "", head + b).strip() + "\n"
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
+    if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
     return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env
 
 def armar(sal):
