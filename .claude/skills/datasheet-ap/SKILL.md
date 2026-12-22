@@ -30,4 +30,5 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 ## Equipos y bitácora
 - `python3 herramientas/catalogo_equipos.py CARPETA` baja los modelos de Steelpro y arma las fichas de equipos (`auto: 1`); los de Premiata y los nombres del taller están en sus tablas. No edites a mano las fichas `auto`: se regeneran.
 - La bitácora vive en la base de datos del Artifact, en `taller/datos/rep` (órdenes) y `taller/datos/inv` (cajón), no en el repositorio. Nunca copies esas órdenes ni nombres de personas aquí.
-- Al actualizar el Artifact conserva las capacidades `downloads`, `db` (regla `taller`, solo quien edita), `assets` y `user`: si declaras otras, van todas juntas.
+- Al actualizar el Artifact conserva las capacidades `downloads`, `db` (regla `taller`, solo quien edita), `assets`, `user`, `sample` (con `images`), `dictation` y `speech`: si declaras otras, van todas juntas.
+- Dictado: `interpreta()` en `index.html` convierte lo hablado en campos sin internet (reglas en `REGLAS_V`, etapas en `ETAPAS`). En la app del teléfono no hay micrófono propio de la página: se usa el del teclado. Si cambias una regla, prueba frases reales antes de actualizar.
