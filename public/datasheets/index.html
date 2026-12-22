@@ -63,8 +63,10 @@
   .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
   .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; box-shadow: var(--sombra); text-align: left; padding: 0; min-width: 0; }
   .tarjeta:hover { border-color: var(--c, var(--cobre)); }
-  .foto { position: relative; height: 150px; background: var(--hielo); overflow: hidden; }
+  .foto { position: relative; aspect-ratio: 3 / 2; background: var(--hielo); overflow: hidden; }
   .foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .96; }
+  .foto img.real { object-position: center 42%; opacity: 1; }
+  .fotoreal { display: block; width: min(100%, 320px); border-radius: 12px; border: 1px solid var(--linea); }
   .foto img.dib { object-fit: contain; object-position: center; background: #fff; opacity: 1; }
   .foto .cat { position: absolute; left: 10px; top: 10px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 4px 9px 4px 6px; font-size: .74rem; font-weight: 600; display: flex; gap: 6px; align-items: center; }
   .foto .cat svg { width: 18px; height: 18px; color: var(--c); }
@@ -434,7 +436,7 @@ window.CATALOGO = window.CATALOGO || [];
     el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? (h.original || "Original en inglés") : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
   function tarjeta(h) {
     const c = colDe(h.categoria);
-    const foto = el("div", { class: "foto" }, h.imagen ? el("img", { class: /\.png$/.test(h.imagen) ? "dib" : "", src: h.imagen, alt: "", loading: "lazy" }) : el("div", { class: "vac", html: svgIco(h.categoria) }),
+    const foto = el("div", { class: "foto" }, h.imagen ? el("img", { class: /\.png$|^data:image\/png/.test(h.imagen) ? "dib" : h.credito ? "real" : "", src: h.imagen, alt: "", loading: "lazy" }) : el("div", { class: "vac", html: svgIco(h.categoria) }),
       el("div", { class: "cat", html: svgIco(h.categoria) + "<span></span>" }));
     foto.querySelector(".cat span").textContent = h.categoria || "Componente";
     const mini = el("div", { class: "mini" }, (h.especificaciones || []).slice(0, 3).map(([k, v]) => el("span", { text: v.replace(/ típ\.| máx\.| mín\./, "") })));
@@ -670,7 +672,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (eq.length) resumen.append(bloque("rel", "Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
     const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
     if ((h.marcas || []).length) resumen.append(bloque("chip", "Marcas que puede traer en el cuerpo", el("p", { text: h.marcas.join(" · ") })));
-    if (h.proveedor) resumen.append(bloque("enlace", "Dónde se consigue", el("p", { text: h.proveedor.tienda + " · código " + h.proveedor.codigo + " · " + h.proveedor.modelo + " · " + h.proveedor.marca + " · " + h.proveedor.paquete }), el("p", {}, el("a", { href: "https://www.lcsc.com/product-detail/" + h.proveedor.codigo + ".html", target: "_blank", rel: "noopener noreferrer", text: "Ver en la tienda" }))));
+    if (h.proveedor) resumen.append(bloque("enlace", "Dónde se consigue", el("p", { text: h.proveedor.tienda + " · código " + h.proveedor.codigo + " · " + h.proveedor.modelo + " · " + h.proveedor.marca + " · " + h.proveedor.paquete }), el("p", {}, el("a", { href: "https://www.lcsc.com/product-detail/" + h.proveedor.codigo + ".html", target: "_blank", rel: "noopener noreferrer", text: "Ver en la tienda" })), h.credito ? [el("img", { class: "fotoreal", src: h.imagen, alt: "Foto de " + h.parte, loading: "lazy" }), el("p", { text: h.credito + "." })] : null));
     if (meta) resumen.append(el("p", { class: "conteo", text: meta }));
     /* datos */
     const datos = el("div", { class: "panel" });
