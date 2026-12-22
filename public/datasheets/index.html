@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e5a45">
 </head>
 <body>
 <script src="catalog.js"></script>
@@ -223,6 +225,9 @@
   .fgrid select { width: 100%; }
   .herr { display: grid; gap: 14px; }
   .herr h4 { margin: 6px 0 0; font-size: .95rem; }
+  .lreemp { display: grid; gap: 8px; }
+  .reemp { display: grid; gap: 2px; text-align: left; justify-items: start; padding: 10px 12px; white-space: normal; height: auto; }
+  .reemp b { font-family: var(--mono); } .reemp span { font-size: .86rem; color: var(--suave); } .reemp small { color: var(--aviso); } .reemp small.si { color: var(--placa); }
   .hrej { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .hsal { white-space: pre-line; font-family: var(--mono); background: var(--hielo); border-radius: 12px; padding: 12px 14px; min-height: 1.4em; }
   .hsal:empty { display: none; }
@@ -454,8 +459,8 @@ window.CATALOGO = window.CATALOGO || [];
         { n: "Entrada y protección", t: "Fusible, varistor, filtro EMI y puente rectificador que convierten la red en CC.", c: ["1n4001", "1n5408"], f: ["Fusible, varistor y filtro EMI (sin hoja)"] },
         { n: "PFC elevador en modo de transición", t: "Corrige el factor de potencia y entrega un bus de CC estable. Se usa un controlador PFC más un MOSFET de potencia.", c: ["l6562", "irf840"], f: [] },
         { n: "Bus de CC: capacitores", t: "Capacitores electrolíticos de alta tensión para el bus y de película para filtrado y conmutación.", c: ["vishay-28341", "vishay-28342", "vishay-26022", "vishay-26021"], f: [] },
-        { n: "Inversor de medio puente", t: "Driver de compuerta y MOSFET que generan la onda cuadrada de baja frecuencia para la lámpara. El L6574 está pensado para fluorescentes y aparece junto al PFC L6561 en la nota AN993.", c: ["l6385e", "ucc27524", "irf840", "l6574"], f: ["IR2153 (no se pudo bajar)"] },
-        { n: "Ignitor", t: "Genera los pulsos de alta tensión para encender la lámpara y solo actúa durante la ventana de arranque. Los tiristores y triacs listados son opciones habituales para conmutar; no están confirmados en tu equipo.", c: ["bta16", "t405"], f: ["MOC3021 (no se pudo bajar)"] },
+        { n: "Inversor de medio puente", t: "Driver de compuerta y MOSFET que generan la onda cuadrada de baja frecuencia para la lámpara. El L6574 está pensado para fluorescentes y aparece junto al PFC L6561 en la nota AN993.", c: ["l6385e", "ir2153", "ucc27524", "irf840", "l6574"], f: [] },
+        { n: "Ignitor", t: "Genera los pulsos de alta tensión para encender la lámpara y solo actúa durante la ventana de arranque. Los tiristores y triacs listados son opciones habituales para conmutar; no están confirmados en tu equipo.", c: ["bta16", "t405", "moc3021"], f: [] },
         { n: "Control y alimentación auxiliar", t: "Un microcontrolador o un controlador dedicado vigila corriente, tensión y temporización. El diseño de 250 W de ST usa microcontrolador y drivers separados.", c: ["m0518", "atmega328p"], f: [] }
       ],
       fuentes: [["ST AN3372: balastro digital HID de 70 W", "https://www.st.com/resource/en/application_note/an3372-stevalilh004v1-70-w-hid-digital-ballast--stmicroelectronics.pdf"], ["ST: balastro electrónico de 250 W para halogenuro metálico", "https://www.st.com/resource/en/application_note/cd00192161-250-w-hid-metal-halide-electronic-ballast-stmicroelectronics.pdf"], ["ST AN993: balastro con PFC usando L6574 y L6561", "https://st.com/resource/en/application_note/an993-electronic-ballast-with-pfc-using-l6574-and-l6561-stmicroelectronics.pdf"], ["Patente: circuito ignitor para lámpara HID", "https://patents.google.com/patent/US7982405B2/de"]] },
@@ -466,12 +471,27 @@ window.CATALOGO = window.CATALOGO || [];
         { n: "Entrada, filtro EMI y puente rectificador", t: "Protege la entrada y convierte la red en un bus de CC de alta tensión.", c: ["1n4001", "1n5408"], f: ["Fusible, varistor, filtro EMI y puente 2W10 (sin hoja)"] },
         { n: "Controlador PWM de modo corriente", t: "Fija la conmutación y las protecciones; mide la corriente en una resistencia en la fuente del MOSFET. En operación se alimenta de un devanado auxiliar del transformador.", c: ["uc3842", "uc3845", "tl494"], f: [] },
         { n: "MOSFET de potencia y transformador flyback", t: "El MOSFET conmuta la corriente del primario; el transformador guarda energía y la entrega al secundario.", c: ["irf840", "irf540n"], f: ["Transformador (sin hoja)"] },
-        { n: "Realimentación: TL431 y optoacoplador", t: "El TL431 mide la tensión de salida y el optoacoplador lleva la señal al controlador a través del aislamiento. Hay que revisar el CTR del optoacoplador con tolerancia, temperatura y envejecimiento.", c: ["tl431"], f: ["Optoacoplador PC817/EL817 (sin hoja)"] },
+        { n: "Realimentación: TL431 y optoacoplador", t: "El TL431 mide la tensión de salida y el optoacoplador lleva la señal al controlador a través del aislamiento. Hay que revisar el CTR del optoacoplador con tolerancia, temperatura y envejecimiento.", c: ["tl431", "el817"], f: [] },
         { n: "Rectificación y filtrado de salida", t: "Diodos Schottky y capacitores electrolíticos de baja impedancia (ESR) que suavizan la salida.", c: ["1n5819", "vishay-28321", "vishay-28323", "vishay-28316", "vishay-28402"], f: [] },
         { n: "Reguladores y convertidores secundarios", t: "Bajan y estabilizan a 12 V, 5 V o 3.3 V para la electrónica de control.", c: ["lm2596", "lm2576", "mc34063", "l78xx", "mc7800", "ld1117", "lm1117", "lm317"], f: [] },
         { n: "Protección", t: "Supresores de transitorios y fusibles rearmables en las salidas de baja tensión.", c: ["smbj", "mf-r"], f: [] }
       ],
       fuentes: [["TI SLUP398: diseño de fuentes conmutadas", "https://www.ti.com/seclit/ml/slup398/slup398.pdf"], ["DigiKey: fuente aislada con topología flyback", "https://www.digikey.com/en/articles/design-switch-mode-power-supply-isolated-flyback-topology"], ["Hackster: fuente flyback de 12 V con ICE3BS02", "https://www.hackster.io/robertfletcher1582/an-isolated-12v-flyback-power-supply-using-infineon-ice3bs02-2e80dc"], ["ASME: cómo funcionan las fuentes conmutadas, bloque por bloque", "https://www.asme.org/topics-resources/content/how-to-switch-mode-power-supplies-work%2C-block-by-block"]] },
+    { id: "caliente", icono: "Regulador", nombre: "Main que se calienta: capacitor reventado y conectores sin voltaje",
+      resumen: "Orden de pruebas para encontrar el corto sin quemar más piezas, con los datos de la main Premiata Macchia-2R.",
+      descripcion: "Procedimiento general de taller. Las piezas nombradas (XL1509-5V, SS36, AMS1117-3.3) son las que se ven en tu main Premiata Macchia-2R; en otra tarjeta busca sus equivalentes. Trabaja con la main fuera del equipo: la fuente y el balastro tienen tensiones mortales aunque estén apagados.",
+      bloques: [
+        { n: "Antes de alimentar: limpia y mira", t: "Quita los restos del capacitor y limpia el líquido con alcohol isopropílico: es corrosivo y conduce. Busca pistas levantadas, resistencias de 0 Ω o fusibles abiertos y chips con un hoyo o abultados. Toma foto antes de desoldar y anota valor, voltaje y hacia dónde apunta la franja (negativo).", c: [], f: [] },
+        { n: "Mide los tres rieles contra tierra, sin alimentar", t: "En ohmios, punta negra en GND. Mide la entrada (pata 1 del XL1509), los 5 V (pata 3 del AMS1117) y los 3,3 V (pata 2 o pestaña del AMS1117). Deja que la lectura se asiente mientras cargan los capacitores. Pocos ohmios, o un pitido que no se quita, es corto en ese riel. Anota los tres valores.", c: ["xl1509", "ams1117"], f: [] },
+        { n: "Si el corto está en la entrada", t: "Sospechosos: el capacitor de entrada, el XL1509 y los drivers de motor, que suelen colgar del mismo riel. Retira primero el capacitor. Si sigue, levanta una sola pieza a la vez y vuelve a medir: la culpable es la que al quitarla hace desaparecer el corto.", c: ["xl1509", "hr8549", "vishay-28395"], f: [] },
+        { n: "Si el corto está en los 5 V", t: "Mide el SS36 en modo diodo: debe marcar unos 0,2 a 0,4 V en un sentido y OL en el otro. En la placa la bobina y los 5 V alteran la lectura; ante la duda, levanta una pata. Un SS36 en corto calienta el XL1509. Después prueba los sensores (desconéctalos), el transceptor DMX y el 74HC04.", c: ["ss36", "sn75176b", "sn74hc04"], f: [] },
+        { n: "Si el corto está en los 3,3 V", t: "Levanta el AMS1117 y mide otra vez el riel. Si el corto se va, era el regulador. Si se queda, está en el microcontrolador o en un capacitor cerámico pequeño. Un microcontrolador en corto normalmente condena la main, porque su programa no se consigue.", c: ["ams1117"], f: [] },
+        { n: "Primera alimentación, con corriente limitada", t: "Usa una fuente de banco al voltaje que indica la entrada de la main, con el límite en unos 100 mA y sin motores, sensores ni pantalla. Si la fuente entra en límite, corta enseguida y busca qué se calentó. Truco: moja la zona con alcohol isopropílico con la tarjeta apagada; al dar un pulso corto de tensión se seca primero sobre la pieza en corto. Hazlo ventilado y lejos de chispas, porque el alcohol es inflamable.", c: [], f: [] },
+        { n: "Comprueba los reguladores en orden", t: "XL1509: entrada en la pata 1, GND en las patas 5 a 8 y pata 4 (ON/OFF) en nivel bajo para que trabaje. Después de la bobina debe haber 5,0 V. AMS1117: 5 V en la pata 3 y 3,3 V en la pata 2. Si en la línea de 5 V aparece el voltaje de entrada, apaga: el XL1509 está en corto y pudo dañar todo lo que va a 5 V.", c: ["xl1509", "ams1117"], f: [] },
+        { n: "Conectores sin voltaje", t: "Agrupa los conectores muertos por el voltaje que deberían tener. Si fallan todos los de un riel, el problema es ese riel. Si falla uno solo, sigue su pista: fusible, resistencia de 0 Ω o pista comida por el líquido del capacitor. Los conectores de motor son distintos: su salida viene del driver y puede marcar 0 V en reposo sin estar dañada; compáralos entre sí.", c: ["hr8549"], f: [] },
+        { n: "Por qué reventó el capacitor", t: "Las causas comunes son polaridad invertida, voltaje mayor al que soporta o rizado alto. Antes de cerrar mide la salida de la fuente del equipo: si entrega de más, el capacitor nuevo también va a reventar. Reponlo con el mismo valor, voltaje igual o mayor, 105 °C y baja ESR.", c: ["vishay-28321", "vishay-28402"], f: [], guia: "fuente" }
+      ],
+      fuentes: [["Hoja de datos del XL1509-5.0", "https://static.chipdip.ru/lib/670/DOC012670752.pdf"], ["Hoja de datos del AMS1117-3.3", "https://www.ti.com/lit/ds/symlink/lm1117.pdf"]] },
     { id: "diagnostico", icono: "Sensor", nombre: "Diagnóstico: error de posición o se traba (sensores X/Y y HR)",
       resumen: "Cómo descartar un sensor dañado con multímetro y qué revisar cuando ya cambiaste varios y el error sigue.",
       descripcion: "Procedimiento general de taller, no el esquema de tu equipo: los valores exactos dependen del diseño de tu main. La regla de oro es comparar contra un sensor igual que sepas que funciona y cambiar de lugar sensor y conector para saber si el fallo sigue al sensor o a la entrada. Anota siempre qué texto de error muestra la pantalla (qué eje o canal).",
@@ -494,7 +514,7 @@ window.CATALOGO = window.CATALOGO || [];
         { n: "Fuente de alimentación", t: "Entrega las tensiones bajas del equipo.", c: [], f: [], guia: "fuente" },
         { n: "Balastro e ignitor", t: "Alimenta y enciende la lámpara de descarga.", c: [], f: [], guia: "balastro" },
         { n: "Tarjeta principal (main)", t: "En tu main HY-M10: microcontrolador Nuvoton M0518LD2AE con cristal de 12 MHz, un 74HC14 y la fuente reductora local.", c: ["main-hy-m10", "m0518", "74hc14-philips", "sn74hc14"], f: [] },
-        { n: "Entrada de control DMX512 (RS-485)", t: "Transceptor diferencial que recibe el DMX de la consola.", c: ["sn75176b"], f: ["MAX485 (el sitio del fabricante bloquea la descarga)"] },
+        { n: "Entrada de control DMX512 (RS-485)", t: "Transceptor diferencial que recibe el DMX de la consola.", c: ["sn75176b", "max485"], f: [] },
         { n: "Motores paso a paso", t: "Mueven pan, tilt, prisma, gobos y color. En tu main hay siete chips «MT2408» de 20 pines junto a los conectores; según tu observación son los que controlan los motores.", c: ["a4988", "drv8825", "drv8833", "l298", "l297", "uln2003a"], f: ["MT2408 (no se encontró hoja de datos)"] },
         { n: "Pantalla y botones (HY-DIS)", t: "Tarjeta aparte con pantalla, LED, cinco botones y micrófono, con su propio microcontrolador Nuvoton. Se conecta a la main por los conectores rotulados DMX, COM y LAMP.", c: ["hy-dis-170722"], f: [] },
         { n: "Sensores de posición (origen)", t: "Tu main tiene seis entradas de sensor rotuladas X_HR(S), Y_HR(S) y HR1(S) a HR4(S). En tus fotos hay una placa Hall Y-B189-2 (+5V, GND, S1) y una placa óptica de 4 ranuras (− S S +). Qué sensor va en cada entrada no está confirmado. Si el equipo marca error de posición, usa la guía de diagnóstico.", c: ["sensor-hall-y-b189-2", "sensor-optico-106bs379a", "itr9608-f", "tcst2103", "a3144", "tcrt5000"], f: [], guia: "diagnostico" },
@@ -516,7 +536,47 @@ window.CATALOGO = window.CATALOGO || [];
   const sel = (op, def, fn) => { const s = el("select", {}, op.map(([t], i) => el("option", { value: i, text: t }))); s.value = def; s.addEventListener("input", fn); return s; };
   const EQUIPO_FILAS = ["X (pan)", "Y (tilt)", "HR1", "HR2", "HR3", "HR4"];
   const PASOS_DIAG = ["Anoté el mensaje exacto de la pantalla", "5 V correctos en la main y en el conector del sensor", "Señal S en reposo firme (no flotando)", "S cambia al pasar el imán / la tarjeta por la ranura", "Modo diodo comparado con una placa buena", "Continuidad del cable y conector (moviéndolo)", "Probé cambiando el sensor de entrada (X ↔ Y)", "El imán y el aspa están bien puestos y a buena distancia", "Giré el eje a mano y S cambió en el origen", "El motor de ese eje se mueve al encender"];
+  /* ---------- reemplazos: valores de las hojas de datos ----------
+     [id, familia, tensión V, corriente A, RDS(on) mΩ, encapsulado, orden de patas, nivel lógico (4,5–5 V), VGS máx.] */
+  const REEMP = [
+    ["irf540n", "MOSFET N", 100, 33, 44, "TO-220", "G-D-S", 0, 20], ["irfz44n", "MOSFET N", 55, 49, 17.5, "TO-220", "G-D-S", 0, 20], ["irf1010n", "MOSFET N", 55, 85, 11, "TO-220", "G-D-S", 0, 20],
+    ["irf640n", "MOSFET N", 200, 18, 150, "TO-220", "G-D-S", 0, 20], ["irf840", "MOSFET N", 500, 8, 850, "TO-220", "G-D-S", 0, 20], ["irlz44n", "MOSFET N", 55, 47, 22, "TO-220", "G-D-S", 1, 16],
+    ["irlz44", "MOSFET N", 60, 50, 28, "TO-220", "G-D-S", 1, 10], ["fqp30n06l", "MOSFET N", 60, 32, 35, "TO-220", "G-D-S", 1, 20], ["nce80h12", "MOSFET N", 80, 120, 6, "TO-263", "G-D-S", 0, 20],
+    ["ncep40t13gu", "MOSFET N", 40, 130, 1.8, "DFN5X6", "S-S-S-G", 1, 20], ["2n7000", "MOSFET N", 60, 0.2, 5000, "TO-92", "S-G-D", 0, 20], ["ao3400a", "MOSFET N", 30, 5.7, 26.5, "SOT-23", "G-S-D", 1, 12], ["si2302", "MOSFET N", 20, 3, 50, "SOT-23", "G-S-D", 1, 10],
+    ["ao3401a", "MOSFET P", 30, 4, 50, "SOT-23", "G-S-D", 1, 12], ["si2301", "MOSFET P", 20, 2.2, 120, "SOT-23", "G-S-D", 1, 10],
+    ["2n2222a", "Transistor NPN", 40, 0.6, 0, "TO-92", "C-B-E"], ["2n3904", "Transistor NPN", 40, 0.2, 0, "TO-92", "E-B-C"], ["bc547", "Transistor NPN", 45, 0.1, 0, "TO-92", "C-B-E"], ["bc337", "Transistor NPN", 45, 0.8, 0, "TO-92", "E-B-C"],
+    ["mmbt3904", "Transistor NPN", 40, 0.2, 0, "SOT-23", "B-E-C"], ["s8050", "Transistor NPN", 25, 0.5, 0, "SOT-23", "B-E-C"], ["2n5551", "Transistor NPN", 160, 0.6, 0, "SOT-23", "B-E-C"], ["mje3055", "Transistor NPN", 60, 10, 0, "TO-220", "B-C-E"],
+    ["2n3906", "Transistor PNP", 40, 0.2, 0, "TO-92", "E-B-C"], ["bc557", "Transistor PNP", 45, 0.1, 0, "TO-92", "C-B-E"], ["bc327", "Transistor PNP", 45, 0.8, 0, "TO-92", "C-B-E"], ["s8550", "Transistor PNP", 25, 0.5, 0, "SOT-23", "B-E-C"], ["b772", "Transistor PNP", 30, 3, 0, "SOT-89", "B-C-E"],
+    ["1n5819", "Diodo Schottky", 40, 1, 0, "DO-41", "A-K"], ["ss14", "Diodo Schottky", 40, 1, 0, "SMA", "A-K"], ["1n5822", "Diodo Schottky", 40, 3, 0, "DO-201AD", "A-K"], ["ss36", "Diodo Schottky", 60, 3, 0, "SMD", "A-K"], ["mbr1060", "Diodo Schottky", 60, 10, 0, "TO-220AC", "K-A"],
+    ["1n4001", "Diodo rectificador", 50, 1, 0, "DO-41", "A-K"], ["1n4007", "Diodo rectificador", 1000, 1, 0, "DO-41", "A-K"], ["1n5408", "Diodo rectificador", 1000, 3, 0, "DO-201AD", "A-K"], ["uf4007", "Diodo ultrarrápido", 1000, 1, 0, "DO-41", "A-K"]
+  ].map(([id, fam, v, i, r, pq, pines, logico, vgs]) => ({ id, fam, v, i, r, pq, pines, logico, vgs }));
+  const famSirve = (pide, da) => pide === da || (pide === "Diodo rectificador" && da === "Diodo ultrarrápido");
+  const numEs = (n) => String(n).replace(".", ",");
+  const datosR = (x) => numEs(x.v) + " V · " + (x.i < 1 ? numEs(Math.round(x.i * 1000)) + " mA" : numEs(x.i) + " A") + (x.r ? " · " + (x.r >= 1000 ? numEs(x.r / 1000) + " Ω" : numEs(x.r) + " mΩ") : "") + " · " + x.pq + " · " + x.pines;
+  function reemplazosDe(id) {
+    const o = REEMP.find((x) => x.id === id); if (!o) return [];
+    return REEMP.filter((x) => x.id !== id && famSirve(o.fam, x.fam) && x.v >= o.v && x.i >= o.i && (!o.r || x.r <= o.r) && (!o.logico || x.logico))
+      .map((x) => ({ x, directo: x.pq === o.pq && x.pines === o.pines, aviso: [x.pq !== o.pq ? "otro encapsulado" : x.pines !== o.pines ? "otro orden de patas" : "", o.vgs && x.vgs < o.vgs ? "su compuerta aguanta solo ±" + x.vgs + " V" : ""].filter(Boolean).join("; ") }))
+      .sort((a, b) => (b.directo - a.directo) || (!!a.aviso - !!b.aviso) || a.x.v - b.x.v);
+  }
+  const filaR = (x, nota, ok) => el("button", { type: "button", class: "reemp", onclick: () => abrirDetalle(x.id) }, el("b", { text: (porId(x.id) || { parte: x.id }).parte }), el("span", { text: datosR(x) }), nota ? el("small", { class: ok ? "si" : "", text: nota }) : null);
+  const notaR = (y) => y.directo ? "Mismo encapsulado y patas" + (y.aviso ? "; ojo: " + y.aviso : "") : "Cumple los valores, pero: " + y.aviso;
+  const AVISO_R = "Se comparan tensión, corriente, RDS(on), nivel lógico y patas. En conmutación rápida revisa también la carga de compuerta o el tiempo de recuperación, y en transistores la ganancia. Confirma siempre con las dos hojas antes de soldar.";
   const HERRAMIENTAS = [
+    { id: "reemplazos", icono: "MOSFET", nombre: "Buscador de reemplazos", resumen: "Elige la pieza quemada, o escribe el voltaje y la corriente que necesitas, y mira cuáles de la biblioteca sirven.",
+      montar() {
+        const caja = el("div", { class: "herr" }), orden = REEMP.filter((x) => porId(x.id)).sort((a, b) => porId(a.id).parte.localeCompare(porId(b.id).parte, "es", { numeric: true }));
+        const sel = el("select", {}, el("option", { value: "", text: "Elige una pieza" }), orden.map((x) => el("option", { value: x.id, text: porId(x.id).parte + " (" + x.fam + ")" }))), l1 = el("div", { class: "lreemp", "aria-live": "polite" });
+        sel.addEventListener("input", () => { const o = REEMP.find((x) => x.id === sel.value); if (!o) { l1.replaceChildren(); return; } const v = reemplazosDe(o.id);
+          l1.replaceChildren(el("p", { class: "hayuda", text: "La original: " + datosR(o) }), ...(v.length ? v.map((y) => filaR(y.x, notaR(y), y.directo)) : [el("p", { text: "En la biblioteca no hay otra que iguale todos sus valores. Busca una igual." })])); });
+        const fam = el("select", {}, [...new Set(REEMP.map((x) => x.fam))].map((f) => el("option", { value: f, text: f }))), v = entrada("24"), i = entrada("2"), l2 = el("div", { class: "lreemp", "aria-live": "polite" });
+        const f = () => { const a = num(v.value), b = num(i.value); if (a === null || b === null || a <= 0 || b <= 0) { l2.replaceChildren(); return; }
+          const s = REEMP.filter((x) => famSirve(fam.value, x.fam) && x.v >= a * 1.5 && x.i >= b * 2).sort((m, n) => m.v - n.v || m.i - n.i);
+          l2.replaceChildren(...(s.length ? s.map((x) => filaR(x, x.logico ? "Se activa con 4,5 a 5 V en la compuerta" : "", true)) : [el("p", { text: "Ninguna de la biblioteca cumple con ese margen." })])); };
+        [fam, v, i].forEach((e) => e.addEventListener("input", f));
+        caja.append(el("h4", { text: "Se quemó una pieza" }), campo("Pieza original", sel), l1, el("h4", { text: "Busco por valores" }), el("div", { class: "hrej" }, campo("Tipo", fam), campo("Voltaje del circuito (V)", v), campo("Corriente de trabajo (A)", i)), l2,
+          el("p", { class: "hayuda", text: "La búsqueda por valores ya deja margen: 1,5 veces el voltaje y 2 veces la corriente. La corriente de la hoja supone buen disipador." }), el("p", { class: "hayuda", text: AVISO_R })); return caja;
+      } },
     { id: "registro", icono: "Equipo", nombre: "Registro y lista de diagnóstico del equipo", resumen: "Anota las mediciones de cada sensor y marca los pasos que ya hiciste. Se guarda en este navegador.",
       montar() {
         const caja = el("div", { class: "herr" }), med = lsGet("dsap_med", {}), pas = lsGet("dsap_pasos", {}), nota = lsGet("dsap_nota", "");
@@ -669,6 +729,7 @@ window.CATALOGO = window.CATALOGO || [];
     if (ex.uso) resumen.append(el("section", { class: "sec uso" }, tituloIc("aplic", "En tus proyectos"), el("p", { text: ex.uso })));
     if (h.guia) resumen.append(bloque("rel", "Guía del sistema", el("p", { text: "Qué lleva un cabezal móvil, bloque por bloque, y qué hojas de la biblioteca corresponden a cada uno." }), el("button", { class: "pri", type: "button", text: "Abrir la guía: " + SISTEMAS.find((x) => x.id === h.guia).nombre.split(" (")[0], onclick: () => abrirGuia(h.guia) })));
     if (ex.nota) resumen.append(el("section", { class: "sec nota" }, tituloIc("alerta", "Ten en cuenta"), el("p", { text: ex.nota })));
+    { const rs = reemplazosDe(id).slice(0, 6); if (rs.length) resumen.append(bloque("rel", "Posibles reemplazos", el("div", { class: "lreemp" }, rs.map((y) => filaR(y.x, notaR(y), y.directo))), el("p", { class: "hayuda", text: AVISO_R }))); }
     if (eq.length) resumen.append(bloque("rel", "Relacionados y alternativas", el("div", { class: "rel" }, eq.map((r) => el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(r.id) })))));
     const meta = [h.paginas ? h.paginas + " páginas" : null, h.version, h.idioma].filter(Boolean).join(" · ");
     if ((h.marcas || []).length) resumen.append(bloque("chip", "Marcas que puede traer en el cuerpo", el("p", { text: h.marcas.join(" · ") })));
@@ -723,6 +784,7 @@ window.CATALOGO = window.CATALOGO || [];
     const comps = el("div", { class: "panel" }); const cr = (h.componentes || []).map(porId).filter(Boolean);
     if (cr.length) comps.append(bloque("chip", "Componentes de referencia", el("p", { text: h.compNota || "Piezas típicas de un cabezal móvil con hojas de datos en esta biblioteca. No es todavía la lista de materiales de este equipo." }), el("div", { class: "refc" }, cr.map((r) => { const b = el("button", { type: "button", onclick: () => abrirDetalle(r.id) }, el("div", { class: "ic", html: svgIco(r.categoria) }), el("div", {}, el("b", { text: r.parte }), el("span", { class: "s", text: (r.nombre || "") + (r.fabricante ? " · " + r.fabricante : "") }))); b.style.setProperty("--c", colDe(r.categoria)); return b; }))));
     const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["medir", "llave", "Medir", medirP, pasos.length], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    if (h.guiaFalla) cab.append(el("button", { class: "pri", type: "button", style: "margin-top:12px", text: "Guía paso a paso para esta falla", onclick: () => abrirGuia(h.guiaFalla) }));
     const barra = el("div", { class: "tabs", role: "tablist" }), cont = el("div", { class: "dc" });
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
     defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
@@ -897,6 +959,8 @@ window.CATALOGO = window.CATALOGO || [];
   ["q", "fFab", "fPaq", "orden", "soloEs"].forEach((id) => $(id).addEventListener("input", render));
 
   /* ---------- inicio ---------- */
+  /* Solo en GitHub Pages: guarda lo que ya abriste para usarlo sin internet */
+  if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
   render();
   const cargar = window.CATALOGO && window.CATALOGO.length ? Promise.resolve(window.CATALOGO) : fetch("catalog.json").then((r) => r.json());
   cargar.then((c) => { window.CATALOGO = c; render(); const m = location.hash.slice(1); if (m && porId(m)) abrirDetalle(m); }).catch(() => {});
