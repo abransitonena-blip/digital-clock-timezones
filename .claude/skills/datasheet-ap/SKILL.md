@@ -86,3 +86,11 @@ Cada tarjeta del catálogo debe llevar, además de su foto y `diagnostico`:
 - `rieles`: árbol de voltajes para «¿Dónde se pierde el voltaje?», en el orden en que pasa la electricidad: `{id, n, de?, pr?, min, max, w, p, va, f, nota?, sin?}`. `de` es el id del riel del que sale; `pr: 1` si ese enlace es una deducción; `w` dónde poner las puntas; `p` el índice en `puntos`; `va` qué alimenta; `f` qué revisar; `sin: 1` si no se mide en ohmios.
 
 No inventes voltajes: salen del rótulo de la placa, de la hoja del chip o de una medida hecha. Lo deducido se marca con `pr` y se dice «probable».
+
+## Almacén de 1 GB (assets del Artifact)
+
+La página admite 256 MB y 511 archivos; sus assets, 1 GB y 5,000 (ahí también van las fotos de los equipos). `herramientas/nube.json` dice qué PDF ya están: la página los pide a `/_blob/<id>` y, si no llegan, usa el archivo normal.
+
+1. `biblioteca.py nube CARPETA` prepara los que faltan, aligerados sin pérdida y en grupos. Sube cada grupo con `upload_asset`.
+2. Guarda la respuesta de `list_assets` en un JSON y corre `biblioteca.py nubado CARPETA LISTA.json`.
+3. Actualiza la página. Solo cuando la persona confirme que un PDF del almacén le abre, pon `"solo": true` a esas entradas: el siguiente `armar` los quita de la página y libera el espacio. Nunca borres un asset que siga en `nube.json`.

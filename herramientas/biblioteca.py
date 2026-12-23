@@ -9,6 +9,8 @@
   biblioteca.py revisar                      comprueba el catálogo completo (lo usa GitHub Actions)
   biblioteca.py armar CARPETA                prepara lo que cambió para actualizar el Artifact
   biblioteca.py armado CARPETA               anota que esa carpeta ya se envió
+  biblioteca.py nube CARPETA                 prepara los PDF que aún no están en el almacén (assets, 1 GB)
+  biblioteca.py nubado CARPETA LISTA.json    anota los que ya se subieron, con la respuesta de list_assets
 
 Archivos de trabajo: herramientas/trabajo/ (no se suben al repositorio).
 Requiere: pip install pymupdf pillow numpy   (revisar y estado no necesitan nada).
@@ -21,6 +23,7 @@ TRAD = os.path.join(AQUI, "traducir_pdf")
 MEM = os.path.join(TRAD, "memoria_traduccion.json")
 TRAB = os.path.join(AQUI, "trabajo")
 ENVIADO = os.path.join(AQUI, "enviado.json")
+NUBE = os.path.join(AQUI, "nube.json")  # {pdf: {id, sha, solo?}}; solo = ya no va también en la página
 CAT = os.path.join(DS, "catalog.js")
 SIN_HOJA = {"hr8549", "ss36", "motor-qd-42byg-39-15a"}  # buscadas y no encontradas
 MAX_MB, MAX_ARCH, ENVIO_MB, ENVIO_ARCH = 256, 511, 64, 255  # límites del Artifact
@@ -272,6 +275,32 @@ def estado():
 
 # ---------- armar el Artifact ----------
 MINIS = (14, 60)  # fotos en la primera parte y en cada una de las demás
+def lee_nube(): return json.load(open(NUBE)) if os.path.exists(NUBE) else {}
+
+def aligera(d):
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False); x = pymupdf.open(d); x.save(d + ".t", garbage=4, deflate=True, deflate_images=True, deflate_fonts=True, use_objstms=1); x.close()
+    os.replace(d + ".t", d) if os.path.getsize(d + ".t") < os.path.getsize(d) else os.remove(d + ".t")
+
+def nube(sal):
+    if os.path.isdir(sal) and os.listdir(sal): sys.exit(f"{sal} no está vacía: usa una carpeta nueva")
+    c, *_ = lee(); nb = lee_nube(); os.makedirs(sal, exist_ok=True); m = {}; g, lleva = [[]], 0
+    F = {p for e in c for p in [e.get("traduccion") or e.get("archivo")] if p and os.path.isfile(ruta(p)) and nb.get(p, {}).get("sha") != sha(ruta(p))}
+    for i, p in enumerate(sorted(F, key=lambda p: -os.path.getsize(ruta(p)))):
+        d = os.path.join(sal, f"{i}.pdf"); shutil.copy(ruta(p), d); aligera(d); t = os.path.getsize(d) / 1e6
+        m[hashlib.sha256(open(d, "rb").read()).hexdigest()] = [p, sha(ruta(p))]
+        if lleva + t > ENVIO_MB - 2 or len(g[-1]) >= 25: g.append([]); lleva = 0
+        g[-1].append(f"{i}.pdf"); lleva += t
+    json.dump(m, open(os.path.join(sal, "mapa.json"), "w"))
+    for n, q in enumerate(g, 1): print(f"SUBIDA {n} de {len(g)}:", *q)
+
+def nubado(sal, lista):
+    m = json.load(open(os.path.join(sal, "mapa.json"))); nb = lee_nube(); n = 0
+    for a in json.load(open(lista))["assets"]:
+        v = m.get(a["sha256"])
+        if v: nb[v[0]] = {"id": a["opaque_id"], "sha": v[1]}; n += 1
+    json.dump(dict(sorted(nb.items())), open(NUBE, "w"), indent=0); print(n, "anotados;", len(nb), "en el almacén")
+
 def paquete():
     """Catálogo e índice para el Artifact, y los archivos que necesita."""
     c, *_ = lee(); env = json.load(open(ENVIADO)) if os.path.exists(ENVIADO) else {}
@@ -289,6 +318,11 @@ def paquete():
     html = re.sub(r'<script src="catalog\.js[^"]*"></script>\s*', "", head + b).strip() + "\n"
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
     if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
+    nb = {p: v for p, v in lee_nube().items() if p in usa and v["sha"] == sha(ruta(p))}  # si el PDF cambió, vuelve a la página hasta subirlo otra vez
+    if nb:
+        html = html.replace("window.CATALOGO = window.CATALOGO || [];", "window.CATALOGO = window.CATALOGO || []; window.NUBE = " + json.dumps({p: v["id"] for p, v in nb.items()}, separators=(",", ":")) + ";", 1)
+        if "window.NUBE = {" not in html: sys.exit("no encontré dónde poner window.NUBE en index.html")
+        usa -= {p for p, v in nb.items() if v.get("solo")}
     return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"minis-{n}.json": json.dumps(m) for n, m in enumerate(minis, 1) if m}
 
 def armar(sal):
@@ -327,4 +361,6 @@ if __name__ == "__main__":
     if a and a[0] in f and len(a) == 1: f[a[0]]()
     elif len(a) > 1 and a[0] in g: g[a[0]](a[1:])
     elif len(a) == 2 and a[0] in k: k[a[0]](a[1])
+    elif len(a) == 2 and a[0] == "nube": nube(a[1])
+    elif len(a) == 3 and a[0] == "nubado": nubado(a[1], a[2])
     else: sys.exit(__doc__)
