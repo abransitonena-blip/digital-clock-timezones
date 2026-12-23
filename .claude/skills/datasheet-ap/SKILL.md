@@ -74,3 +74,5 @@ La vista (letra chica, mediana o grande; fondo liso, cuadrícula o puntos) es de
 ## El editor de diagramas
 
 `abreLienzo` guarda objetos: `z` pieza, `w` cable, `t` texto y figuras. Las piezas nuevas llevan `e: 2` (patas sobre la cuadrícula de 20); las que no lo llevan son de la versión anterior y se dibujan con sus medidas viejas: no las conviertas. Una pieza nueva va en `LZ_PZ` (nombre, texto, tipo), en `LZ_CAT` (grupo del panel), y si no es de caja, en `lzForma` (patas) y `lzPinta` (símbolo). Los integrados del catálogo salen solos de `diagrama.pines` (`lzFicha`). `lzMejor` traza los cables sin encimarlos y `lzLista` saca la tabla de conexiones y piezas.
+
+**Plantillas de equipos:** `PL_EQ` en `index.html` (bloques `[apartado, tipo, contenido]`). Solo conocimiento general, nunca datos de un equipo o cliente. Un dibujo que viene de plantilla lleva `plan: true` («Así debe ir») hasta que alguien confirma que lo conectó; no lo muestres como hecho.
