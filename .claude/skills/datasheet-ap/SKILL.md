@@ -107,6 +107,6 @@ La página admite 256 MB y 511 archivos; sus assets, 1 GB y 5,000 (ahí también
 
 - `FAM` une cada familia (cabeza, estrobo, humo) con sus `tipoEquipo`, su guía de `SISTEMAS` y sus `FALLAS` (`t`: "c", "l", "h"; las compartidas, en `FALLA_T`). Un equipo nuevo del catálogo entra solo por su `tipoEquipo`. No edites a mano las fichas `auto:1`.
 - `abrirGuia` arma el manual con índice; `numera()` pone los números. Los números van en `data-n`, no en el texto.
-- `PROVEEDORES`: fábricas con modelos parecidos y enlace. Siempre «parecido», nunca «fabricante de», salvo prueba.
+- `PROVEEDORES`: fábricas con modelos parecidos y enlace. Siempre «parecido», nunca «fabricante de», salvo prueba.  La familia `f: "tarjeta"` es para mains, pantallas y fuentes de repuesto; salen también en la guía `adaptar`.
 - `enVivo(campo)`: lo provisional del dictado se ve dentro del campo, pero `campo.value` devuelve solo lo firme. `sugDic(campo, alPoner)` pone las palabras para tocar; frases en `FRASES_V`. Para guardar o mandar usa `vozPara(true)`, así no se pierde lo último.
 - La entrada animada (`#intro`) sale una vez por visita y no aparece con enlaces directos ni con movimiento reducido.
