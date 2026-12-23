@@ -12,10 +12,13 @@ Archivos GLB (glTF binario, en metros) de las seis placas de la cadena AP Rack t
 | `AP_RACKAO4.glb` | AP Rack AO4 (4 salidas 0-10 V) |
 | `AP_CABLE_APLINK.glb`, `AP_CABLE_APLINK_DETALLE.glb`, `AP_CABLE_24V.glb`, `AP_BORNE_KF128.glb`, `AP_CONTACTO_RELE.glb`, `AP_CONEXION_24V.glb` | Cables, borne y contacto con materiales por parte ([materiales](../../materiales/MATERIALES.md)) |
 | `AP_SOPORTE_GENERATIVO.glb`, `AP_TAPA_VENTILADA.glb` | Piezas de [diseño generativo](../../generativo/LEEME.md) |
+| `AP_PLC_C24.glb`, `AP_PLC_C24B.glb` | AP PLC C24 rev A y rev B |
+| `AP_HOME_CEREBRO.glb`, `AP_HOME_POT_MINI.glb`, `AP_HOME_POTENCIA.glb` | Placas de AP Home |
+| `AP_HOME_DOS_PIEZAS.glb`, `AP_PLC_EN_CAJA.glb` | Home y PLC dentro de su caja, con la tapa levantada |
 | `AP_CAJA_RACK.glb` | Caja, tapa y unión impresas en 3D ([accesorios](../../accesorios/LEEME.md), piezas AP-ACC-027 a 029) |
 
 Se ven con el visor de la web (`../index.html`, sección «Modelos 3D»), con Blender o con cualquier visor de glTF.
 
-Cómo se generan: `bash tools/exportar_modelos3d.sh` exporta los GLB con `kicad-cli` y `tools/colorear_glb.py` les pone color por tipo de pieza (KiCad los exporta sin material en las piezas). Los colores son solo de apariencia.
+Cómo se generan: `bash tools/exportar_modelos3d.sh` exporta los GLB con `kicad-cli` y `tools/colorear_glb.py` les pone color por tipo de pieza (KiCad los exporta sin material en las piezas). `tools/completar_glb.py` agrega las que KiCad omite: relés, fuente Hi-Link y RJ45 con su modelo propio; botón, conector de alimentación, USB-C y fusible con un cuerpo sencillo. Los colores son solo de apariencia.
 
 **Límites:** son modelos de diseño. El cuerpo del relé G2RL-1A-E es una caja del tamaño del contorno de la huella (`tools/modelos_propios/`), no el modelo del fabricante; las bornas y los conectores usan los modelos de la librería de KiCad. Nada está fabricado ni medido.

@@ -357,11 +357,11 @@
    "material": "PETG o ABS",
    "nota": "postes en los agujeros de la placa; no sustituye la caja ni la tapa certificadas",
    "dimensiones_mm": [
-    95.0,
-    87.1,
+    60.0,
+    101.0,
     8.0
    ],
-   "volumen_cm3": 16.16,
+   "volumen_cm3": 14.72,
    "solido_valido": true
   },
   {
@@ -398,30 +398,30 @@
    "sku": "AP-ACC-027",
    "archivo": "stl/caja_rack.stl",
    "nombre": "caja_rack",
-   "funcion": "Caja para un módulo AP Rack (176 x 100) con postes M3, bosses de tapa y ventanas de bornas, USB-C y AP LINK",
+   "funcion": "Caja del módulo AP Rack 16 con postes M3, orejas de tapa y una ventana por conector",
    "material": "PETG o ABS",
-   "nota": "ventanas aproximadas; comprobar con la placa; no es un gabinete certificado",
+   "nota": "ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado",
    "dimensiones_mm": [
-    182.4,
+    192.4,
     106.4,
     40.6
    ],
-   "volumen_cm3": 100.58,
+   "volumen_cm3": 106.66,
    "solido_valido": true
   },
   {
    "sku": "AP-ACC-028",
    "archivo": "stl/tapa_caja_rack.stl",
    "nombre": "tapa_caja_rack",
-   "funcion": "Tapa de la caja AP Rack con 4 tornillos M3 y ventana de los LED del panel",
+   "funcion": "Tapa de cualquier caja AP Rack con 4 tornillos M3 y ventana de los LED del panel",
    "material": "PETG o ABS",
    "nota": "se imprime plana",
    "dimensiones_mm": [
-    182.4,
+    192.4,
     106.4,
     2.4
    ],
-   "volumen_cm3": 45.62,
+   "volumen_cm3": 46.28,
    "solido_valido": true
   },
   {
@@ -443,15 +443,15 @@
    "sku": "AP-ACC-030",
    "archivo": "stl/caja_plc.stl",
    "nombre": "caja_plc",
-   "funcion": "Caja para el AP PLC C24 (200 x 100) con postes M3, bosses de tapa y ventanas de bornas, USB-C, AP LINK y RJ45",
+   "funcion": "Caja para el AP PLC C24 rev A y rev B con postes M3, orejas de tapa y una ventana por conector (RJ45 incluido)",
    "material": "PETG o ABS",
-   "nota": "ventanas aproximadas; comprobar con la placa; no es un gabinete certificado",
+   "nota": "ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado",
    "dimensiones_mm": [
-    206.4,
+    216.4,
     106.4,
     40.6
    ],
-   "volumen_cm3": 114.48,
+   "volumen_cm3": 117.07,
    "solido_valido": true
   },
   {
@@ -462,11 +462,161 @@
    "material": "PETG o ABS",
    "nota": "se imprime plana",
    "dimensiones_mm": [
-    206.4,
+    216.4,
     106.4,
     2.4
    ],
-   "volumen_cm3": 51.22,
+   "volumen_cm3": 51.9,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-032",
+   "archivo": "stl/caja_in16.stl",
+   "nombre": "caja_in16",
+   "funcion": "Caja del módulo AP Rack IN16 (usa la tapa AP-ACC-028)",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 109.15,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-033",
+   "archivo": "stl/caja_ai8.stl",
+   "nombre": "caja_ai8",
+   "funcion": "Caja del módulo AP Rack AI8 (usa la tapa AP-ACC-028)",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 108.15,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-034",
+   "archivo": "stl/caja_led8.stl",
+   "nombre": "caja_led8",
+   "funcion": "Caja del módulo AP Rack LED8 (usa la tapa AP-ACC-028)",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 108.65,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-035",
+   "archivo": "stl/caja_rl4.stl",
+   "nombre": "caja_rl4",
+   "funcion": "Caja del módulo AP Rack RL4 (usa la tapa AP-ACC-028)",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 109.31,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-036",
+   "archivo": "stl/caja_ao4.stl",
+   "nombre": "caja_ao4",
+   "funcion": "Caja del módulo AP Rack AO4 (usa la tapa AP-ACC-028)",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 109.31,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-037",
+   "archivo": "stl/caja_home_mini.stl",
+   "nombre": "caja_home_mini",
+   "funcion": "Caja aislante de AP Home POTENCIA MINI (45 x 44), para meterla en una caja de registro",
+   "material": "PETG o ABS solo para prueba de montaje",
+   "nota": "NO energizar a 127 V con plástico impreso común: falta material con flamabilidad ensayada",
+   "dimensiones_mm": [
+    49.6,
+    59.8,
+    27.4
+   ],
+   "volumen_cm3": 15.27,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-038",
+   "archivo": "stl/tapa_home_mini.stl",
+   "nombre": "tapa_home_mini",
+   "funcion": "Tapa de la caja de la POTENCIA MINI (3 tornillos M3 por fuera)",
+   "material": "PETG o ABS solo para prueba de montaje",
+   "nota": "misma advertencia que la caja",
+   "dimensiones_mm": [
+    49.6,
+    59.8,
+    2.6
+   ],
+   "volumen_cm3": 4.56,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-039",
+   "archivo": "stl/caja_home_cerebro.stl",
+   "nombre": "caja_home_cerebro",
+   "funcion": "Caja del CEREBRO de AP Home (42 x 56), solo baja tensión",
+   "material": "PETG o ABS",
+   "nota": "plástico sin carga metálica ni de carbono: lleva la antena",
+   "dimensiones_mm": [
+    46.6,
+    60.6,
+    22.1
+   ],
+   "volumen_cm3": 13.08,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-040",
+   "archivo": "stl/tapa_home_cerebro.stl",
+   "nombre": "tapa_home_cerebro",
+   "funcion": "Tapa del CEREBRO con tubos de luz, uña y agujero del botón (2 tornillos M3 x 20)",
+   "material": "PETG o ABS",
+   "nota": "se imprime plana, con las columnas hacia arriba",
+   "dimensiones_mm": [
+    46.6,
+    60.6,
+    15.8
+   ],
+   "volumen_cm3": 6.09,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-041",
+   "archivo": "stl/boton_home_cerebro.stl",
+   "nombre": "boton_home_cerebro",
+   "funcion": "Botón suelto de la tapa del CEREBRO",
+   "material": "PETG",
+   "nota": "se pone antes de cerrar la tapa",
+   "dimensiones_mm": [
+    8.8,
+    8.8,
+    14.7
+   ],
+   "volumen_cm3": 0.23,
    "solido_valido": true
   }
  ],

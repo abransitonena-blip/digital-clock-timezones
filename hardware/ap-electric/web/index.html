@@ -420,6 +420,10 @@ table.mapa th { font: 500 0.7rem var(--font-mono); text-transform: uppercase; le
 .tabla-mat th, .tabla-mat td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .tabla-mat thead th { font: 600 0.74rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
 .tabla-mat tbody th { font-weight: 600; width: 18%; }
+.estado-tit { margin-top: 44px; } .estado-tit h3 { font-size: 1.6rem; } .estado-tit p { color: var(--muted); max-width: 65ch; margin: 8px 0 0; }
+.tabla-estado { margin: 16px 0 0; } .tabla-estado table { min-width: 0; } .tabla-estado tbody th { width: 30%; } .tabla-estado tbody tr:last-child > * { border-bottom: 0; }
+.etapa-b { display: inline-flex; gap: 3px; margin-right: 8px; vertical-align: middle; } .etapa-b i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--muted); } .etapa-b i.on { background: var(--accent); border-color: var(--accent); }
+@media (max-width: 560px) { .tabla-estado th:nth-child(2), .tabla-estado td:nth-child(2) { display: none; } .etapa-b { display: flex; margin: 0 0 4px; } .etapa-b i { width: 8px; height: 8px; } }
 .gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
 .gen-grid .caja { display: grid; gap: 10px; }
 .gen-grid figure { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
@@ -787,6 +791,22 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
         <div><b>Probamos juntos</b><span>Primero en banco y en simulación; después en tu instalación, con una persona competente y el circuito desenergizado.</span></div>
         <div><b>Lo dejamos a la vista</b><span>Qué mide cada pieza, qué no, y qué falta verificar. Sin sorpresas ni letras chicas.</span></div>
       </div>
+      <div class="titulo estado-tit"><h3>En qué va cada equipo, hoy</h3><p>Siete etapas: diseño, verificado por software, revisado por una persona, pedido, banco, piloto y certificado. La tabla sale de la evidencia del proyecto; nadie la escribe a mano. Ninguno se vende todavía.</p></div>
+      <div class="tabla-mat tabla-estado" id="tablaEstado" tabindex="0" role="region" aria-label="Etapa de cada equipo"><table><thead><tr><th>Equipo</th><th>Línea</th><th>Etapa cumplida</th><th>Sigue</th></tr></thead><tbody>
+<!--ESTADO-->
+          <tr><th scope="row">7R Tour</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP PLC C24 rev B</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack 16</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack IN16</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack AI8</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack LED8</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack RL4</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">AP Rack AO4</th><td>Industrial</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">Home Cerebro</th><td>Home</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">Home Potencia Mini</th><td>Home</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+          <tr><th scope="row">Home Potencia</th><td>Home</td><td><span class="etapa-b" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> Verificado por software</td><td>Revisado por una persona</td></tr>
+<!--/ESTADO-->
+      </tbody></table></div>
     </div>
   </section>
 
@@ -944,7 +964,7 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
     <div class="wrap">
       <div class="cabeza">
         <div><span class="eyebrow"><svg class="ic"><use href="#i-box"/></svg>Modelos 3D</span><h2>Las placas, en tres dimensiones</h2></div>
-        <p>Los seis módulos de la cadena AP Rack con sus piezas, tal como salen del diseño de la placa (KiCad), y la caja imprimible en 3D con su tapa y su pieza de unión. Arrastra para girar, rueda o pellizca para acercar. Son modelos de diseño: no hay placas fabricadas.</p>
+        <p>Las placas de Home, el PLC y los seis módulos de la cadena con sus piezas, tal como salen del diseño (KiCad), solas o dentro de su caja imprimible. Arrastra para girar, rueda o pellizca para acercar. Son modelos de diseño: no hay placas fabricadas.</p>
       </div>
       <div class="modelo-barra">
         <div class="pildoras" id="mTabs" role="group" aria-label="Elegir la placa"></div>
@@ -1081,7 +1101,7 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
           </div>
         </article>
         <article class="producto">
-          <figure><img src="img/home_dos_piezas.jpg" alt="AP Home en dos piezas: la placa cerebro de baja tensión y la placa de potencia de 127 V" loading="lazy" width="1200" height="617"></figure>
+          <figure><img src="img/plc/home_en_caja.jpg" alt="AP Home en dos piezas dentro de sus cajas con las tapas levantadas: el cerebro en crema y la Potencia Mini en gris con tapa naranja" loading="lazy" width="1600" height="1000"></figure>
           <div class="cuerpo">
             <div class="fila"><h3>Home en dos piezas: cerebro + potencia</h3><span class="estado dis">DISEÑO</span></div>
             <p>El cerebro (Wi-Fi y BLE, solo baja tensión) es una placa aparte que puede ir fuera de la caja metálica, y la parte de 127 V queda en la caja de registro. Se unen con un cable de 4 hilos de baja tensión: 5 V, 0 V, mando del relé y estado del apagador.</p>
@@ -1089,7 +1109,8 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
             <table class="spec">
               <tr><td>Revisión de diseño</td><td>Las tres: ERC 0 · DRC 0 · reglas de fabricación 0 · todas las piezas con código LCSC</td></tr>
               <tr><td>Potencia Mini</td><td>Relé Hongfa HF46F-G (10 A 250 V CA resistivo<span class="origen">[E]</span>) y fuente Hi-Link HLK-2M05 (5 V 400 mA<span class="origen">[E]</span>): 53 % del área de la normal</td></tr>
-              <tr><td>Lo que se paga</td><td>La fuente Hi-Link tiene menos respaldo de certificación que la Mean Well, y el relé en existencia no es el recomendado para el pico de encendido de lámparas. No se ha comprobado que quepa en una chalupa</td></tr>
+              <tr><td>Lo que se paga</td><td>La fuente Hi-Link tiene menos respaldo de certificación que la Mean Well, y el relé en existencia no es el recomendado para el pico de encendido de lámparas</td></tr>
+              <tr><td>¿Cabe en la pared?</td><td>En el modelo 3D, su caja (50 × 60 × 29 mm) cabe sola en una chalupa de 95 × 54 × 38 mm, <b>sin apagador en la misma caja</b>. Falta comprobarlo con piezas reales</td></tr>
               <tr><td>Estado</td><td>Sin fabricar ni medir · sin certificación · instalación por persona competente</td></tr>
             </table>
             <figure class="ambiente"><img src="img/home_mini.jpg" alt="Render de la placa AP Home Potencia Mini" loading="lazy" width="1600" height="1000"><figcaption>AP Home Potencia Mini · render del diseño, sin fabricar.</figcaption></figure>
@@ -2281,6 +2302,10 @@ pérdida de comunicación → apaga lo que manda Modbus</pre>
 (function () {
   var MODELOS = [
     { id: "plc", n: "AP PLC C24", f: "modelos3d/AP_PLC_C24.glb", img: "img/plc_c24.jpg", d: "200 × 100 mm · 12 entradas · 12 salidas · Ethernet · AP LINK" },
+    { id: "plccaja", n: "PLC en su caja", f: "modelos3d/AP_PLC_EN_CAJA.glb", img: "img/plc/plc_en_caja.jpg", d: "AP PLC C24 rev B en su caja imprimible · una ventana por conector · sin imprimir" },
+    { id: "homecaja", n: "Home en su caja", f: "modelos3d/AP_HOME_DOS_PIEZAS.glb", img: "img/plc/home_en_caja.jpg", d: "Cerebro 47 × 61 × 24 mm y Potencia Mini 50 × 60 × 29 mm con su caja · sin imprimir" },
+    { id: "homemini", n: "Home Potencia Mini", f: "modelos3d/AP_HOME_POT_MINI.glb", img: "img/home_mini.jpg", d: "45 × 44 mm · relé, fuente y bornes de 127 V" },
+    { id: "homecer", n: "Home Cerebro", f: "modelos3d/AP_HOME_CEREBRO.glb", img: "img/home_dos_piezas.jpg", d: "42 × 56 mm · Wi-Fi y BLE · solo baja tensión" },
     { id: "rack16", n: "AP Rack 16", f: "modelos3d/AP_RACK16.glb", img: "img/rack16.jpg", d: "176 × 100 mm · 16 salidas · 8 entradas" },
     { id: "in16", n: "AP Rack IN16", f: "modelos3d/AP_IN16.glb", img: "img/in16.jpg", d: "176 × 100 mm · 16 entradas" },
     { id: "ai8", n: "AP Rack AI8", f: "modelos3d/AP_AI8.glb", img: "img/ai8.jpg", d: "176 × 100 mm · 8 analógicas" },

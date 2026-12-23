@@ -5,7 +5,7 @@ Dos piezas donde un algoritmo decide la forma y una parte paramétrica fija lo q
 | Pieza | Parte paramétrica (naranja) | Parte generativa (grafito) | Archivos |
 |---|---|---|---|
 | **Soporte de riel generativo** (`soporte_riel_generativo`) | Gancho de riel DIN TS35 con su plataforma y dos bosses de tornillo M3 de 11 mm | Ménsula en A de 8 mm de espesor, de optimización topológica 2D (SIMP, filtro de densidad) con 38 % del volumen | `salida/soporte_riel_generativo.stl` y `.glb` (dos materiales), `soporte_densidad.png` |
-| **Tapa ventilada generativa** (`tapa_ventilada_generativa`) | La tapa de la caja AP Rack con sus 4 tornillos y la ventana de LED | 38 ventanas de un diagrama de Voronoi relajado, más densas y grandes donde están las piezas que calientan (reguladores, bobinas, MOSFET de salida) | `salida/tapa_ventilada_generativa.stl` y `.glb`, `tapa_mapa_calor.png` |
+| **Tapa ventilada generativa** (`tapa_ventilada_generativa`) | La tapa de la caja AP Rack con sus 4 tornillos y la ventana de LED | 46 ventanas de un diagrama de Voronoi relajado, más densas y grandes donde están las piezas que calientan (reguladores, bobinas, MOSFET de salida) | `salida/tapa_ventilada_generativa.stl` y `.glb`, `tapa_mapa_calor.png` |
 
 `salida/informe.json` trae los números de la última corrida.
 
@@ -17,7 +17,7 @@ Dos piezas donde un algoritmo decide la forma y una parte paramétrica fija lo q
 ## Resultados del modelo (no medidos)
 
 - Soporte: con la misma masa, la forma optimizada es unas **1.5 veces más rígida** que una placa de densidad uniforme en el modelo 2D (1.7 veces la flexibilidad de la placa llena con 38 % de la masa).
-- Tapa: unos **44 cm²** de ventana repartidos en 38 aberturas.
+- Tapa: unos **54 cm²** de ventana repartidos en 46 aberturas.
 
 ## Límites (léelos antes de imprimir)
 

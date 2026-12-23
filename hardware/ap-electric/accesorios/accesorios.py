@@ -217,7 +217,7 @@ def soporte_sensor(d=12.0):
 
 def bandeja_rack():
     """Bandeja para los módulos AP Rack (176 x 100 mm): 4 postes M3 en los agujeros de la placa (esquinas a 3.5 mm del borde, Y espejado) y
-    2 pares de ranuras de 4.4 mm para atornillar dos clips de riel DIN por detrás (separados 100 mm). Pruebas de banco y riel; NO es un gabinete."""
+    4 agujeros para atornillar dos clips de riel DIN por detrás (separados 120 mm; el riel corre a lo largo). Pruebas de banco y riel; NO es un gabinete."""
     W, H = 176.0, 100.0
     m = 8.0
     P = rbox(W + 2 * m, H + 2 * m, 3.0, 5.0, W / 2, H / 2, 0)
@@ -226,61 +226,104 @@ def bandeja_rack():
         P = P + cyl(3.4, 8.0, hx, hy, 2.5)
     for (hx, hy) in pts:
         P = P - cyl(1.35, 12.0, hx, hy, 1.0)
-    for y in (H / 2 - 50.0, H / 2 + 50.0):
-        for x in (W / 2 - 25.0, W / 2 + 25.0):
+    for y in (H / 2 - 25.0, H / 2 + 25.0):
+        for x in (W / 2 - 60.0, W / 2 + 60.0):
             P = P - cyl(1.7, 6.0, x, y, -1)
     return P
 
-# ---- gabinete de los módulos AP Rack (176 x 100 mm): caja, tapa y unión entre dos cajas
+# ---- cajas de las placas: se dibujan con placas.json (tools/conectores_caja.py lo saca de KiCad)
+# Marco de la caja: vista desde arriba, x a la derecha, y HACIA ARRIBA. KiCad cuenta la Y hacia abajo: y_caja = alto - y_placa.
+# Olvidar ese cambio deja la caja EN ESPEJO (pasó en la primera versión): ensamble.py lo vigila.
+PLACAS = json.load(open(os.path.join(HERE, "placas.json"), encoding="utf-8"))
 CAJA_PARED = 2.4
 CAJA_HOLG = 0.8                      # holgura alrededor de la placa por lado [H]
 CAJA_POSTE = 6.0                     # altura de los postes bajo la placa
+CAJA_PISO = 3.0
 CAJA_ALTO_INT = 30.0                 # espacio sobre la placa: bornas KF128 (≈11 mm), relé G2RL (≈16 mm) [H: medir con las piezas]
-def _caja_dims(W=176.0):
-    H = 100.0
-    return W, H, W + 2 * (CAJA_HOLG + CAJA_PARED), H + 2 * (CAJA_HOLG + CAJA_PARED)
+GRUESO_PLACA = 1.6
+CAJA_Z0 = CAJA_PISO + CAJA_POSTE + GRUESO_PLACA      # cara superior de la placa
+DIN_X, DIN_Y = 60.0, 25.0            # tornillos de los dos clips DIN: el riel corre a lo largo de la caja
 
-def _tornillos_tapa(W=176.0):
-    W, H, _, _ = _caja_dims(W)
-    # bosses en el interior de las paredes largas, lejos de las esquinas y de los postes de la placa
-    return [(W * f, y) for f in (0.33, 0.67) for y in (-0.3, H + 0.3)]
+def _dims(carpeta):
+    W, H = PLACAS[carpeta]["ancho"], PLACAS[carpeta]["alto"]
+    e = CAJA_HOLG + CAJA_PARED
+    return W, H, e, W + 2 * e, H + 2 * e
+
+def _tornillos_tapa(carpeta):
+    """Los 4 tornillos de la tapa van en orejas POR FUERA de las paredes cortas: por dentro no dejarían entrar la placa, y en las paredes
+    largas taparían la entrada de los cables a las bornas."""
+    W, H, e, _, _ = _dims(carpeta)
+    return [(x, y) for x in (-e - 2.0, W + e + 2.0) for y in (38.0, 62.0)]
+
+def _orejas(carpeta, h):
+    W, H, e, _, _ = _dims(carpeta); q = None
+    for (x, y) in _tornillos_tapa(carpeta):
+        o = cyl(3.0, h, x, y) + bb(min(x, -e + 1 if x < 0 else W + e - 1), max(x, -e + 1 if x < 0 else W + e - 1), y - 3.0, y + 3.0, 0, h)
+        q = o if q is None else q + o
+    return q
+
+def ventanas(carpeta):
+    """Ventana (pared, desde, hasta, z bajo, z alto) de cada conector que da al exterior; coordenadas de la caja. pared: 'y0', 'y1', 'x0', 'x1'."""
+    P = PLACAS[carpeta]; W, H = P["ancho"], P["alto"]; sal = []
+    for c in P["conectores"]:
+        x0, y0, x1, y1 = c["caja"]; h = c["huella"]
+        if h.startswith("TerminalBlock"): m, z = 0.0, (-0.5, 13.0)       # sin margen: queda una costilla de ~1.8 mm entre bornas
+        elif h.startswith("USB_C"): m, z = 2.2, (-2.4, 6.0)              # cabe el cuerpo del cable, no solo el metal
+        elif h.startswith(("JST_XH", "JST_VH")): m, z = 0.5, (0.0, 14.0)  # el cable sale por arriba del conector y dobla
+        elif h.startswith("RJ45"): m, z = 1.8, (-0.5, 15.0)
+        else: continue                                                    # puentes de soldadura y conectores internos
+        if h.startswith("RJ45"): pared, a, b = "x1", H - y1, H - y0
+        elif y0 < H - y1: pared, a, b = "y1", x0, x1
+        else: pared, a, b = "y0", x0, x1
+        sal.append({"ref": c["ref"], "pared": pared, "a": a - m, "b": b + m, "z0": CAJA_Z0 + z[0], "z1": CAJA_Z0 + z[1]})
+    return sal
+
+def caja_modulo(carpeta):
+    """Caja de una placa de la familia Rack o PLC: 4 postes M3 en los agujeros reales, una ventana por conector, 4 orejas de tapa por
+    fuera de las paredes cortas y agujeros para dos clips de riel DIN (avellanados por dentro)."""
+    W, H, e, OW, OH = _dims(carpeta)
+    alto = CAJA_Z0 + CAJA_ALTO_INT
+    P = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0) + _orejas(carpeta, alto) - rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, CAJA_PISO)
+    for (hx, hy) in PLACAS[carpeta]["agujeros"]:
+        P = P + cyl(3.4, CAJA_POSTE + 0.5, hx, H - hy, CAJA_PISO - 0.5)
+    for (hx, hy) in PLACAS[carpeta]["agujeros"]:
+        P = P - cyl(1.35, 12.0, hx, H - hy, 1.0)
+    for (bx, by) in _tornillos_tapa(carpeta):
+        P = P - cyl(1.3, 12.0, bx, by, alto - 12.0)
+    for v in ventanas(carpeta):
+        if v["pared"] == "x1":                                             # el RJ45 asoma del borde: canal en la pared para bajar la placa
+            P = P - bb(W + CAJA_HOLG - 0.5, W + e + 1, v["a"], v["b"], v["z0"], v["z1"]) - bb(W + CAJA_HOLG - 0.5, W + CAJA_HOLG + 1.2, v["a"], v["b"], v["z0"], alto + 1)
+        elif v["pared"] == "y1": P = P - bb(v["a"], v["b"], H + CAJA_HOLG - 0.5, H + e + 1, v["z0"], v["z1"])
+        else: P = P - bb(v["a"], v["b"], -e - 1, -CAJA_HOLG + 0.5, v["z0"], v["z1"])
+    for x in (W / 2 - DIN_X, W / 2 + DIN_X):
+        for y in (H / 2 - DIN_Y, H / 2 + DIN_Y):
+            P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
+    return P
+
+def tapa_modulo(carpeta, leds, botones=()):
+    """Tapa con 4 agujeros avellanados M3, una ventana sobre los LED indicados y un agujero de 6.4 mm sobre cada botón indicado."""
+    W, H, _, OW, OH = _dims(carpeta); t = 2.4
+    P = rbox(OW, OH, t, 4.0, W / 2, H / 2, 0) + _orejas(carpeta, t)
+    for (bx, by) in _tornillos_tapa(carpeta):
+        P = P - tornillo_avellanado(1.7, 3.2, t, bx, by)
+    q = [l["pos"] for l in PLACAS[carpeta]["leds"] if l["ref"] in leds]
+    if len(q) != len(leds): raise SystemExit("%s: faltan LED en placas.json" % carpeta)
+    xs, ys = [a[0] for a in q], [H - a[1] for a in q]
+    P = P - bb(min(xs) - 2.5, max(xs) + 2.5, min(ys) - 2.5, max(ys) + 2.5, -1, t + 1)
+    for b in PLACAS[carpeta]["botones"]:
+        if b["ref"] in botones: P = P - cyl(3.2, t + 2, b["pos"][0], H - b["pos"][1], -1)
+    return P
+
+LED_RACK = ["DP%d" % i for i in range(1, 9)]
+LED_PLC = LED_RACK + ["DLK", "DPW"]
 
 def caja_rack():
-    """Caja de impresión para un módulo AP Rack (176 x 100 mm): placa sobre 4 postes M3 (agujeros reales), paredes de 2.4 mm, 4 bosses para atornillar la tapa
-    (tornillo autorroscante M3 en agujero de 2.6 mm), ranuras de 4.4 mm para clips de riel DIN por detrás y ventanas en las dos paredes largas para las bornas de
-    salida y las bornas de entrada, el USB-C y los dos conectores AP LINK. Las ventanas son aproximadas: comprobar con la placa real."""
-    W, H, OW, OH = _caja_dims()
-    ext = CAJA_HOLG + CAJA_PARED
-    alto = 3.0 + CAJA_POSTE + 1.6 + CAJA_ALTO_INT
-    cuerpo = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0)
-    hueco = rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, 3.0)
-    P = cuerpo - hueco
-    for (hx, hy) in [(3.5, 3.5), (172.5, 3.5), (3.5, 96.5), (172.5, 96.5)]:
-        P = P + cyl(3.4, CAJA_POSTE + 0.5, hx, hy, 2.5)
-        P = P - cyl(1.35, 12.0, hx, hy, 1.0)
-    for (bx, by) in _tornillos_tapa():
-        P = P + cyl(2.9, alto - 3.0 - 3.0, bx, by, 2.5)                      # boss en la pared (entra 2.6 mm sobre el borde de la placa); llega 3 mm por debajo del borde
-        P = P - cyl(1.3, 12.0, bx, by, alto - 13.0)
-    z0 = 3.0 + CAJA_POSTE + 1.6                                             # cara superior de la placa
-    # paredes largas: y = -ext (inferior) y y = H + ext (superior)
-    for yc in (-ext + CAJA_PARED / 2, H + ext - CAJA_PARED / 2):
-        P = P - bb(28.0, 172.0, yc - CAJA_PARED, yc + CAJA_PARED, z0, z0 + 14.0)    # bornas de salida (ventana continua)
-    P = P - bb(2.0, 57.0, H + ext - CAJA_PARED - 1, H + ext + 1, z0, z0 + 14.0)      # bornas de entrada del otro lado
-    P = P - bb(58.0, 112.0, -ext - 1, -ext + CAJA_PARED + 1, z0 - 1.0, z0 + 9.0)     # AP LINK y USB-C
-    for y in (H / 2 - 50.0, H / 2 + 50.0):
-        for x in (W / 2 - 25.0, W / 2 + 25.0):
-            P = P - cyl(1.7, 6.0, x, y, -1)
-    return P
+    """Caja del módulo AP Rack 16 (176 x 100 mm). Los demás módulos tienen la suya: las bornas no están en el mismo sitio."""
+    return caja_modulo("rack16")
 
 def tapa_caja_rack():
-    """Tapa de la caja del módulo AP Rack: 4 agujeros avellanados M3 sobre los bosses y una ventana de 46 x 7 mm para los LED del panel (RUN, FALLA, COM, CABEZA)."""
-    W, H, OW, OH = _caja_dims()
-    t = 2.4
-    P = rbox(OW, OH, t, 4.0, W / 2, H / 2, 0)
-    for (bx, by) in _tornillos_tapa():
-        P = P - tornillo_avellanado(1.7, 3.2, t, bx, by)
-    P = P - bb(124.0, 170.0, 80.0, 87.0, -1, t + 1)
-    return P
+    """Tapa de cualquier caja AP Rack: los 8 LED del panel están en el mismo sitio en los seis módulos."""
+    return tapa_modulo("rack16", LED_RACK)
 
 def union_cajas_rack():
     """Puente de 2 piezas de ancho para unir dos cajas AP Rack lado a lado (las paredes cortas quedan a 12 mm) con un canal de 10 x 5 mm para el cable AP LINK
@@ -292,45 +335,101 @@ def union_cajas_rack():
     P = P - bb(-5.0, 5.0, -14.0, 14.0, 1.5, 3.1)                      # canal de 1.5 mm de fondo para el cable
     return P
 
-# ---- gabinete del AP PLC C24 (200 x 100 mm): como la caja AP Rack, con ventana de Ethernet en la pared corta derecha
 def caja_plc():
-    """Caja de impresión del AP PLC C24 (200 x 100 mm): placa sobre 4 postes M3, paredes de 2.4 mm, 4 bosses de tapa, ranuras para clips de riel DIN,
-    ventanas de las bornas de salida (pared de y bajo), de las bornas de entrada, AP LINK y USB-C (pared de y alto) y del RJ45 (pared corta derecha).
-    Ventanas aproximadas: comprobar con la placa real."""
-    W, H, OW, OH = _caja_dims(200.0)
-    ext = CAJA_HOLG + CAJA_PARED
-    alto = 3.0 + CAJA_POSTE + 1.6 + CAJA_ALTO_INT
-    cuerpo = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0)
-    hueco = rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, 3.0)
-    P = cuerpo - hueco
-    for (hx, hy) in [(3.5, 3.5), (196.5, 3.5), (3.5, 96.5), (196.5, 96.5)]:
-        P = P + cyl(3.4, CAJA_POSTE + 0.5, hx, hy, 2.5)
-        P = P - cyl(1.35, 12.0, hx, hy, 1.0)
-    for (bx, by) in _tornillos_tapa(200.0):
-        P = P + cyl(2.9, alto - 3.0 - 3.0, bx, by, 2.5)
-        P = P - cyl(1.3, 12.0, bx, by, alto - 13.0)
-    z0 = 3.0 + CAJA_POSTE + 1.6
-    yb = -ext + CAJA_PARED / 2
-    P = P - bb(28.0, 142.0, yb - CAJA_PARED, yb + CAJA_PARED, z0, z0 + 14.0)           # 6 bloques de salidas
-    yt = H + ext - CAJA_PARED
-    P = P - bb(2.0, 92.0, yt - 1, yt + CAJA_PARED + 2, z0, z0 + 14.0)                 # 5 bloques de entradas y comunes
-    P = P - bb(94.0, 141.0, yt - 1, yt + CAJA_PARED + 2, z0 - 1.0, z0 + 9.0)          # AP LINK y USB-C
-    P = P - bb(W + ext - CAJA_PARED - 1, W + ext + 1, 6.0, 28.0, z0 - 1.0, z0 + 15.0)  # RJ45
-    for y in (H / 2 - 50.0, H / 2 + 50.0):
-        for x in (W / 2 - 25.0, W / 2 + 25.0):
-            P = P - cyl(1.7, 6.0, x, y, -1)
-    return P
+    """Caja del AP PLC C24 rev B (200 x 100 mm). Sirve para la rev A, que tiene los mismos conectores menos la borna J16 de RS-485."""
+    return caja_modulo("plcb")
 
 def tapa_caja_plc():
-    """Tapa de la caja del AP PLC C24: 4 agujeros avellanados M3, ventana de los LED del panel (RUN, FALLA, COM, NET, U1-U4, energía y enlace) y un agujero para el botón RUN/STOP."""
-    W, H, OW, OH = _caja_dims(200.0)
-    t = 2.4
-    P = rbox(OW, OH, t, 4.0, W / 2, H / 2, 0)
-    for (bx, by) in _tornillos_tapa(200.0):
-        P = P - tornillo_avellanado(1.7, 3.2, t, bx, by)
-    P = P - bb(132.0, 166.0, 42.0, 57.0, -1, t + 1)
-    P = P - cyl(3.2, t + 2, 153.0, 93.0, -1)
-    return P
+    """Tapa de la caja del AP PLC C24: ventana de los LED del panel, energía y enlace, y agujero para el botón RUN/STOP."""
+    return tapa_modulo("plcb", LED_PLC, ("SW3",))
+
+# ---- AP Home en dos piezas: caja aislante de la POTENCIA MINI (127 V) y caja del CEREBRO (baja tensión)
+HM_PARED, HM_HOLG, HM_PISO = 1.8, 0.5, 2.0
+MINI_POSTE, MINI_INT = 3.5, 20.3        # patas de 1.9 mm bajo la placa; la fuente HLK-2M05 llega a 19.2 mm sobre ella
+MINI_Z0 = HM_PISO + MINI_POSTE + GRUESO_PLACA
+MINI_ALTO = MINI_Z0 + MINI_INT
+CER_POSTE, CER_INT = 4.5, 14.0          # conector XH con su cable puesto: ~10 mm más el doblez [H: medir]
+CER_Z0 = HM_PISO + CER_POSTE + GRUESO_PLACA
+CER_ALTO = CER_Z0 + CER_INT
+HM_TAPA = 1.8
+
+def _borde(W, H, h, z=0.0, dentro=0.0, r=2.5):
+    e = HM_HOLG + HM_PARED - dentro
+    return rbox(W + 2 * e, H + 2 * e, h, max(r - dentro, 0.6), W / 2, H / 2, z)
+
+def _orejas_mini():
+    """Tornillos de la tapa POR FUERA de la caja: ningún metal que se pueda tocar atraviesa la pared aislante."""
+    H = PLACAS["home_potencia_mini"]["alto"]; y = HM_HOLG + HM_PARED + 2.4
+    return [(26.0, H + y), (8.0, -y), (38.0, -y)]
+
+def caja_home_mini():
+    """Caja aislante de AP Home POTENCIA MINI. Dos postes M3 ciegos (queda 1 mm de plástico debajo del tornillo), una entrada por borna de
+    10.3 mm (menos que el dedo de prueba de 12 mm) y la salida del cable de baja tensión en la pared OPUESTA a la red."""
+    P = PLACAS["home_potencia_mini"]; W, H = P["ancho"], P["alto"]
+    c = _borde(W, H, MINI_ALTO)
+    for (x, y) in _orejas_mini():
+        c = c + cyl(3.2, MINI_ALTO, x, y) + bb(x - 2.0, x + 2.0, min(y, H / 2), max(y, H / 2), 0, MINI_ALTO)
+    c = c - _borde(W, H, MINI_ALTO, HM_PISO, HM_PARED)
+    for (x, y) in P["agujeros"]:
+        c = c + cyl(3.0, MINI_POSTE + 0.3, x, H - y, HM_PISO - 0.3)
+    for (x, y) in P["agujeros"]:
+        c = c - cyl(1.25, 10.0, x, H - y, 1.0)
+    for (x, y) in _orejas_mini():
+        c = c - cyl(1.25, 12.0, x, y, MINI_ALTO - 10.0)
+    for k in P["conectores"]:
+        a, _, b, _ = k["caja"]
+        if k["ref"] == "J4": c = c - bb(a, b, -5, 0, MINI_Z0 + 5.0, MINI_Z0 + 13.0)
+        else: c = c - bb(a, b, H, H + 5, MINI_Z0, MINI_Z0 + 9.0)
+    return c
+
+def tapa_home_mini():
+    """Tapa de la caja de la POTENCIA MINI: 3 tornillos M3 en las orejas y un reborde que centra y alarga el camino por la superficie."""
+    P = PLACAS["home_potencia_mini"]; W, H = P["ancho"], P["alto"]
+    t = _borde(W, H, HM_TAPA)
+    for (x, y) in _orejas_mini():
+        t = t + cyl(3.2, HM_TAPA, x, y) + bb(x - 2.0, x + 2.0, min(y, H / 2), max(y, H / 2), 0, HM_TAPA)
+    # en el marco de montaje la tapa mira hacia abajo; se imprime volteada (reborde hacia arriba), por eso x va espejada
+    t = t + (_borde(W, H, 0.9, HM_TAPA - 0.1, HM_PARED + 0.2) - _borde(W, H, 3.0, HM_TAPA - 1, HM_PARED + 1.4))
+    for (x, y) in _orejas_mini():
+        t = t - cyl(1.7, 6, x, y, -1) - M.cylinder(1.5, 3.2, 1.7, SEG).translate([x, y, -0.01])
+    return t.mirror([1, 0, 0]).translate([W, 0, 0])
+
+def caja_home_cerebro():
+    """Caja del CEREBRO (solo baja tensión): 2 postes M3, 2 apoyos del lado de la antena (sin metal cerca) y salida para el cable de 4 hilos."""
+    P = PLACAS["home_cerebro"]; W, H = P["ancho"], P["alto"]
+    c = _borde(W, H, CER_ALTO, r=4.0) - _borde(W, H, CER_ALTO, HM_PISO, HM_PARED, r=4.0)
+    for (x, y) in P["agujeros"]:
+        c = c + cyl(3.2, CER_POSTE + 0.3, x, H - y, HM_PISO - 0.3)
+    for (x, y) in P["agujeros"]:
+        c = c - cyl(1.25, 10.0, x, H - y, 1.0)
+    for x in (2.0, W - 2.0):
+        c = c + bb(x - 2.6, x + 2.6, -0.8, 3.0, HM_PISO - 0.3, HM_PISO + CER_POSTE)
+    j = [k for k in P["conectores"] if k["ref"] == "J1"][0]["caja"]
+    c = c - bb(j[0], j[2], H, H + 5, CER_Z0 + 4.0, CER_Z0 + 12.0)
+    return c - bb(13.7, 28.3, -HM_HOLG - 1.3, 0, CER_ALTO - 5.2, CER_ALTO - 2.8)          # ranura ciega para la uña de la tapa
+
+def tapa_home_cerebro():
+    """Tapa del CEREBRO: uña del lado de la antena, 2 columnas que aprietan la placa con tornillos M3 x 20, 2 tubos de luz y el agujero del botón."""
+    P = PLACAS["home_cerebro"]; W, H = P["ancho"], P["alto"]; f = HM_TAPA; t = _borde(W, H, f, r=4.0)
+    col = None
+    for (x, y) in P["agujeros"]:
+        q = cyl(3.2, CER_INT + 0.1, x, H - y, f - 0.1) + cyl(4.2, 3.0, x, H - y, f - 0.1)
+        col = q if col is None else col + q
+    t = t + (col ^ bb(-0.2, W + 0.2, -0.2, H + 0.2, 0, 60))
+    for l in P["leds"]:
+        x, y = l["pos"][0], H - l["pos"][1]
+        t = t + cyl(2.4, CER_INT - 1.5 + 0.1, x, y, f - 0.1) - cyl(1.2, 40, x, y, -1)
+    b = P["botones"][0]["pos"]
+    t = t - cyl(3.2, 6, b[0], H - b[1], -1)
+    for (x, y) in P["agujeros"]:
+        t = t - cyl(1.7, 40, x, H - y, -1) - cyl(3.1, 2.0, x, H - y, -0.01)
+    t = t + bb(14.0, 28.0, -HM_HOLG + 0.15, -HM_HOLG + 1.55, f - 0.1, f + 5.0) + bb(14.0, 28.0, -HM_HOLG - 1.0, -HM_HOLG + 0.3, f + 3.2, f + 4.8)
+    return t.mirror([1, 0, 0]).translate([W, 0, 0])
+
+def boton_home_cerebro():
+    """Botón suelto: vástago de 5.8 mm que asoma por la tapa, pestaña que lo retiene y varilla que llega al pulsador de la placa."""
+    libre = CER_INT - 1.5                                                # del pulsador (1.5 mm de alto) a la cara interior de la tapa
+    return cyl(2.9, HM_TAPA + 1.1) + cyl(4.4, 1.2, 0, 0, HM_TAPA + 1.0) + cyl(1.6, libre - 0.6, 0, 0, HM_TAPA + 1.0)
 
 
 def clip_din_atornillable():
@@ -362,16 +461,18 @@ def placa_pulsadores(n=1):
         pieza = pieza - cyl(8.15, t + 2, 0, y, -1) - cyl(1.6, t + 2, 0, y + 12.0, -1)
     return pieza
 
-def caja_registro_home(ancho=60.0, alto=85.0):
-    """Soporte para fijar la placa AP Home (55 x 80 mm, 2 agujeros M3) dentro de una caja de registro: base con 2 postes en los
-    agujeros reales de la placa (gen/make.py de home: (51.5, 3.5) y (3.6, 76.2), Y espejado) y 4 orejas de tornillo."""
-    P = rbox(alto + 10, ancho + 10, 2.4, 3.0, alto / 2, ancho / 2, 0)
-    for (hx, hy) in ((51.5, 3.5), (3.6, 76.2)):
-        P = P + cyl(3.4, 6.0, hx + 2.5, hy + 2.5, 2.0)
-    for (hx, hy) in ((51.5, 3.5), (3.6, 76.2)):
-        P = P - cyl(1.35, 10.0, hx + 2.5, hy + 2.5, 1.0)
-    for sx in (-1, 1):
-        P = P - tornillo_avellanado(2.15, 4.0, 2.4, alto / 2 + sx * (alto / 2 + 1.0), ancho / 2 + sx * 0)
+def caja_registro_home():
+    """Soporte para fijar la placa AP Home original (55 x 80 mm, 2 agujeros M3) dentro de una caja de registro: base con 2 postes en los
+    agujeros reales de la placa (gen/make.py de home: (51.5, 3.5) y (3.6, 76.2), Y espejado) y 2 orejas de tornillo."""
+    W, H, m = 55.0, 80.0, 2.5
+    pts = [(51.5, H - 3.5), (3.6, H - 76.2)]
+    P = rbox(W + 2 * m, H + 2 * m + 16.0, 2.4, 3.0, W / 2, H / 2, 0)
+    for (hx, hy) in pts:
+        P = P + cyl(3.4, 6.0, hx, hy, 2.0)
+    for (hx, hy) in pts:
+        P = P - cyl(1.35, 10.0, hx, hy, 1.0)
+    for y in (-m - 4.0, H + m + 4.0):
+        P = P - tornillo_avellanado(2.15, 4.0, 2.4, W / 2, y)
     return P
 
 # ---------------------------------------------------------------- modelos de referencia (no imprimibles): cables y conectores
@@ -434,11 +535,21 @@ IMPRIMIBLES = [
     ("AP-ACC-024", "soporte_home_registro", "Base para fijar la placa AP Home dentro de una caja de registro", caja_registro_home, "PETG o ABS", "postes en los agujeros de la placa; no sustituye la caja ni la tapa certificadas"),
     ("AP-ACC-025", "bandeja_rack", "Bandeja para un módulo AP Rack (176 x 100) con 4 postes M3 y ranuras para clips DIN", bandeja_rack, "PETG o ABS", "los postes están en los agujeros de la placa; no es un gabinete"),
     ("AP-ACC-026", "clip_din_atornillable", "Clip de riel DIN TS35 atornillable (2 x M3)", clip_din_atornillable, "PETG o ABS", "encaje por probar con el riel real"),
-    ("AP-ACC-027", "caja_rack", "Caja para un módulo AP Rack (176 x 100) con postes M3, bosses de tapa y ventanas de bornas, USB-C y AP LINK", caja_rack, "PETG o ABS", "ventanas aproximadas; comprobar con la placa; no es un gabinete certificado"),
-    ("AP-ACC-028", "tapa_caja_rack", "Tapa de la caja AP Rack con 4 tornillos M3 y ventana de los LED del panel", tapa_caja_rack, "PETG o ABS", "se imprime plana"),
+    ("AP-ACC-027", "caja_rack", "Caja del módulo AP Rack 16 con postes M3, orejas de tapa y una ventana por conector", caja_rack, "PETG o ABS", "ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado"),
+    ("AP-ACC-028", "tapa_caja_rack", "Tapa de cualquier caja AP Rack con 4 tornillos M3 y ventana de los LED del panel", tapa_caja_rack, "PETG o ABS", "se imprime plana"),
     ("AP-ACC-029", "union_cajas_rack", "Puente para unir dos cajas AP Rack con canal para el cable AP LINK", union_cajas_rack, "PETG o ABS", "4 tornillos M3; posiciones por confirmar al montar las cajas"),
-    ("AP-ACC-030", "caja_plc", "Caja para el AP PLC C24 (200 x 100) con postes M3, bosses de tapa y ventanas de bornas, USB-C, AP LINK y RJ45", caja_plc, "PETG o ABS", "ventanas aproximadas; comprobar con la placa; no es un gabinete certificado"),
+    ("AP-ACC-030", "caja_plc", "Caja para el AP PLC C24 rev A y rev B con postes M3, orejas de tapa y una ventana por conector (RJ45 incluido)", caja_plc, "PETG o ABS", "ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado"),
     ("AP-ACC-031", "tapa_caja_plc", "Tapa de la caja AP PLC C24 con 4 tornillos M3, ventana de LED y agujero del botón RUN/STOP", tapa_caja_plc, "PETG o ABS", "se imprime plana"),
+    ("AP-ACC-032", "caja_in16", "Caja del módulo AP Rack IN16 (usa la tapa AP-ACC-028)", lambda: caja_modulo("in16"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-033", "caja_ai8", "Caja del módulo AP Rack AI8 (usa la tapa AP-ACC-028)", lambda: caja_modulo("ai8"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-034", "caja_led8", "Caja del módulo AP Rack LED8 (usa la tapa AP-ACC-028)", lambda: caja_modulo("led8"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-035", "caja_rl4", "Caja del módulo AP Rack RL4 (usa la tapa AP-ACC-028)", lambda: caja_modulo("rl4"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-036", "caja_ao4", "Caja del módulo AP Rack AO4 (usa la tapa AP-ACC-028)", lambda: caja_modulo("ao4"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-037", "caja_home_mini", "Caja aislante de AP Home POTENCIA MINI (45 x 44), para meterla en una caja de registro", caja_home_mini, "PETG o ABS solo para prueba de montaje", "NO energizar a 127 V con plástico impreso común: falta material con flamabilidad ensayada"),
+    ("AP-ACC-038", "tapa_home_mini", "Tapa de la caja de la POTENCIA MINI (3 tornillos M3 por fuera)", tapa_home_mini, "PETG o ABS solo para prueba de montaje", "misma advertencia que la caja"),
+    ("AP-ACC-039", "caja_home_cerebro", "Caja del CEREBRO de AP Home (42 x 56), solo baja tensión", caja_home_cerebro, "PETG o ABS", "plástico sin carga metálica ni de carbono: lleva la antena"),
+    ("AP-ACC-040", "tapa_home_cerebro", "Tapa del CEREBRO con tubos de luz, uña y agujero del botón (2 tornillos M3 x 20)", tapa_home_cerebro, "PETG o ABS", "se imprime plana, con las columnas hacia arriba"),
+    ("AP-ACC-041", "boton_home_cerebro", "Botón suelto de la tapa del CEREBRO", boton_home_cerebro, "PETG", "se pone antes de cerrar la tapa"),
     ("AP-ACC-020", "riel_demo_60", "Tramo de riel DIN TS35 de 60 mm para pruebas de ajuste", riel_demo, "PLA o PETG", "no soporta carga: solo para probar el ajuste"),
 ]
 REFERENCIAS = [
@@ -453,6 +564,25 @@ REFERENCIAS = [
 IMPRIMIBLES.sort(key=lambda x: x[0])
 REFERENCIAS.sort(key=lambda x: x[0])
 COLORES = [(232, 93, 4), (60, 60, 64), (200, 200, 205), (40, 120, 200), (30, 160, 80), (180, 40, 40)]
+
+
+def manifold_malla(t):
+    """trimesh -> malla de manifold3d (para operaciones entre piezas ya colocadas)."""
+    from manifold3d import Mesh
+    return Mesh(vert_properties=np.asarray(t.vertices, dtype=np.float32), tri_verts=np.asarray(t.faces, dtype=np.uint32))
+
+
+def misma_forma(a, b, tol=0.5):
+    """Lo que tiene una pieza y no la otra suma menos de `tol` mm³ (sin importar cómo están partidos los triángulos; un espejo no pasa)."""
+    if not np.allclose(a.bounds, b.bounds, atol=2e-3): return False
+    d = lambda x, y: trimesh.boolean.difference([x, y], engine="manifold").volume
+    return d(a, b) + d(b, a) < tol
+
+
+def guardar_si_cambia(t, ruta):
+    """Si la geometría es la misma no se toca el archivo: el repositorio solo muestra cambios de verdad."""
+    if os.path.exists(ruta) and misma_forma(trimesh.load(ruta), t): return False
+    t.export(ruta); return True
 
 
 def a_trimesh(m):
@@ -470,7 +600,7 @@ def generar(destino=HERE):
         if m.is_empty():
             raise SystemExit("pieza vacía: %s" % nombre)
         t = a_trimesh(m)
-        t.export(os.path.join(destino, "stl", nombre + ".stl"))
+        guardar_si_cambia(t, os.path.join(destino, "stl", nombre + ".stl"))
         ext = [round(float(v), 2) for v in t.bounding_box.extents]
         catalogo["imprimibles"].append({"sku": sku, "archivo": "stl/%s.stl" % nombre, "nombre": nombre, "funcion": funcion, "material": material,
                                         "nota": nota, "dimensiones_mm": ext, "volumen_cm3": round(float(t.volume) / 1000.0, 2),
@@ -482,9 +612,10 @@ def generar(destino=HERE):
             t = a_trimesh(pm)
             t.visual = trimesh.visual.ColorVisuals(t, vertex_colors=np.tile(list(COLORES[k % len(COLORES)]) + [255], (len(t.vertices), 1)).astype(np.uint8))
             escena.add_geometry(t, node_name=pn)
-        escena.export(os.path.join(destino, "ref", nombre + ".glb"))
-        trimesh.util.concatenate([a_trimesh(pm) for pm in partes.values()]).export(os.path.join(destino, "ref", nombre + ".stl"))
         catalogo["referencias"].append({"sku": sku, "archivo": "ref/%s.glb" % nombre, "nombre": nombre, "funcion": funcion, "imprimible": False})
+        ruta = os.path.join(destino, "ref", nombre); junta = trimesh.util.concatenate([a_trimesh(pm) for pm in partes.values()])
+        if os.path.exists(ruta + ".stl") and os.path.exists(ruta + ".glb") and np.allclose([junta.volume, junta.area], [(v := trimesh.load(ruta + ".stl")).volume, v.area], rtol=1e-5) and np.allclose(junta.bounds, v.bounds, atol=2e-3): continue
+        escena.export(ruta + ".glb"); junta.export(ruta + ".stl")
     with open(os.path.join(destino, "catalogo.json"), "w", encoding="utf-8") as fh:
         json.dump(catalogo, fh, ensure_ascii=False, indent=1)
     return catalogo

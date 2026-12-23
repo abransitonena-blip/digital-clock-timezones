@@ -47,6 +47,7 @@ def caja(dx, dy, dz, c):
 
 def main():
     esc = trimesh.load(os.path.join(WEB, "AP_RACK16.glb"))
+    esc.delete_geometry([n for n in esc.geometry if n.startswith("PIEZA_J1")])      # J1 se dibuja aquí con más detalle
     pa = MAT["pa66_blanco"]
     # cabecera VH (negra en la realidad se deja en PA66 natural como los demás conectores) y carcasa de acoplamiento
     esc.add_geometry(pieza(caja(0.0100, 0.0090, 0.0082, J1 + [0, 0.0045, 0]), "pa66_blanco"), node_name="cabecera_VH")

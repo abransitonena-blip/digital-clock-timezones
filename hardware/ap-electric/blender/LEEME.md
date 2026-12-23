@@ -53,7 +53,7 @@ Formatos: `portada` 1920×1080, `cuadrado` 1080×1080, `vertical` 1080×1350 y `
 
 - Son renders de diseño: nada está impreso ni fabricado. Los colores de las placas son solo de apariencia (KiCad exporta las piezas sin material).
 - El cuerpo del relé es una caja del tamaño de su contorno, no el modelo del fabricante.
-- Las ventanas de la caja son aproximadas: comprueba con la placa real antes de imprimir.
+- Las ventanas de cada caja salen de la placa en KiCad; falta comprobarlas con la placa real.
 - La caja se renderiza vacía por dentro salvo la placa; no incluye bornas enchufables ni cables.
 
 ## Estilo rústico (banco de madera)

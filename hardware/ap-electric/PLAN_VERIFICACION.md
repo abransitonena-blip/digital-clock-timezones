@@ -2,6 +2,8 @@
 
 Lo que se comprueba por software **no sustituye** a los ensayos eléctricos: un DRC aprobado o un render no hacen un producto «listo para vender».
 
+> En qué etapa va cada placa: [ESTADO.md](ESTADO.md). Qué pide cada etapa: [PROCESO.md](PROCESO.md).
+
 ## 1. Ya comprobado por software (estado: hecho)
 
 | Qué | Cómo | Resultado |

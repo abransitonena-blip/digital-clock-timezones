@@ -7,6 +7,17 @@
 
 ![AP Electric: familia](renders/familia_ap_electric.png)
 
+## Empieza aquí
+
+| Quiero… | Ir a |
+|---|---|
+| Saber **en qué va** cada placa | [ESTADO.md](ESTADO.md) (se calcula solo) |
+| Saber **qué sigue** y quién lo hace | [PROCESO.md](PROCESO.md) |
+| **Pedir y probar** el primer Home | [BANCO_HOME.md](BANCO_HOME.md) y `banco/AP_HOME_BANCO.zip` |
+| Probar el 7R Tour | [PUESTA_EN_MARCHA.md](PUESTA_EN_MARCHA.md) |
+| Las cajas 3D | [accesorios/](accesorios/LEEME.md) |
+| Agregar una placa | `productos.json` y [PROCESO.md](PROCESO.md) |
+
 ## Menos módulos, más funciones
 
 **Dos placas → cuatro SKU, un solo programa, conectados entre sí sin nube.**
@@ -43,9 +54,9 @@ Las placas de LED de corriente constante son otra familia, **AP LED**, y no alim
 | [PLAN_VERIFICACION.md](PLAN_VERIFICACION.md) | Lo comprobado por software, el banco de prototipo y el laboratorio; pendientes concretos |
 | [rack16/](rack16/LEEME.md) | **AP Rack 16**: placa industrial de 12-30 V con 16 salidas protegidas, 8 entradas y 2 conectores AP LINK para encadenar módulos |
 | [generativo/](generativo/LEEME.md) · [materiales/](materiales/MATERIALES.md) | **Diseño generativo híbrido** (soporte de riel por optimización topológica y tapa ventilada por mapa de calor) y **materiales** de cables, conectores y contactos (cobre, aleaciones y plásticos) con sus modelos 3D |
-& | **Formatos 3D**: STEP de las placas, 3MF/OBJ/FBX de las piezas y escenas .blend |
-| [blender/](blender/LEEME.md) | **Renders con Blender** de las 29 piezas, las placas, los ensambles y siete acabados (color y textura) de la caja en cuatro formatos de imagen, con los scripts para repetirlos |
-| [web/modelos3d/](web/modelos3d/LEEME.md) | **Modelos 3D** (GLB) de las cinco placas AP Rack y de la caja imprimible, con visor en la web |
+| [formatos/](formatos/LEEME.md) | **Formatos 3D**: STEP de las placas, 3MF/OBJ/FBX de las piezas y escenas .blend |
+| [blender/](blender/LEEME.md) | **Renders con Blender** de las piezas, las placas, los ensambles y siete acabados (color y textura) de la caja en cuatro formatos de imagen, con los scripts para repetirlos |
+| [web/modelos3d/](web/modelos3d/LEEME.md) | **Modelos 3D** (GLB) de las placas Home, PLC y AP Rack, solas y en su caja, con visor en la web |
 | [plc/](plc/LEEME.md) · [hoja de datos](HOJA_DATOS_AP_PLC_C24.md) | **AP PLC C24**: el PLC compacto de la familia (12 entradas, 12 salidas protegidas, Ethernet con Modbus TCP y AP LINK en una placa de 200 × 100 mm); va al frente de la cadena |
 | [plcb/](plcb/LEEME.md) | **AP PLC C24 rev B**: la misma placa ya ruteada con medición de su tensión, reloj con pila y Modbus RTU; sin fabricar |
 | [home_cerebro/](home_cerebro/LEEME.md) · [home_potencia/](home_potencia/LEEME.md) · [home_potencia_mini/](home_potencia_mini/LEEME.md) | **AP Home en dos piezas**: cerebro de baja tensión y pieza de 127 V, normal (55 × 68 mm) o **Mini** (45 × 44 mm) |
@@ -54,7 +65,7 @@ Las placas de LED de corriente constante son otra familia, **AP LED**, y no alim
 | `firmware/APControl/` | Programa AP Control 1.0 (ESP32-C3, Arduino-ESP32 3.1.1): núcleo portable `ap_control.h`, esclavo Modbus `modbus_esclavo.h`, PLC `logica.h`; pruebas en `firmware/pruebas/` |
 | `identidad/` | Isotipo, logotipos AP Electric y AP Electric Industrial, marca 7R Tour y etiquetas de producto: SVG vectorial, PNG y PDF. Sin sellos de certificación |
 | `carcasas/` + `../ap1-gabinete/producto/` | Generadores de carcasa (DIN del 7R Tour; Home Plug y Home Switch) y STL de prototipo |
-| [accesorios/](accesorios/LEEME.md) | 26 complementos 3D imprimibles (clips, bridas, anclajes de riel DIN, cubiertas de bornera, bota USB-C, soportes) y 7 modelos de referencia de cables y conectores; prototipos de diseño sin imprimir |
+| [accesorios/](accesorios/LEEME.md) | 41 piezas 3D imprimibles (clips, bridas, anclajes de riel DIN, cubiertas de bornera, bota USB-C, soportes) y 7 modelos de referencia de cables y conectores; prototipos de diseño sin imprimir |
 | `renders/` | Imágenes del producto |
 | `web/` | Sitio de la empresa (portada, casa e industria, historia de ejemplo, taller) y de la familia (Home, Industrial, Luz, Studio) con lista de interés y panel interno de proveedores y nombres. Publicado como página privada en claude.ai; los proveedores y nombres viven en su base de datos |
 

@@ -7,7 +7,7 @@
 Uso (desde hardware/ap-electric):   blender -b -P formatos/exportar_formatos.py     o     python formatos/exportar_formatos.py   (con: pip install bpy==4.2.0 trimesh numpy)
 Son modelos de diseño: nada está fabricado ni impreso. Las unidades de los archivos de piezas son milímetros (3MF, OBJ) o metros (FBX, .blend).
 """
-import glob, math, os, sys
+import json, glob, math, os, sys
 import bpy
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -41,8 +41,9 @@ def piezas():
 
 def placas():
     n = 0
-    for f in sorted(glob.glob(os.path.join(RAIZ, "web", "modelos3d", "*.glb"))):
-        nombre = os.path.splitext(os.path.basename(f))[0]
+    lista = ["AP_CAJA_RACK", "AP_HOME_DOS_PIEZAS"] + [p["proyecto"] for p in json.load(open(os.path.join(RAIZ, "productos.json"), encoding="utf-8"))["placas"] if p.get("modelo3d") and not p.get("relevada_por")]
+    for nombre in sorted(lista):
+        f = os.path.join(RAIZ, "web", "modelos3d", nombre + ".glb")
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=f)
         bpy.ops.export_scene.fbx(filepath=os.path.join(dir_("fbx"), nombre + ".fbx"))

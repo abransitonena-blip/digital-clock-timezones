@@ -20,9 +20,26 @@ La parte de **127 V CA** de AP Home en **45 × 44 mm** (la [POTENCIA](../home_po
 - **Fusible.** Lleva el T2A de la placa normal; la hoja de la HLK-2M05 sugiere uno lento de 1 A. Falta decidirlo con la corriente de arranque medida.
 - **Sin filtro EMI.** Para certificar, Hi-Link pide capacitor X y choque de modo común; no caben en esta placa.
 
+## ¿Cabe en la caja de la pared?
+
+Comprobado con el modelo 3D (`accesorios/ensamble.py`), **no con piezas reales**. Con su caja aislante mide 49.6 × 59.8 × 29.2 mm.
+
+| Caja de registro (medida publicada) | Resultado | Sobra (largo · ancho · fondo) |
+|---|---|---|
+| Chalupa 2 × 4 in, fondo 38 mm | Cabe **sola**, justa de ancho | 33 · 2.4 · 7.9 mm |
+| Chalupa 2 × 4 in, fondo 48 mm | Cabe **sola** | 33 · 2.4 · 17 mm |
+| Cuadrada 4 × 4 in, fondo 40 mm | Cabe con lugar al lado | 40 · 50 · 9.5 mm |
+
+- **No cabe detrás de un apagador** en la misma chalupa: necesita su propia caja con tapa ciega, o una de 4 × 4.
+- Los 2.4 mm de ancho no cuentan las orejas ni los conectores del tubo, que varían por marca. Medir la caja antes de comprar.
+- Los cables salen por los lados cortos de la chalupa, donde sobran 33 mm en total.
+- Medidas exteriores de [Home Depot México](https://www.homedepot.com.mx/b/electrico/conduit-cajas-y-accesorios/cajas-electricas-y-tapas?storeId=10351), [Syscom](https://www.syscom.mx/products/204001) y [Hubbell](https://www.hubbell.com/hubbellmexico/es_MX/c/191/p/1670113); se descuenta 1 mm de lámina por pared (supuesto).
+
+Caja, tapa y botones: AP-ACC-037 a 041 en [accesorios](../accesorios/LEEME.md). Pruebas en orden: [BANCO_HOME.md](../BANCO_HOME.md).
+
 ## Límites
 
-- **No se ha comprobado que quepa en una chalupa**: el alto ronda los 21 mm contando la placa (la fuente mide 19 mm), más los cables y el apagador.
+- **La caja impresa no es para dejarla con 127 V**: falta un material con flamabilidad ensayada y medir la temperatura con la tapa puesta (quedan 1.1 mm entre la fuente y la tapa).
 - Dibujos de la fuente y del relé hechos a partir de sus hojas de datos (huellas propias en `tools/huellas/`): verificar con la pieza en la mano antes de pedir.
 - Sin función de seguridad ni protección contra falla a tierra.
 

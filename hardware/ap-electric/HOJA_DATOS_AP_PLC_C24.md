@@ -33,7 +33,7 @@ Las columnas de otras marcas salen de las capturas de pantalla que mostró el us
 | Panel | TCA9554 0x23: RUN, FALLA, COM, NET y U1-U4; LED de energía; LED de enlace Ethernet; botón RUN/STOP en el 0x24 |
 | Cerebro | ESP32-C3-WROOM-02, USB-C, botones MODO y RESET, 10 puntos de prueba |
 
-Tamaño 200 × 100 mm, 2 capas, 2 oz, 4 agujeros M3. Caja imprimible `caja_plc` y `tapa_caja_plc` en `accesorios/` (206 × 106 × 41 mm; ventanas aproximadas).
+Tamaño 200 × 100 mm, 2 capas, 2 oz, 4 agujeros M3. Caja imprimible `caja_plc` y `tapa_caja_plc` en `accesorios/` (216 × 106 × 43 mm con las orejas de la tapa; ventanas tomadas de la placa, sin imprimir).
 
 ## Cambios con respecto a AP Rack 16 y sus consecuencias
 

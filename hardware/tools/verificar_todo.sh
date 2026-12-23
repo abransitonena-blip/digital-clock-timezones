@@ -1,25 +1,23 @@
 #!/bin/bash
-# Todas las comprobaciones por software de la familia AP Electric, en una sola orden.
-# No sustituye ensayos físicos (ver ap-electric/PLAN_VERIFICACION.md). Requiere g++, Python 3, Node y Playwright.
-set -e
+# Todas las comprobaciones por software de la familia AP Electric, en una sola orden. Los bloques no dependen entre sí y corren a la vez.
+# No sustituye ensayos físicos (ver ap-electric/PROCESO.md). Requiere g++, Python 3 (trimesh, manifold3d, scipy, rtree), Node y Playwright.
+# Las placas salen de ap-electric/productos.json. Con --kicad repite además ERC y DRC (contenedor kc en marcha).
 cd "$(dirname "$0")/.."
-echo "== Pruebas del programa (núcleo, PackML, Modbus, PLC, JSON del equipo) =="; bash tools/probar_apbus.sh
-echo "== Pines del ESP32-C3: placa contra programa =="; python3 tools/revisar_pines.py
-echo "== Pedido a JLCPCB: 7R Tour 24DC y CA, AP Home =="
-python3 tools/revisar_pedido.py ap-electric/7r-tour AP_7R_TOUR 24DC | grep -E "RESULTADO|ERROR"
-python3 tools/revisar_pedido.py ap-electric/7r-tour AP_7R_TOUR CA | grep -E "RESULTADO|ERROR"
-python3 tools/revisar_pedido.py ap-electric/home AP_HOME | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/rack16/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/rack16 AP_RACK16 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/led8/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/led8 AP_LED8 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/rl4/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/rl4 AP_RL4 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/ao4/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/ao4 AP_RACKAO4 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/plc/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/plc AP_PLC_C24 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/home_potencia/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_potencia AP_HOME_POTENCIA | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/home_potencia_mini/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_potencia_mini AP_HOME_POT_MINI | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/plcb/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/plcb AP_PLC_C24B | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/home_cerebro/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_cerebro AP_HOME_CEREBRO | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/in16/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/in16 AP_IN16 | grep -E "RESULTADO|ERROR"
-[ -d ap-electric/ai8/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/ai8 AP_AI8 | grep -E "RESULTADO|ERROR"
-echo "== Complementos 3D (sólidos y medidas) =="; (cd ap-electric/accesorios && python3 validar.py)
-echo "== Consola y web en navegador =="; bash tools/probar_web.sh
-echo "TODO BIEN (por software)"
+D=$(mktemp -d); K=""; [ "$1" = "--kicad" ] && K="--kicad"
+NOMBRES=(); PIDS=()
+bloque() { local n=$1; shift; NOMBRES+=("$n"); ( "$@" >"$D/$n.log" 2>&1 ) & PIDS+=($!); }
+piezas() { cd ap-electric/accesorios && python3 validar.py && python3 ensamble.py; }
+placas() { python3 tools/revisar_pines.py && python3 tools/probar_estado.py; }
+bloque programa bash tools/probar_apbus.sh
+bloque placas placas
+bloque piezas3d piezas
+bloque web bash tools/probar_web.sh
+MAL=0
+for i in "${!PIDS[@]}"; do
+  n=${NOMBRES[$i]}
+  if wait "${PIDS[$i]}"; then echo "== $n: bien"; tail -3 "$D/$n.log" | sed 's/^/   /'; else echo "== $n: FALLA"; cat "$D/$n.log"; MAL=1; fi
+done
+# al final, con todo lo anterior ya regenerado
+if python3 tools/estado.py --revisar $K; then :; else MAL=1; fi
+rm -rf "$D"
+[ $MAL = 0 ] && echo "TODO BIEN (por software)" || { echo "HAY FALLAS"; exit 1; }

@@ -209,11 +209,11 @@ def renders_glb(o):
 
 def renders_ensamble(o):
     hechos = []
-    for placa, nombre in (("AP_RACK16", "ensamble_rack16"), ("AP_RL4", "ensamble_rl4"), ("AP_RACKAO4", "ensamble_ao4"), ("AP_LED8", "ensamble_led8")):
+    for placa, nombre, stl in (("AP_RACK16", "ensamble_rack16", "caja_rack"), ("AP_RL4", "ensamble_rl4", "caja_rl4"), ("AP_RACKAO4", "ensamble_ao4", "caja_ao4"), ("AP_LED8", "ensamble_led8", "caja_led8")):
         if o["solo"] and o["solo"] not in nombre or ya(o, "ensambles", nombre):
             continue
         sc = limpiar(o["res"], o["muestras"], o["motor"])
-        caja = importar_stl(os.path.join(RAIZ, "accesorios", "stl", "caja_rack.stl")); pintar(caja, "caja")
+        caja = importar_stl(os.path.join(RAIZ, "accesorios", "stl", stl + ".stl")); pintar(caja, "caja")
         tapa = importar_stl(os.path.join(RAIZ, "accesorios", "stl", "tapa_caja_rack.stl")); pintar(tapa, "tapa")
         bpy.context.view_layer.update()
         mnc, mxc = caja_limites([caja]); cx, cy = (mnc.x + mxc.x) / 2, (mnc.y + mxc.y) / 2

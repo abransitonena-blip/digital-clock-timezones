@@ -13,7 +13,7 @@ import json, math, os, sys
 import numpy as np
 import trimesh
 from manifold3d import Manifold as M, Mesh as MMesh
-from shapely.geometry import Polygon, Point, MultiPolygon, box as sbox
+from shapely.geometry import LineString, Polygon, Point, MultiPolygon, box as sbox
 from shapely.ops import unary_union
 from skimage import measure
 from scipy.ndimage import zoom, gaussian_filter
@@ -111,8 +111,6 @@ def ménsula():
 
 def tapa_ventilada(semilla=7):
     W, H = 176.0, 100.0
-    OW, OH = A._caja_dims()[2:]
-    ext = A.CAJA_HOLG + A.CAJA_PARED
     placa = sbox(0, 0, W, H)
     # fuentes de calor en coordenadas de placa (x, y hacia abajo en KiCad): reguladores, inductores, MOSFET de salida
     POS = json.load(open(os.path.join(AQUI, "posiciones_rack16.json")))      # posiciones de las piezas del Rack 16 (de rack16/gen/make.py; se vuelcan con KiCad)
@@ -127,8 +125,8 @@ def tapa_ventilada(semilla=7):
     rng = np.random.default_rng(semilla)
     # semillas con probabilidad proporcional al calor + una base mínima; descartes de zonas prohibidas
     prohibido = unary_union([Point(hx, hy).buffer(7.0) for hx, hy in ((3.5, 3.5), (172.5, 3.5), (3.5, 96.5), (172.5, 96.5))] +
-                            [Point(bx, by).buffer(6.0) for bx, by in [(p[0] - ext - A.CAJA_HOLG, p[1]) for p in A._tornillos_tapa()]] +
-                            [sbox(124, 80, 170, 87).buffer(4.0)])
+                            [Point(bx, by).buffer(6.0) for bx, by in A._tornillos_tapa("rack16")] +
+                            [LineString([(l["pos"][0], H - l["pos"][1]) for l in A.PLACAS["rack16"]["leds"] if l["ref"] in A.LED_RACK]).buffer(6.5)])   # ventana de LED
     pts = []
     while len(pts) < 70:
         x, y = rng.uniform(4, W - 4), rng.uniform(4, H - 4)
@@ -158,10 +156,7 @@ def tapa_ventilada(semilla=7):
         if q < 0.18 or prohibido.intersects(celda.buffer(-pared / 2)): continue      # solo ventila donde hay calor
         v = celda.buffer(-(pared / 2 + 0.4 * (1 - q) * 3)).buffer(0.6).buffer(-0.6)
         if not v.is_empty and v.area > 14.0 and isinstance(v, Polygon): huecos.append(v)
-    t = A.rbox(OW, OH, 2.4, 4.0, W / 2, H / 2, 0)
-    for (bx, by) in A._tornillos_tapa():
-        t = t - A.tornillo_avellanado(1.7, 3.2, 2.4, bx, by)
-    t = t - A.bb(124.0, 170.0, 80.0, 87.0, -1, 3.4)
+    t = A.tapa_caja_rack()                                           # tornillos y ventana de LED: los de la tapa normal
     for v in huecos:
         mesh = trimesh.creation.extrude_polygon(v, 4.0); mesh.apply_translation([0, 0, -1.0])
         t = t - a_manifold(mesh)

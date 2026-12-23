@@ -1,0 +1,18 @@
+{
+ "nota": "Registro único de productos. Lo leen tools/estado.py, tools/verificar_todo.sh, tools/exportar_modelos3d.sh y tools/paquete_banco.py. Agregar aquí una placa la mete en todas las comprobaciones.",
+ "placas": [
+  {"carpeta": "7r-tour", "proyecto": "AP_7R_TOUR", "nombre": "7R Tour", "linea": "Industrial", "variantes": ["24DC", "CA"], "red": true, "caja": "../carcasas (generador DIN)", "guia_banco": "PUESTA_EN_MARCHA.md"},
+  {"carpeta": "plc", "proyecto": "AP_PLC_C24", "nombre": "AP PLC C24 rev A", "linea": "Industrial", "red": false, "modelo3d": true, "relevada_por": "plcb"},
+  {"carpeta": "plcb", "proyecto": "AP_PLC_C24B", "nombre": "AP PLC C24 rev B", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "rack16", "proyecto": "AP_RACK16", "nombre": "AP Rack 16", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "in16", "proyecto": "AP_IN16", "nombre": "AP Rack IN16", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "ai8", "proyecto": "AP_AI8", "nombre": "AP Rack AI8", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "led8", "proyecto": "AP_LED8", "nombre": "AP Rack LED8", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "rl4", "proyecto": "AP_RL4", "nombre": "AP Rack RL4", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "ao4", "proyecto": "AP_RACKAO4", "nombre": "AP Rack AO4", "linea": "Industrial", "red": false, "modelo3d": true},
+  {"carpeta": "home_cerebro", "proyecto": "AP_HOME_CEREBRO", "nombre": "Home Cerebro", "linea": "Home", "red": false, "modelo3d": true, "guia_banco": "BANCO_HOME.md"},
+  {"carpeta": "home_potencia_mini", "proyecto": "AP_HOME_POT_MINI", "nombre": "Home Potencia Mini", "linea": "Home", "red": true, "modelo3d": true, "guia_banco": "BANCO_HOME.md"},
+  {"carpeta": "home_potencia", "proyecto": "AP_HOME_POTENCIA", "nombre": "Home Potencia", "linea": "Home", "red": true, "modelo3d": true},
+  {"carpeta": "home", "proyecto": "AP_HOME", "nombre": "AP Home (una pieza)", "linea": "Home", "red": true, "relevada_por": "home_cerebro", "caja": "../carcasas (Home Plug y Home Switch)"}
+ ]
+}

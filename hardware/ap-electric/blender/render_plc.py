@@ -132,7 +132,7 @@ if __name__ == "__main__":
     def quiere(n): return (not o["solo"] or o["solo"] in n) and (o["rehacer"] == "si" or not os.path.exists(os.path.join(o["salida"], n + ".jpg")))
     if quiere("plc_salidas"):
         objs, n = escena_plc(o); render(o, "plc_salidas", objs, dist=3.6, azim=-25, elev=30); hechos.append("plc_salidas")
-    for n, archivo, dist in (("cable_aplink", "AP_CABLE_APLINK.glb", 3.0), ("cable_aplink_detalle", "AP_CABLE_APLINK_DETALLE.glb", 2.3), ("conexion_24v", "AP_CONEXION_24V.glb", 4.2), ("contacto_rele", "AP_CONTACTO_RELE.glb", 5.2), ("cable_24v", "AP_CABLE_24V.glb", 3.0)):
+    for n, archivo, dist in (("cable_aplink", "AP_CABLE_APLINK.glb", 3.0), ("cable_aplink_detalle", "AP_CABLE_APLINK_DETALLE.glb", 2.3), ("conexion_24v", "AP_CONEXION_24V.glb", 4.2), ("contacto_rele", "AP_CONTACTO_RELE.glb", 5.2), ("cable_24v", "AP_CABLE_24V.glb", 3.0), ("home_en_caja", "AP_HOME_DOS_PIEZAS.glb", 4.3), ("plc_en_caja", "AP_PLC_EN_CAJA.glb", 3.3)):
         if quiere(n):
             objs = escena_glb(archivo, o); render(o, n, objs, dist=dist, azim=-35, elev=30); hechos.append(n)
     if quiere("generativo_soporte"):

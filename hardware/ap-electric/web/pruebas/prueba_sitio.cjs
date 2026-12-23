@@ -53,7 +53,9 @@ const ok = (c, m) => { if (!c) { console.log('  falla: ' + m); fallas++; } };
   ok(await p.$$eval('#hTiles .loseta:disabled', e => e.length) > 0, 'panel: el PLC se queda con sus salidas');
   await p.click('#hRun'); await p.waitForTimeout(300);
   // visor 3D: cinco placas; sin red (prueba en archivo) debe quedarse con el render fijo sin errores
-  ok(await p.$$eval('#mTabs button', e => e.length) === 14, '3D: siete placas, la caja, la placa con su cable y cinco piezas más para elegir');
+  ok(await p.$$eval('#mTabs button', e => e.length) === 18, '3D: nueve placas, tres vistas con caja, la placa con su cable y cinco piezas más para elegir');
+  const est = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../estado.json'), 'utf8')).placas.filter(x => !x.relevada_por);
+  ok(await p.$$eval('#tablaEstado tbody tr', e => e.map(r => r.children[0].innerText + '|' + r.querySelectorAll('i.on').length)).then(t => t.join() === est.map(x => x.nombre + '|' + x.etapa).join()), 'estado: la tabla dice lo mismo que estado.json');
   await p.evaluate(() => document.getElementById('modelos').scrollIntoView()); await p.waitForTimeout(1500);
   ok((await p.innerText('#mNota')).includes('render fijo') || await p.evaluate(() => !!window.__visor), '3D: o carga el modelo o muestra el render fijo');
   await p.click('#mTabs button[data-m=rl4]'); await p.waitForTimeout(600);

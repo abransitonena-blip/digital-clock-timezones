@@ -23,7 +23,7 @@ Para que Home sea **fácil y no se vea monstruoso**, la placa de una pieza se se
 | [AP Home POTENCIA](home_potencia/LEEME.md) | Los 127 V: relé, fuente aislada, fusible, varistor, entrada de apagador | 55 × 68 mm | ERC 0 · DRC 0 · pedido sin errores |
 | [AP Home POTENCIA MINI](home_potencia_mini/LEEME.md) | Lo mismo con relé angosto y fuente corta; usa el mismo cerebro y cable | **45 × 44 mm** | ERC 0 · DRC 0 · pedido sin errores |
 
-La placa de una pieza (55 × 80 mm) se queda como referencia. **Aviso honesto:** la suma de las dos placas es mayor que la original; lo que se gana es que el cerebro (lo que se ve) va aparte y la parte de red baja de 80 a 68 mm. La versión MINI baja la parte de red a 45 × 44 mm y unos 21 mm de alto contando la placa; **no se ha comprobado que quepa en una chalupa** con sus cables y el apagador. Industrial (AP Rack, AP PLC) **no cambia**.
+La placa de una pieza (55 × 80 mm) se queda como referencia. **Aviso honesto:** la suma de las dos placas es mayor que la original; lo que se gana es que el cerebro (lo que se ve) va aparte y la parte de red baja de 80 a 68 mm. La versión MINI baja la parte de red a 45 × 44 mm y unos 21 mm de alto contando la placa; en el modelo 3D **cabe sola en una chalupa, pero no detrás de un apagador** ([medidas](home_potencia_mini/LEEME.md)). Industrial (AP Rack, AP PLC) **no cambia**.
 
 ## Qué se mejoró en el programa
 

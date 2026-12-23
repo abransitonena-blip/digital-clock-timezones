@@ -4,10 +4,10 @@ Los mismos modelos en los formatos que se usan en diseño mecánico, impresión 
 
 | Qué | Formatos | Dónde |
 |---|---|---|
-| **Piezas imprimibles** (29: clips, cubiertas, caja, tapa…) | **STL** · **3MF** · OBJ · FBX | STL en [`../accesorios/stl/`](../accesorios/stl/) · 3MF, OBJ y FBX en `3mf/`, `obj/` y `fbx/` |
-| **Placas AP Rack** (Rack 16, IN16, AI8, LED8, RL4, AO4) con sus piezas | **STEP** · **GLB** · FBX · .blend | STEP en `step/` · GLB en [`../web/modelos3d/`](../web/modelos3d/LEEME.md) · FBX en `fbx/` · .blend en `blend/` |
+| **Piezas imprimibles** (41: clips, cubiertas, caja, tapa…) | **STL** · **3MF** · OBJ · FBX | STL en [`../accesorios/stl/`](../accesorios/stl/) · 3MF, OBJ y FBX en `3mf/`, `obj/` y `fbx/` |
+| **Placas** de Home, PLC rev B y AP Rack con sus piezas | **STEP** (solo AP Rack; las demás en `fabricacion/3d` de su carpeta) · **GLB** · FBX · .blend | STEP en `step/` · GLB en [`../web/modelos3d/`](../web/modelos3d/LEEME.md) · FBX en `fbx/` · .blend en `blend/` |
 | **Caja AP Rack** (caja, tapa y unión juntas) | GLB · FBX · .blend | `AP_CAJA_RACK` en las mismas carpetas |
-| **Escena de piezas** | .blend | `blend/AP_Electric_piezas.blend`: las 29 piezas ordenadas en una cuadrícula, con materiales |
+| **Escena de piezas** | .blend | `blend/AP_Electric_piezas.blend`: las 41 piezas ordenadas en una cuadrícula, con materiales |
 
 ## Cuál usar
 

@@ -46,12 +46,24 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-ACC-021 | `stl/placa_pulsadores_1.stl` | Tapa de pared de chalupa con 1 pulsador de 16 mm y ventana de luz | PETG o ABS | 70.0 × 115.0 × 3.0 | chalupa de 2 x 4 pulgadas; tornillos a 82.55 mm por confirmar |
 | AP-ACC-022 | `stl/placa_pulsadores_2.stl` | Tapa de pared de chalupa con 2 pulsadores | PETG o ABS | 70.0 × 115.0 × 3.0 | para Home Switch de varios circuitos (un módulo por pulsador) |
 | AP-ACC-023 | `stl/placa_pulsadores_3.stl` | Tapa de pared de chalupa con 3 pulsadores | PETG o ABS | 70.0 × 115.0 × 3.0 | idem |
-| AP-ACC-024 | `stl/soporte_home_registro.stl` | Base para fijar la placa AP Home dentro de una caja de registro | PETG o ABS | 95.0 × 87.1 × 8.0 | postes en los agujeros de la placa; no sustituye la caja ni la tapa certificadas |
+| AP-ACC-024 | `stl/soporte_home_registro.stl` | Base para fijar la placa AP Home dentro de una caja de registro | PETG o ABS | 60.0 × 101.0 × 8.0 | postes en los agujeros de la placa; no sustituye la caja ni la tapa certificadas |
 | AP-ACC-025 | `stl/bandeja_rack.stl` | Bandeja para un módulo AP Rack (176 x 100) con 4 postes M3 y ranuras para clips DIN | PETG o ABS | 192.0 × 116.0 × 10.5 | los postes están en los agujeros de la placa; no es un gabinete |
 | AP-ACC-026 | `stl/clip_din_atornillable.stl` | Clip de riel DIN TS35 atornillable (2 x M3) | PETG o ABS | 41.5 × 20.0 × 5.7 | encaje por probar con el riel real |
-| AP-ACC-027 | `stl/caja_rack.stl` | Caja para un módulo AP Rack (176 x 100) con postes M3, bosses de tapa y ventanas de bornas, USB-C y AP LINK | PETG o ABS | 182.4 × 106.4 × 40.6 | ventanas aproximadas; comprobar con la placa; no es un gabinete certificado |
-| AP-ACC-028 | `stl/tapa_caja_rack.stl` | Tapa de la caja AP Rack con 4 tornillos M3 y ventana de los LED del panel | PETG o ABS | 182.4 × 106.4 × 2.4 | se imprime plana |
+| AP-ACC-027 | `stl/caja_rack.stl` | Caja del módulo AP Rack 16 con postes M3, orejas de tapa y una ventana por conector | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado |
+| AP-ACC-028 | `stl/tapa_caja_rack.stl` | Tapa de cualquier caja AP Rack con 4 tornillos M3 y ventana de los LED del panel | PETG o ABS | 192.4 × 106.4 × 2.4 | se imprime plana |
 | AP-ACC-029 | `stl/union_cajas_rack.stl` | Puente para unir dos cajas AP Rack con canal para el cable AP LINK | PETG o ABS | 40.0 × 28.0 × 3.0 | 4 tornillos M3; posiciones por confirmar al montar las cajas |
+| AP-ACC-030 | `stl/caja_plc.stl` | Caja para el AP PLC C24 rev A y rev B con postes M3, orejas de tapa y una ventana por conector (RJ45 incluido) | PETG o ABS | 216.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; comprobar con las piezas; no es un gabinete certificado |
+| AP-ACC-031 | `stl/tapa_caja_plc.stl` | Tapa de la caja AP PLC C24 con 4 tornillos M3, ventana de LED y agujero del botón RUN/STOP | PETG o ABS | 216.4 × 106.4 × 2.4 | se imprime plana |
+| AP-ACC-032 | `stl/caja_in16.stl` | Caja del módulo AP Rack IN16 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-033 | `stl/caja_ai8.stl` | Caja del módulo AP Rack AI8 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-034 | `stl/caja_led8.stl` | Caja del módulo AP Rack LED8 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-035 | `stl/caja_rl4.stl` | Caja del módulo AP Rack RL4 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-036 | `stl/caja_ao4.stl` | Caja del módulo AP Rack AO4 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-037 | `stl/caja_home_mini.stl` | Caja aislante de AP Home POTENCIA MINI (45 x 44), para meterla en una caja de registro | PETG o ABS solo para prueba de montaje | 49.6 × 59.8 × 27.4 | NO energizar a 127 V con plástico impreso común: falta material con flamabilidad ensayada |
+| AP-ACC-038 | `stl/tapa_home_mini.stl` | Tapa de la caja de la POTENCIA MINI (3 tornillos M3 por fuera) | PETG o ABS solo para prueba de montaje | 49.6 × 59.8 × 2.6 | misma advertencia que la caja |
+| AP-ACC-039 | `stl/caja_home_cerebro.stl` | Caja del CEREBRO de AP Home (42 x 56), solo baja tensión | PETG o ABS | 46.6 × 60.6 × 22.1 | plástico sin carga metálica ni de carbono: lleva la antena |
+| AP-ACC-040 | `stl/tapa_home_cerebro.stl` | Tapa del CEREBRO con tubos de luz, uña y agujero del botón (2 tornillos M3 x 20) | PETG o ABS | 46.6 × 60.6 × 15.8 | se imprime plana, con las columnas hacia arriba |
+| AP-ACC-041 | `stl/boton_home_cerebro.stl` | Botón suelto de la tapa del CEREBRO | PETG | 8.8 × 8.8 × 14.7 | se pone antes de cerrar la tapa |
 
 ## Modelos de referencia (`ref/`, solo visuales; .glb con color y .stl)
 
@@ -64,6 +76,12 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-REF-005 | `ref/ref_borne_2p.glb` | Borne enchufable de 2 polos, paso 5.08 (modelo visual) |
 | AP-REF-006 | `ref/ref_pila_cr2032.glb` | Pila CR2032 (modelo visual) |
 | AP-REF-007 | `ref/ref_cable_aplink.glb` | Cable AP LINK de 4 hilos con conectores JST XH (modelo visual) |
+
+## Cajas y placas: cómo se comprueba que coinciden
+
+`python3 ensamble.py` mete cada placa (con todas sus piezas) en su caja dentro de la computadora y revisa que entre por arriba, que los postes caigan en sus agujeros, que nada choque y que cada conector tenga su salida libre. Los agujeros y conectores se leen de KiCad (`placas.json`), no se copian a mano.
+
+> **Corrección:** las cajas `caja_rack` y `caja_plc` anteriores estaban **en espejo** (KiCad cuenta la Y hacia abajo) y usaban la misma caja para los seis módulos aunque sus bornas no están en el mismo sitio. **No usar los STL viejos.** Ahora cada módulo tiene la suya y la prueba falla si vuelve a pasar.
 
 ## Lo que falta
 
