@@ -75,6 +75,10 @@ La vista (letra chica, mediana o grande; fondo liso, cuadrícula o puntos) es de
 
 `abreLienzo` guarda objetos: `z` pieza, `w` cable, `t` texto y figuras. Las piezas nuevas llevan `e: 2` (patas sobre la cuadrícula de 20); las que no lo llevan son de la versión anterior y se dibujan con sus medidas viejas: no las conviertas. Una pieza nueva va en `LZ_PZ` (nombre, texto, tipo), en `LZ_CAT` (grupo del panel), y si no es de caja, en `lzForma` (patas) y `lzPinta` (símbolo). Los integrados del catálogo salen solos de `diagrama.pines` (`lzFicha`). `lzMejor` traza los cables sin encimarlos y `lzLista` saca la tabla de conexiones y piezas.
 
+**Probar un circuito:** `simCorre(D, st)` resuelve corriente directa estable (Newton, sin tiempo) sobre los mismos objetos del editor y devuelve avisos (`av`), supuestos (`sup`), lo que no simula (`no`), piezas, luz y voltajes por red. Una pieza nueva de `LZ_PZ` necesita su caso en `simCorre` o sale como «no simulada». Lo que el motor supone se dice siempre en pantalla. Los ejemplos van en `LZ_EJ`; revisa que cada uno abra con el resultado que promete.
+
+**Bot de electrónica:** `botResponde(q, ctx)` contesta sin internet con fichas, `FALLAS`, `BOT_MIDE`, `TERMINOS`, `DIAGRAMAS`, reemplazos y cuentas. Si no hay dato, dice que no lo tiene: nunca completes valores. Las palabras de síntoma se afinan en `k` de `FALLAS`; las fuentes van en `f: [[nombre, url]]`. La guía de medir usa los `rieles` de la tarjeta y guarda en `dsap_rieles`, igual que «¿Dónde se pierde el voltaje?».
+
 **Plantillas de equipos:** `PL_EQ` en `index.html` (bloques `[apartado, tipo, contenido]`). Solo conocimiento general, nunca datos de un equipo o cliente. Un dibujo que viene de plantilla lleva `plan: true` («Así debe ir») hasta que alguien confirma que lo conectó; no lo muestres como hecho.
 
 ## Tarjetas: puntos, vistas y árbol de voltajes
