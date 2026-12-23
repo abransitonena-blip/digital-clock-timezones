@@ -184,6 +184,12 @@
   .fotocaja img { display: block; width: 100%; height: auto; }
   .punto { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--cobre); color: #fff; border: 2px solid #fff; font: 700 .75rem var(--mono); padding: 0; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
   .punto[aria-pressed="true"] { background: var(--placa); transform: translate(-50%, -50%) scale(1.25); z-index: 2; }
+  .fotozoom { overflow: auto; border-radius: 12px; max-height: 78vh; -webkit-overflow-scrolling: touch; } .fotozoom.gran .fotocaja { width: 240%; }
+  .chipz { display: flex; flex-wrap: wrap; gap: 6px; } .chipz button { padding: 6px 12px; min-height: 40px; font-size: .86rem; border-radius: 999px; } .chipz button[aria-pressed="true"] { background: var(--placa); color: #fff; border-color: var(--placa); }
+  .rieles { display: grid; gap: 10px; } .riel { border: 1px solid var(--linea); border-left: 5px solid var(--linea); border-radius: 12px; background: var(--panel); padding: 12px 14px; display: grid; gap: 8px; margin-left: calc(var(--n) * 14px); min-width: 0; }
+  .riel.bien { border-left-color: var(--placa); } .riel.mal { border-left-color: #c8442f; } .riel.ojo { border-left-color: var(--aviso); } .riel p { margin: 0; font-size: .9rem; } .riel .viene { color: var(--suave); font-size: .84rem; }
+  .riel .rcab { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .riel .rcab b { font-size: 1.05rem; } .riel .rcab span { font-family: var(--mono); font-size: .9rem; } .riel .rcab .est { margin-left: auto; font-family: inherit; font-weight: 600; font-size: .84rem; }
+  .riel .hrej { grid-template-columns: 1fr 1fr; } .riel .hrej.uno { grid-template-columns: 1fr; } .riel button { justify-self: start; } .rieles > div:empty { display: none; }
   .puntoinfo { background: var(--panel); border: 1px solid var(--placa); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
   .puntoinfo b { font-family: var(--mono); }
   .ptos { margin-top: 6px; }
@@ -568,7 +574,7 @@ window.CATALOGO = window.CATALOGO || [];
     tengo(h.id) ? el("span", { class: "ins ok", text: "Tienes " + tengo(h.id) }) : null,
     h.traduccion ? el("span", { class: "ins ok", html: ic("trad", "ico") + "Español completo" }) : null,
     h.ficha ? el("span", { class: "ins fi", html: ic("es", "ico") + "Ficha en español" }) : null,
-    el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? (h.original || "Original en inglés") : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : "Original en inglés")) }));
+    el("span", { class: "ins", text: (h.categoria === "Equipo" || h.categoria === "Tarjeta") ? (h.pendiente ? "Ficha por completar" : h.categoria) : h.propia ? "Tu archivo" : (h.traduccion ? (h.original || "Original en inglés") : (h.idioma && /^Esp/.test(h.idioma) ? "En español" : h.original || "Original en inglés")) }));
   const imgTarjeta = (h) => el("img", { class: h.auto || /\.png$|^data:image\/png/.test(h.imagen) ? "dib" : h.credito ? "real" : "", src: h.imagen, alt: "", loading: "lazy", decoding: "async" });
   /* las fotos llegan después que la lista: cada una ocupa el lugar que ya tenía */
   const llenaMinis = () => document.querySelectorAll("[data-mini]").forEach((e) => { const h = porId(e.dataset.mini); if (h && h.imagen) e.replaceWith(imgTarjeta(h)); });
@@ -615,6 +621,21 @@ window.CATALOGO = window.CATALOGO || [];
         { n: "Protección", t: "Supresores de transitorios y fusibles rearmables en las salidas de baja tensión.", c: ["smbj", "mf-r"], f: [] }
       ],
       fuentes: [["TI SLUP398: diseño de fuentes conmutadas", "https://www.ti.com/seclit/ml/slup398/slup398.pdf"], ["DigiKey: fuente aislada con topología flyback", "https://www.digikey.com/en/articles/design-switch-mode-power-supply-isolated-flyback-topology"], ["Hackster: fuente flyback de 12 V con ICE3BS02", "https://www.hackster.io/robertfletcher1582/an-isolated-12v-flyback-power-supply-using-infineon-ice3bs02-2e80dc"], ["ASME: cómo funcionan las fuentes conmutadas, bloque por bloque", "https://www.asme.org/topics-resources/content/how-to-switch-mode-power-supplies-work%2C-block-by-block"]] },
+    { id: "mainfisica", icono: "Tarjeta", nombre: "Cómo está hecha una main: qué es cada zona y qué medir",
+      resumen: "Reconoce a simple vista cada parte de la tarjeta de una cabeza móvil, qué hace, cómo falla y dónde poner las puntas.",
+      descripcion: "Armada con lo que se ve en las mains QL BEAM 8CHXY P2, Premiata Macchia-2R y HY-M10 de esta biblioteca. Otras tarjetas cambian de lugar las piezas, pero casi siempre traen estas mismas zonas. Sigue el orden de la electricidad: entrada, reguladores, cerebro, drivers y conectores.",
+      bloques: [
+        { n: "Entrada de alimentación", t: "Cómo se ve: conector grande con cables gruesos y capacitores altos al lado. Qué hace: recibe los voltajes de la fuente, como 12 V y 28 o 36 V. Cómo falla: capacitor inflado, cable flojo o polaridad cambiada. Qué medir: cada voltaje contra GND, siguiendo el rótulo.", c: ["main-ql-beam-8chxy-p2", "fuente-ty-200w-28v-12v"], f: [] },
+        { n: "Regulador de 5 V", t: "Cómo se ve: un chip de potencia junto a una bobina y un diodo con banda; o un chip con pestaña soldada, a veces con una resistencia grande cerca. Qué hace: baja la entrada a 5 V para pantalla y sensores. Cómo falla: se calienta, no da nada o deja pasar el voltaje completo. Qué medir: 5 V en DISP o en un conector de sensor.", c: ["xl1509", "ss36"], f: [] },
+        { n: "Regulador de 3,3 V", t: "Cómo se ve: tres patas y una pestaña ancha, marcado 1117. Qué hace: alimenta al microcontrolador. Cómo falla: en corto o sin salida; la main queda muerta. Qué medir: la pestaña es la salida y debe dar 3,3 V.", c: ["ams1117"], f: [] },
+        { n: "Cerebro y reloj", t: "Cómo se ve: chip cuadrado con patas en los cuatro lados y un cristal metálico cerca. Qué hace: guarda el programa y manda todo. Cómo falla: sin 3,3 V, sin reloj o dañado por voltaje en una señal. Qué medir: 3,3 V en su alimentación, y si quema. Ojo: uno nuevo viene vacío, sin el programa.", c: ["n32g430c8l7", "gd32f350cbt6", "m0518"], f: [] },
+        { n: "Drivers de motores chicos", t: "Cómo se ve: fila de chips iguales, uno por conector de motor. Qué hace: mueve gobo, color, prisma, foco y zoom. Cómo falla: un solo movimiento muerto o que tiembla. Qué medir: compara un chip con el de al lado, apagada y en modo diodo.", c: ["la8200", "tmi8549", "hr8549"], f: [] },
+        { n: "Drivers de X e Y", t: "Cómo se ve: chips más grandes, con pasta térmica o bajo un disipador de aluminio. Por detrás suele haber metal descubierto. Qué hace: mueve los motores grandes con el voltaje alto. Cómo falla: ruido, poca fuerza o mucho calor en uno solo. Qué medir: las dos bobinas del motor y el voltaje alto mientras se mueve.", c: ["motor-qd-42byg-39-15a", "hr4988"], f: [] },
+        { n: "Entradas de sensores y encoders", t: "Cómo se ve: conectores de 3 patas (GND, S, 5V) y de 4 (GND, A, B, 5V), con resistencias chiquitas cerca. Qué hace: le dice al cerebro dónde está cada movimiento. Cómo falla: hilo invertido, señal pegada en 0 V o ranura sucia. Qué medir: 5 V, GND y que la señal cambie al mover.", c: ["encoder-placa-17", "sensor-hall-2", "sensor-hall-y-b189-2"], f: [] },
+        { n: "Comunicación: pantalla y DMX", t: "Cómo se ve: conector rotulado DISP o COM, y un chip de 8 patas marcado 75176 o 485 para el DMX. Qué hace: pasa las órdenes. Cómo falla: menú vivo pero la cabeza no obedece, o no recibe DMX. Qué medir: continuidad de cada hilo; nunca metas 5 V a una señal.", c: ["pl-cs6-2207", "hy-dis-170722", "sn75176b"], f: [] },
+        { n: "Tierra, pistas y tornillos", t: "Cómo se ve: el verde grande de la placa y los puntitos metálicos son tierra y pasos entre caras. Qué hace: regresa toda la corriente. Cómo falla: pista quemada, soldadura rota en un conector o rebaba tocando el chasis. Qué medir: continuidad del GND de la entrada con el GND de cada conector.", c: [], f: [], guia: "caliente" }
+      ],
+      fuentes: [["Hoja de datos del LA8200, driver que ofrece su fabricante para luces de escenario", "https://www.lcsc.com/product-detail/C5441282.html"], ["Hoja de datos del AMS1117-3.3", "https://www.ti.com/lit/ds/symlink/lm1117.pdf"]] },
     { id: "caliente", icono: "Regulador", nombre: "Main que se calienta: capacitor reventado y conectores sin voltaje",
       resumen: "Orden de pruebas para encontrar el corto sin quemar más piezas, con los datos de la main Premiata Macchia-2R.",
       descripcion: "Procedimiento general de taller. Las piezas nombradas (XL1509-5V, SS36, AMS1117-3.3) son las que se ven en tu main Premiata Macchia-2R; en otra tarjeta busca sus equivalentes. Trabaja con la main fuera del equipo: la fuente y el balastro tienen tensiones mortales aunque estén apagados.",
@@ -2196,7 +2217,59 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     pinta(); return caja;
   }
 
+  /* Árbol de voltajes de una tarjeta. h.rieles = [{id, n, de?, pr? (enlace probable), min, max, w: dónde medir, p: índice en h.puntos, va: qué alimenta, f: qué revisar, nota?, sin? (sin ohmios)}] */
+  const ohmDe = (t) => { t = plano(String(t || "")).replace(/\s|ohms?|ohmios?|Ω|ω/g, "").replace(",", "."); if (!t) return null; if (/^(ol|1l|o\.l|inf|infinito|abierto)$/.test(t)) return Infinity; const m = /^(\d+(?:\.\d+)?|\.\d+)([km]?)$/.exec(t); return m ? +m[1] * ({ k: 1e3, m: 1e6 }[m[2]] || 1) : null; };
+  const voltDe = (t) => { t = String(t || "").replace("−", "-").replace(/\s|v(olts?|oltios)?$/gi, "").replace(",", "."); return /^-?(\d+(\.\d+)?|\.\d+)$/.test(t) ? +t : null; };
+  const vEs = (n) => String(+(+n).toFixed(2)).replace(".", ",");
+  function estadoRiel(x, m) { /* m = {o, v} tal como se escribió */
+    const o = x.sin ? null : ohmDe(m && m.o), v = voltDe(m && m.v), e = { o, v, c: "", t: "", om: "", vm: "" };
+    if (o !== null) e.om = o < 2 ? "corto" : o < 50 ? "bajo" : "bien";
+    if (v !== null) e.vm = v < -0.3 ? "neg" : v < x.min * 0.2 ? "nada" : v < x.min ? "poco" : v > x.max ? "alto" : "bien";
+    e.t = e.om === "corto" ? "En corto" : e.vm === "neg" ? "Al revés" : e.vm === "alto" ? "Alto" : e.vm === "nada" ? "No llega" : e.vm === "poco" ? "Bajo" : e.vm === "bien" ? "Bien" : e.om === "bajo" ? "Ohmios bajos" : e.om === "bien" ? "Sin corto" : "";
+    e.c = e.om === "corto" || ["neg", "alto", "nada", "poco"].includes(e.vm) ? "mal" : e.om === "bajo" ? "ojo" : e.t ? "bien" : ""; return e;
+  }
+  function veredictoRieles(R, M) {
+    const E = Object.fromEntries(R.map((x) => [x.id, estadoRiel(x, M[x.id])])), por = (id) => R.find((x) => x.id === id), hijos = (id) => R.filter((x) => x.de === id);
+    const cor = R.filter((x) => E[x.id].om === "corto"), alt = R.find((x) => E[x.id].vm === "alto"), neg = R.find((x) => E[x.id].vm === "neg");
+    if (alt) return { E, tono: "mal", t: "Apaga: " + alt.n + " está alto", p: ["Marca " + vEs(E[alt.id].v) + " V y debe dar " + vEs(alt.min) + " a " + vEs(alt.max) + " V. Puede dañar lo que alimenta: " + alt.va + ".", alt.f] };
+    if (neg) return { E, tono: "mal", t: neg.n + " sale negativo", p: ["Primero comprueba que la punta negra esté en GND. Si lo está, ese punto tiene la alimentación al revés: apaga y corrige el cable antes de seguir."] };
+    if (cor.length) { const u = cor.find((x) => !hijos(x.id).some((y) => E[y.id].om === "corto")) || cor[0]; return { E, tono: "mal", t: "No enciendas: hay corto en " + cor.map((x) => x.n).join(" y "), p: ["Repite la lectura con las puntas bien apoyadas y espera a que el número se quede quieto.", cor.length > 1 ? "Empieza por " + u.n + ": es el último de la cadena, y puede estar jalando a los demás." : "", u.f].filter(Boolean) }; }
+    const malo = R.find((x) => ["nada", "poco"].includes(E[x.id].vm));
+    if (malo) { let a = malo, sube = null; while (a.de) { a = por(a.de); if (!a) break; if (!E[a.id].vm) { sube = a; break; } if (E[a.id].vm === "bien") break; }
+      if (sube) return { E, tono: "", t: "Falta un dato: mide " + sube.n, p: [malo.n + (E[malo.id].vm === "nada" ? " no llega" : " está bajo") + ", y sale de " + sube.n + (malo.de === sube.id && malo.pr ? " (probable)" : "") + ". " + sube.w + "."] };
+      const pa = malo.de && por(malo.de); return { E, tono: "mal", t: "La falla empieza en " + malo.n, p: [(E[malo.id].vm === "nada" ? "Casi no hay voltaje" : "El voltaje está bajo") + ": " + vEs(E[malo.id].v) + " V. " + (pa && E[pa.id].vm === "bien" ? pa.n + " sí está bien, así que la falla queda entre los dos o en lo que cuelga de " + malo.n + "." : "Lo que cuelga de ahí tampoco va a trabajar."), malo.f, E[malo.id].vm === "poco" ? "Voltaje bajo también puede ser un consumo de más: desconecta lo que alimenta y mide otra vez." : ""].filter(Boolean) }; }
+    const baj = R.filter((x) => E[x.id].om === "bajo" && !E[x.id].vm), sigO = R.find((x) => !x.sin && !E[x.id].om && !E[x.id].vm), sigV = R.find((x) => !E[x.id].vm), hay = R.some((x) => E[x.id].t); if (!hay) return { E };
+    if (baj.length) return { E, tono: "", t: "Ohmios bajos en " + baj.map((x) => x.n).join(" y "), p: ["Puede ser normal en algunas tarjetas. Compara con una igual que funcione. Si no tienes, enciende con foco en serie o con corriente limitada."] };
+    if (!sigV) return { E, tono: "bien", t: "Todos los voltajes están bien", p: ["La alimentación no es la falla. Sigue con el microcontrolador, las señales, los sensores y los motores."] };
+    if (sigO && !R.some((x) => E[x.id].vm)) return { E, tono: "bien", t: "Hasta aquí, sin corto", p: ["Sigue: ohmios en " + sigO.n + ". " + sigO.w + "."] };
+    if (!R.some((x) => E[x.id].vm)) return { E, tono: "bien", t: "No hay cortos: ya puedes medir voltaje", p: ["Primer encendido con foco en serie o corriente limitada, sin motores.", "Empieza por " + sigV.n + ". " + sigV.w + "."] };
+    return { E, tono: "bien", t: "Va bien hasta aquí", p: ["Sigue: " + sigV.n + ". " + sigV.w + "."] };
+  }
+  const conRieles = () => base().filter((h) => (h.rieles || []).length);
+  function panelRieles(h, verPunto) {
+    const R = h.rieles, K = "dsap_rieles", todo = lsGet(K, {}), M = todo[h.id] && typeof todo[h.id] === "object" ? todo[h.id] : {}, res = el("div", { "aria-live": "polite" }), lis = el("div", { class: "rieles" }), pin = [];
+    const hondo = (x) => { let n = 0; while (x && x.de && n < 5) { x = R.find((y) => y.id === x.de); n++; } return n; };
+    const pinta = () => { const V = veredictoRieles(R, M); pin.forEach(([x, c, s]) => { const e = V.E[x.id]; c.className = "riel " + e.c; s.textContent = e.t; }); res.replaceChildren(...(V.t ? [el("div", { class: "vered " + V.tono }, el("h4", { text: V.t }), V.p.map((t) => el("p", { text: t })))] : [])); return V; };
+    R.forEach((x) => { const pa = R.find((y) => y.id === x.de), s = el("span", { class: "est" }), ent = (k, ph) => { const i = el("input", { type: "text", inputmode: "text", autocomplete: "off", maxlength: 12, placeholder: ph, value: (M[x.id] || {})[k] || "" }); i.addEventListener("input", () => { M[x.id] = { ...M[x.id], [k]: i.value.trim() }; if (!M[x.id].o && !M[x.id].v) delete M[x.id]; const t = lsGet(K, {}); t[h.id] = M; lsSet(K, t); if (c.nextSibling !== res) c.after(res); pinta(); }); return i; };
+      const c = el("article", { class: "riel" }, el("div", { class: "rcab" }, el("b", { text: x.n }), el("span", { text: vEs(x.min) + " a " + vEs(x.max) + " V" }), s), pa ? el("p", { class: "viene", text: "Sale de " + pa.n + (x.pr ? " · probable, sin confirmar" : "") }) : null, el("p", { text: x.w + "." }), x.nota ? el("p", { class: "viene", text: x.nota }) : null, el("p", { class: "viene", text: "Alimenta: " + x.va + "." }),
+        el("div", { class: "hrej" + (x.sin ? " uno" : "") }, x.sin ? null : campo("Apagada (Ω)", ent("o", "OL, 4.7k, 350")), campo("Encendida (V)", ent("v", x.max - x.min > 3 ? "" : vEs((x.min + x.max) / 2)))), verPunto && (h.puntos || [])[x.p] ? el("button", { type: "button", text: "Ver dónde en la foto", onclick: () => verPunto(x.p) }) : null);
+      c.style.setProperty("--n", hondo(x)); pin.push([x, c, s]); lis.append(c); }); lis.prepend(res);
+    const est = el("p", { class: "hayuda", role: "status" }), eqSel = el("select", {}, [...eqs].sort((a, b) => txt(b.act).localeCompare(txt(a.act))).map((e) => el("option", { value: e.id, text: e.nombre + (e.folio ? " · " + e.folio : "") }))), bg = el("button", { type: "button", class: "pri", text: "Guardar en el equipo" });
+    bg.addEventListener("click", async () => { const V = pinta(); if (!V.t) { est.textContent = "Escribe al menos una medida."; return; } const g0 = eqs.find((z) => z.id === eqSel.value); if (!g0) return; bg.disabled = true; est.textContent = "Guardando…";
+      try { const hh = new Date().toISOString(), bor = lee1("dsap-eq"), y = eqLimpio(JSON.parse(JSON.stringify(bor && bor.id === g0.id && txt(bor.act) > txt(g0.act) ? bor : g0))), sec = (y.secs.find((z) => z.id === "main") || y.secs[0]).id, b = (k, o) => ({ id: "b" + idCorto(), s: "", t: hh, sec, k, x: "", ...o });
+        y.notas.push(b("", { x: "Voltajes de " + h.parte + ", " + fechaEs(hoyISO()) + ". " + V.t + "." }), b("m", { cab: ["Punto", "Debe dar", "Apagada", "Encendida", "Estado"], fil: R.map((x) => ({ c: [x.n, vEs(x.min) + " a " + vEs(x.max) + " V", (M[x.id] || {}).o ? M[x.id].o + (/[a-zΩ]$/i.test(M[x.id].o) && !/[km]$/i.test(M[x.id].o) ? "" : " Ω") : "", (M[x.id] || {}).v ? M[x.id].v.replace(/\s*v$/i, "") + " V" : "", V.E[x.id].t] })) }));
+        y.act = hh; await guardaT("eq", y); if (bor && bor.id === y.id) pon1("dsap-eq", null); const k = eqs.findIndex((z) => z.id === y.id); if (k >= 0) eqs[k] = y; est.replaceChildren("Guardado en " + y.nombre + ". ", el("button", { type: "button", text: "Abrir equipo", onclick: () => irEquipos({ id: y.id }) })); } catch (e) { est.textContent = falloGuardar(e); } bg.disabled = false; });
+    const caja = el("div", { class: "herr" }, el("p", { class: "hayuda", text: "Mide de arriba hacia abajo. Primero apagada y desconectada, en ohmios: roja en el punto y negra en GND. Si no hay corto, enciende y mide voltaje en los mismos puntos." }), lis,
+      el("p", { class: "hayuda", text: "Los límites de ohmios (2 y 50 Ω) son orientativos, de taller. Los capacitores mueven la lectura al principio: espera a que se quede quieta." }), eqs.length ? el("div", { class: "hrej" }, campo("Guardar en", eqSel)) : null,
+      el("div", { class: "racc" }, eqs.length ? bg : null, el("button", { type: "button", text: "Borrar medidas", onclick: () => { Object.keys(M).forEach((k) => delete M[k]); const t = lsGet(K, {}); delete t[h.id]; lsSet(K, t); lis.querySelectorAll("input").forEach((i) => { i.value = ""; }); est.textContent = ""; lis.prepend(res); pinta(); } })), est); pinta(); return caja;
+  }
+  function montarRieles() {
+    const caja = el("div", { class: "herr" }), L = conRieles(), cu = el("div", {}), ul = lsGet("dsap_riel_ult", ""), sel = el("select", {}, L.map((h) => el("option", { value: h.id, text: h.parte }))); sel.value = L.some((h) => h.id === ul) ? ul : L.some((h) => h.id === "main-ql-beam-8chxy-p2") ? "main-ql-beam-8chxy-p2" : (L[0] || {}).id;
+    const pinta = () => { const h = porId(sel.value); if (h) cu.replaceChildren(panelRieles(h, (i) => abrirDetalle(h.id, { punto: i }))); }; sel.addEventListener("change", () => { lsSet("dsap_riel_ult", sel.value); pinta(); });
+    caja.append(campo("Qué tarjeta estás revisando", sel), cu, el("div", { class: "racc" }, el("button", { type: "button", text: "Ver la tarjeta", onclick: () => abrirDetalle(sel.value) }), el("button", { type: "button", text: "Cómo está hecha una main", onclick: () => abrirGuia("mainfisica") }))); pinta(); return caja;
+  }
   const HERRAMIENTAS = [
+    { id: "rieles", icono: "Regulador", nombre: "¿Dónde se pierde el voltaje?", resumen: "Elige tu main, escribe lo que mides y te digo en qué punto empieza la falla y qué revisar.", montar: montarRieles },
     { id: "alreves", icono: "Sensor", nombre: "¿Está al revés?", resumen: "Sensores Hall de tres hilos: elige el tuyo, escribe lo que mediste y te digo si está invertido, sin voltaje o dañado.", montar: montarAlReves },
     { id: "tecnico", icono: "Sensor", nombre: "Técnico", resumen: "Sube fotos y cuenta qué le pasa: te digo qué se ve, qué suele fallar y qué medir, en orden.", montar: montarTecnico },
     { id: "diagramas", icono: "Tarjeta", nombre: "Diagramas de conexión", resumen: "Qué hilo va a dónde: positivo, negativo y señales, en dibujos simples. Toca un hilo para ver qué medir, o dibuja el tuyo.", montar: montarDiagramas },
@@ -2304,7 +2377,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
       b.c.forEach((cid) => { const r = porId(cid); if (r) comps.append(el("button", { type: "button", text: r.parte, onclick: () => abrirDetalle(cid) })); });
       (b.f || []).forEach((t) => comps.append(el("span", { class: "falta", text: "Falta: " + t })));
       if (b.guia) comps.append(el("button", { class: "pri", type: "button", text: "Ver la guía: " + SISTEMAS.find((x) => x.id === b.guia).nombre.split(" (")[0], onclick: () => abrirGuia(b.guia) }));
-      flujo.append(el("div", { class: "fbloque" }, el("h4", {}, el("span", { class: "n", text: i + 1 }), el("span", { text: b.n })), el("p", { text: b.t }), comps));
+      flujo.append(el("div", { class: "fbloque" }, el("h4", {}, el("span", { class: "n", text: i + 1 }), el("span", { text: b.n })), ...(/^Cómo se ve: /.test(b.t) ? b.t.split(/(?=(?:Qué hace|Cómo falla|Qué medir): )/).map((z) => { const k = z.indexOf(":") + 1; return el("p", {}, el("b", { text: z.slice(0, k) }), z.slice(k)); }) : [el("p", { text: b.t })]), comps));
     });
     const fu = el("ul", { class: "fuentes" }, sx.fuentes.map(([t, u]) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: t }))));
     const cuerpo = el("div", { class: "dc" }, el("section", { class: "sec" }, el("h3", { text: "Qué es" }), el("p", { text: sx.descripcion })),
@@ -2376,7 +2449,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     let resto = gr ? tks.filter((t) => !gr.fr.some((f) => f.length === 1 && f[0] === t) && !gr.usa.includes(t)) : tks; if (gr) resto = resto.filter((t) => !GENERICAS.has(t));
     const puntos = (h) => {
       const p = pajas.get(h) || pajaDe(h), c = p.claves; let n = 0;
-      if (cq.length >= 2) n = c[0] === cq ? 100 : c.includes(cq) ? 90 : c.some((x) => x.startsWith(cq)) && cq.length >= 3 ? 80 : 0;
+      if (cq.length >= 2) n = c[0] === cq ? 100 : c.includes(cq) ? 90 : c.some((x) => x.startsWith(cq)) && cq.length >= 3 ? 80 : cq.length >= 4 && /\d/.test(cq) && c.some((x) => x.includes(cq)) ? 55 : 0;
       if (gr && gr.de(h) && resto.every((t) => acierta(p, t))) n = Math.max(n, (gr.pri || []).includes(h.id) ? 65 : 60);
       if (p.crudo.includes(q) || tks.every((t) => acierta(p, t))) n = Math.max(n, tks.every((t) => p.nombre.includes(t)) ? 40 : 10);
       return n; };
@@ -2433,7 +2506,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
   }
 
   /* ---------- detalle ---------- */
-  function abrirDetalle(id) {
+  function abrirDetalle(id, op) { /* op.punto: abre la foto en ese punto */
     const h = porId(id); if (!h) return; anotaRec("h", id, h.parte); const ex = EXTRA[id] || {}, hoja = $("hojaDetalle");
     const cab = el("div", { class: "dh" }, el("button", { class: "cerrar", type: "button", text: "✕ Cerrar", onclick: cerrarDetalle }),
       el("div", { class: "etq", html: svgIco(h.categoria) + "<span></span>" }), el("h2", { text: h.parte }), el("p", { text: (h.nombre || "") + (h.fabricante ? " · " + h.fabricante : "") }));
@@ -2475,13 +2548,19 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     }
     /* foto con puntos */
     const fotoP = el("div", { class: "panel" });
+    let verPunto = null;
     if (h.foto && (h.puntos || []).length) {
-      const caja = el("div", { class: "fotocaja" }, el("img", { src: h.foto, alt: "Foto de la tarjeta " + h.parte })), info = el("div", { class: "puntoinfo", hidden: true }), ul = el("ul", { class: "leyenda ptos" }), btns = [];
-      const sel = (i) => { const p = h.puntos[i]; btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-        info.replaceChildren(el("div", {}, el("b", { text: (i + 1) + " · " }), p.t), el("p", { text: p.d || "" }), p.ref && porId(p.ref) ? el("button", { class: "pri", type: "button", text: "Ver hoja de datos: " + porId(p.ref).parte, onclick: () => abrirDetalle(p.ref) }) : null); info.hidden = false; };
+      const ZN = { E: "Energía", C: "Cerebro", M: "Motores", S: "Sensores", X: "Conectores y otros" }, vis = h.vistas || { [h.foto]: "Foto" }, fDe = (p) => p.f || h.foto, img = el("img", { src: h.foto, alt: "Foto de la tarjeta " + h.parte }), caja = el("div", { class: "fotocaja" }, img), marco = el("div", { class: "fotozoom" }, caja), info = el("div", { class: "puntoinfo", hidden: true, "aria-live": "polite" }), ul = el("ul", { class: "leyenda ptos" }), btns = [], lis = []; let fv = h.foto, zv = "";
+      const pinta = () => { const s0 = fv; if (img.getAttribute("src") !== s0) img.src = s0; h.puntos.forEach((p, i) => { const si = !zv || p.z === zv; btns[i].hidden = fDe(p) !== fv || !si; lis[i].hidden = !si; }); bv.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === fv))); bz.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.z === zv))); };
+      const centra = (i) => { if (!marco.classList.contains("gran")) return; const p = h.puntos[i]; marco.scrollTo({ left: caja.offsetWidth * p.x / 100 - marco.clientWidth / 2, top: caja.offsetHeight * p.y / 100 - marco.clientHeight / 2, behavior: "smooth" }); };
+      const sel = (i) => { const p = h.puntos[i]; if (zv && p.z !== zv) zv = ""; fv = fDe(p); pinta(); btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+        info.replaceChildren(...[el("div", {}, el("b", { text: (i + 1) + " · " }), p.t), el("p", { text: p.d || "" }), p.ref && porId(p.ref) ? el("button", { class: "pri", type: "button", text: "Ver hoja de datos: " + porId(p.ref).parte, onclick: () => abrirDetalle(p.ref) }) : null].filter(Boolean)); info.hidden = false; centra(i); };
+      const bv = Object.keys(vis).length > 1 ? Object.entries(vis).map(([f, n]) => el("button", { type: "button", "data-f": f, text: n, onclick: () => { fv = f; info.hidden = true; btns.forEach((b) => b.setAttribute("aria-pressed", "false")); pinta(); } })) : [], zs = Object.keys(ZN).filter((z) => h.puntos.some((p) => p.z === z)), bz = zs.length > 1 ? [["", "Todo"], ...zs.map((z) => [z, ZN[z]])].map(([z, n]) => el("button", { type: "button", "data-z": z, text: n, onclick: () => { zv = z; const q = h.puntos.filter((p) => !z || p.z === z); if (!q.some((p) => fDe(p) === fv)) fv = fDe(q[0]); info.hidden = true; btns.forEach((b) => b.setAttribute("aria-pressed", "false")); pinta(); } })) : [];
+      const gr = el("button", { type: "button", "aria-pressed": "false", text: "Ampliar foto", onclick: () => { const g = marco.classList.toggle("gran"); gr.setAttribute("aria-pressed", String(g)); gr.textContent = g ? "Tamaño normal" : "Ampliar foto"; const i = btns.findIndex((b) => b.getAttribute("aria-pressed") === "true"); if (g && i >= 0) centra(i); } });
       h.puntos.forEach((p, i) => { const b = el("button", { class: "punto", type: "button", "aria-label": p.t, "aria-pressed": "false", text: String(i + 1), onclick: () => sel(i) }); b.style.left = p.x + "%"; b.style.top = p.y + "%"; btns.push(b); caja.append(b);
-        ul.append(el("li", {}, el("button", { class: "lbtn", type: "button", onclick: () => sel(i) }, el("b", { text: i + 1 }), el("span", { text: p.t })))); });
-      fotoP.append(bloque("info", "Toca un punto para ver qué es", caja), info, bloque("tabla", "Lo que se identifica en la foto", ul));
+        const l = el("li", {}, el("button", { class: "lbtn", type: "button", onclick: () => { sel(i); marco.scrollIntoView({ block: "center", behavior: "smooth" }); } }, el("b", { text: i + 1 }), el("span", { text: p.t }))); lis.push(l); ul.append(l); });
+      verPunto = (i) => { sel(i); requestAnimationFrame(() => marco.scrollIntoView({ block: "center" })); };
+      fotoP.append(bloque("info", "Toca un punto para ver qué es", bz.length ? el("div", { class: "chipz", role: "group", "aria-label": "Zona de la tarjeta" }, bz) : null, marco, el("div", { class: "chipz" }, bv, gr)), info, bloque("tabla", "Lo que se identifica en la foto", ul)); pinta();
       if ((h.fotos || []).length) fotoP.append(bloque("chip", "Acercamientos", el("div", { class: "miniaturas" }, h.fotos.map((f) => el("figure", {}, el("img", { src: f.src, alt: f.t, loading: "lazy" }), el("figcaption", { text: f.t }))))));
     }
     if (h.foto && !(h.puntos || []).length) {
@@ -2497,6 +2576,8 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
         el("p", { class: "conteo", text: "Valores «típico» son orientativos: compáralos con una tarjeta buena del mismo modelo. Mide siempre con la tarjeta desconectada de la red y los capacitores descargados." }),
         el("button", { class: "pri", type: "button", text: "Imprimir esta ficha", onclick: () => imprimirFicha(h, esp, pasos, ex) })));
     }
+    /* árbol de voltajes */
+    const rielP = el("div", { class: "panel" }); if ((h.rieles || []).length) rielP.append(bloque("corriente", "¿Dónde se pierde el voltaje?", panelRieles(h, verPunto && ((i) => { mostrar("foto"); verPunto(i); }))));
     /* documentos */
     const docItem = (icn, titulo, sub, onclick, cls) => el("button", { class: "doc " + (cls || ""), type: "button", onclick }, el("div", { class: "ic", html: ic(icn, "ico") }), el("div", {}, el("b", { text: titulo }), el("span", { class: "s", text: sub })), el("span", { class: "go", html: ic("flecha", "ico") }));
     const docs = el("div", { class: "panel" }, bloque("archivo", "Documentos", el("div", { class: "docs-g" },
@@ -2512,7 +2593,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     const efe = efectoDe(h), dgs = diagramasDe(h), fallaP = el("div", { class: "panel" });
     if (efe) fallaP.append(bloque("info", "Qué hace en la tarjeta", el("p", { text: efe.hace })), bloque("alerta", "Qué le pasa a la main", el("dl", { class: "efe" }, [["Si se pone en corto", efe.corto], ["Si se abre o muere", efe.abierto], ["Lo que se ve en el equipo", efe.main], ["Cómo comprobarlo", efe.ver]].flatMap(([a, b]) => [el("dt", { text: a }), el("dd", { text: b })])), el("p", { class: "conteo", text: "Comportamiento general de taller para este tipo de pieza; no viene en su hoja. El síntoma exacto depende de dónde esté montada." })));
     dgs.forEach((d) => fallaP.append(bloque("rel", d.n, figCx(d))));
-    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["medir", "llave", "Medir", medirP, pasos.length], ["falla", efe ? "alerta" : "rel", efe ? "Si falla" : "Conexiones", fallaP, 0], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
+    const defs = [["resumen", "info", "Resumen", resumen, 0], ["datos", "tabla", "Datos", datos, esp.length + car.length ? esp.length : 0], ["foto", "Tarjeta", "Foto", fotoP, (h.puntos || []).length || (h.foto ? 1 + (h.fotos || []).length : 0)], ["pines", "chip", "Patillas", pines, 0], ["rieles", "corriente", "Voltajes", rielP, (h.rieles || []).length], ["medir", "llave", "Medir", medirP, pasos.length], ["falla", efe ? "alerta" : "rel", efe ? "Si falla" : "Conexiones", fallaP, 0], ["comps", "chip", "Componentes", comps, cr.length], ["docs", "archivo", "Documentos", docs, (h.traduccion ? 1 : 0) + (h.ficha ? 1 : 0) + ((h.archivo || h.propia) ? 1 : 0)]].filter(([k, , , panel]) => k === "resumen" || k === "docs" || panel.children.length);
     if (tipoDe(h) === "comp") resumen.prepend(bloque("ok", "En mi cajón", controlInv(h.id)));
     else cab.append(el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Empezar expediente", onclick: () => irEquipos({ nuevo: true, datos: { nombre: h.parte, modelo: h.parte } }) }), el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Anotar una reparación", onclick: () => registrarEn(h.parte) }), delModelo(h.parte).length ? el("button", { type: "button", style: "margin:12px 8px 0 0", text: "Ver su bitácora (" + delModelo(h.parte).length + ")", onclick: () => registrarEn(h.parte, true) }) : "");
     if (h.guiaFalla) cab.append(el("button", { class: "pri", type: "button", style: "margin-top:12px", text: "Guía paso a paso para esta falla", onclick: () => abrirGuia(h.guiaFalla) }));
@@ -2520,6 +2601,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     const mostrar = (k) => { defs.forEach(([kk, , , pn]) => { pn.hidden = kk !== k; }); barra.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); };
     defs.forEach(([k, icn, t, pn, n]) => { const b = el("button", { class: "tab", type: "button", role: "tab", "data-k": k, onclick: () => mostrar(k) }); b.innerHTML = (icn === "Tarjeta" ? svgIco("Tarjeta").replace("<svg ", "<svg class=\"ico\" ") : ic(icn, "ico")) + "<span></span>" + (n ? "<small></small>" : ""); b.querySelector("span").textContent = t; if (n) b.querySelector("small").textContent = n; barra.append(b); cont.append(pn); });
     hoja.replaceChildren(cab, barra, cont); mostrar(h.traduccion ? "docs" : (h.foto && !h.auto ? "foto" : "resumen")); hoja.scrollTop = 0; $("detalle").hidden = false; document.body.style.overflow = "hidden"; cab.querySelector(".cerrar").focus();
+    if (op && Number.isInteger(op.punto) && verPunto && h.puntos[op.punto]) { mostrar("foto"); verPunto(op.punto); }
   }
   /* Figuras de encapsulado: dibujan la pieza como es (cuerpo, patas numeradas, nombres) y, si se pide, dónde van las puntas del multímetro.
      dg = {tipo, paquete, pines, vista, pestana?, polar?}; sd = {roja[], negra[]}; marca = texto serigrafiado en el cuerpo */

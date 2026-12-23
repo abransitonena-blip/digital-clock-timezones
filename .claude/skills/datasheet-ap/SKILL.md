@@ -76,3 +76,13 @@ La vista (letra chica, mediana o grande; fondo liso, cuadrícula o puntos) es de
 `abreLienzo` guarda objetos: `z` pieza, `w` cable, `t` texto y figuras. Las piezas nuevas llevan `e: 2` (patas sobre la cuadrícula de 20); las que no lo llevan son de la versión anterior y se dibujan con sus medidas viejas: no las conviertas. Una pieza nueva va en `LZ_PZ` (nombre, texto, tipo), en `LZ_CAT` (grupo del panel), y si no es de caja, en `lzForma` (patas) y `lzPinta` (símbolo). Los integrados del catálogo salen solos de `diagrama.pines` (`lzFicha`). `lzMejor` traza los cables sin encimarlos y `lzLista` saca la tabla de conexiones y piezas.
 
 **Plantillas de equipos:** `PL_EQ` en `index.html` (bloques `[apartado, tipo, contenido]`). Solo conocimiento general, nunca datos de un equipo o cliente. Un dibujo que viene de plantilla lleva `plan: true` («Así debe ir») hasta que alguien confirma que lo conectó; no lo muestres como hecho.
+
+## Tarjetas: puntos, vistas y árbol de voltajes
+
+Cada tarjeta del catálogo debe llevar, además de su foto y `diagnostico`:
+
+- `puntos`: `{x, y, t, d, z, ref?, f?}`. `x`/`y` en % de la foto, comprobados dibujándolos encima. `z` es la zona: `E` energía, `C` cerebro, `M` motores, `S` sensores, `X` conectores y otros. `f` es la imagen si el punto no va en la foto principal.
+- `vistas`: `{"img/…": "Frente", "img/…-atras.jpg": "Atrás"}` cuando hay más de una cara.
+- `rieles`: árbol de voltajes para «¿Dónde se pierde el voltaje?», en el orden en que pasa la electricidad: `{id, n, de?, pr?, min, max, w, p, va, f, nota?, sin?}`. `de` es el id del riel del que sale; `pr: 1` si ese enlace es una deducción; `w` dónde poner las puntas; `p` el índice en `puntos`; `va` qué alimenta; `f` qué revisar; `sin: 1` si no se mide en ohmios.
+
+No inventes voltajes: salen del rótulo de la placa, de la hoja del chip o de una medida hecha. Lo deducido se marca con `pr` y se dice «probable».
