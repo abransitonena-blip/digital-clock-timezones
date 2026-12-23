@@ -2738,7 +2738,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     hojasV.forEach((h) => { h.style.width = zoomV > 1 ? zoomV * 100 + "%" : ""; delete h.dataset.hecha; h.replaceChildren(); if (obs) { obs.unobserve(h); obs.observe(h); } });
   }
   /* window.NUBE: PDF que viven en el almacén de la página; si de ahí no llega, se usa el archivo de siempre */
-  async function traePdf(url) { const id = (window.NUBE || {})[url]; if (id) try { const r = await fetch("/_blob/" + id); if (r.ok) return r; } catch (e) { /* sigue con el archivo */ } return fetch(url); }
+  async function traePdf(url) { const id = (window.NUBE || {})[url]; if (id) try { const r = await fetch("/_blob/" + id); if (r.ok) { r.almacen = true; return r; } } catch (e) { /* sigue con el archivo */ } return fetch(url); }
   async function abrirPdf(url, titulo, idTr) {
     trPrende(false, true); trHechas.clear(); trMal.clear(); trId = idTr || ""; trLeo("Traducción automática, página por página.");
     const mio = ++token, cont = $("paginas"); zoomV = 1; cont.classList.remove("zoom"); document.body.classList.add("vv"); $("visor").hidden = false; document.body.style.overflow = "hidden"; $("visorTitulo").textContent = titulo; $("visorEstado").textContent = "Cargando…";
@@ -2749,7 +2749,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
       const doc = await lib.getDocument({ data: await resp.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
       docVisor = doc; trMuestra(); cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }); hojasV = [];
       for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojasV.push(h); cont.append(h); }
-      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.");
+      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.") + (resp.almacen ? " · almacén" : "");
       obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; try { await dibujarHoja(doc, e.target, mio); } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
       hojasV.forEach((h) => obs.observe(h));
     } catch (err) { if (mio !== token) return; $("visorEstado").textContent = ""; cont.replaceChildren(el("div", { class: "msg" }, "No se pudo mostrar el documento aquí. ", el("a", { href: (window.NUBE || {})[url] ? "/_blob/" + window.NUBE[url] : url, target: "_blank", rel: "noopener", text: "Abrir directamente" }))); }
