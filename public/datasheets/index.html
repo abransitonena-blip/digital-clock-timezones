@@ -2749,7 +2749,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
       const doc = await lib.getDocument({ data: await resp.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
       docVisor = doc; trMuestra(); cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }); hojasV = [];
       for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojasV.push(h); cont.append(h); }
-      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.") + (resp.almacen ? " · almacén" : "");
+      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs."); if (resp.almacen) $("visorTitulo").textContent = titulo + " · desde el almacén";
       obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; try { await dibujarHoja(doc, e.target, mio); } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
       hojasV.forEach((h) => obs.observe(h));
     } catch (err) { if (mio !== token) return; $("visorEstado").textContent = ""; cont.replaceChildren(el("div", { class: "msg" }, "No se pudo mostrar el documento aquí. ", el("a", { href: (window.NUBE || {})[url] ? "/_blob/" + window.NUBE[url] : url, target: "_blank", rel: "noopener", text: "Abrir directamente" }))); }
