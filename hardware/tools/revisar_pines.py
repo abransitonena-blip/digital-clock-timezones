@@ -110,6 +110,8 @@ def _cab(txt, ref, nom):
     return eval(re.search(r'\(["\']%s["\'], ["\']%s["\'].*?(\{[^}]*\})' % (ref, nom), txt, re.S).group(1))
 cab_c, cab_p = _cab(hc, "J1", "A POTENCIA"), _cab(hp, "J4", "A CEREBRO")
 if cab_c != cab_p or sorted(cab_c.values()) != sorted(["V5", "GND", "RELE", "SWO"]): errores.append("Home: el cable cerebro-potencia no coincide pata a pata: %s / %s" % (cab_c, cab_p))
+cab_m = _cab(open(os.path.join(R, "home_potencia_mini/gen/make.py"), encoding="utf-8").read(), "J4", "A CEREBRO")
+if cab_c != cab_m: errores.append("Home: el cable cerebro-potencia mini no coincide pata a pata: %s / %s" % (cab_c, cab_m))
 mo = eval("{" + re.search(r'\("U1", "ESP32-C3-WROOM-02".*?\{(".*?)\},\n', ho, re.S).group(1) + "}")
 mc = eval("{" + re.search(r"\('U1', 'ESP32-C3-WROOM-02'.*?\{(.*?)\},\n", hc, re.S).group(1) + "}")
 if mo != mc: errores.append("Home cerebro: las patas del ESP32 no son las de la placa AP Home original (el programa AP Control Home usaría otros pines)")

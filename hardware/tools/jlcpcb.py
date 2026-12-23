@@ -59,6 +59,9 @@ CONOCIDOS = {
     # AP Electric 7R Tour / AP Home (verificadas en lcsc.com / jlcpcb.com por búsqueda, octubre 2026; ver ARQUITECTURA.md)
     ("G2RL-1A-E DC24", "Relay_SPST_Omron_G2RL-1A-E"): ("C231362", "Extended"),         # Omron, 16 A 250 VCA, bobina 24 V
     ("G2RL-1A-E-HA DC5", "Relay_SPST_Omron_G2RL-1A-E"): ("C1139035", "Extended"),      # Omron, 16 A, bobina 5 V
+    ("HF46F-G/5-HS1", "Relay_SPST_Hongfa_HF46F-G"): ("C165255", "Extended"),          # Hongfa, 10 A 250 VCA, bobina 5 V (lcsc.com, dic-2026)
+    ("HLK-2M05", "Converter_ACDC_Hi-Link_HLK-2Mxx_30x16"): ("C209909", "Extended"),   # Hi-Link 5 V 400 mA (lcsc.com, dic-2026)
+    ("ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1"): ("C2913198", "Extended"),                 # Espressif N8 (lcsc.com, dic-2026)
     ("IRM-03-5", "Converter_ACDC_MeanWell_IRM-03-xx_THT"): ("C6969425", "Extended"),   # Mean Well 5 V 600 mA
     ("LTV-814S", "SMDIP-4_W9.53mm"): ("C108051", "Extended"),                          # LTV-814S-TA1-A, entrada CA
     ("CA-IS3092W", "SOIC-16W_7.5x10.3mm_P1.27mm"): ("C2890051", "Extended"),          # Chipanalog, RS-485 aislado con fuente

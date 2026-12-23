@@ -1,4 +1,4 @@
-# AP PLC C24 rev B (EN CURSO: colocada, sin rutear)
+# AP PLC C24 rev B (CONCEPTO: ruteada, sin fabricar)
 
 Rev B del [AP PLC C24](../plc/LEEME.md) con **ESP32-S3-WROOM-1 (N8)** para quitar los límites de la rev A:
 
@@ -13,11 +13,12 @@ Rev B del [AP PLC C24](../plc/LEEME.md) con **ESP32-S3-WROOM-1 (N8)** para quita
 
 ## Estado, sin adornos
 
-- **Hecho y probado por software:** generador `gen/make.py` (esquema, placa colocada y sin choques de cortesía), mapa de pines del módulo contra el programa (`tools/revisar_pines.py`, con una prueba de que detecta un pin cambiado), **programa compilado para el ESP32-S3** (`bash tools/compilar_esp32.sh aprack_s3`; 32 % de la memoria; deja `firmware/binarios/APPLC_C24B_*.bin`), conversión del reloj PCF8563 y Modbus RTU en la PC (19 comprobaciones).
-- **Sin hacer: el ruteo.** El ruteador automático (Freerouting, 2 capas) dejó entre 3 y 9 uniones pendientes en las mejores corridas (INT, ETH_MISO, tramas de LED, GND/3V3 del módulo). La ruta asistida propia (`tools/ruta_auto.py`) cerró algunas pero **creó cortos junto al USB-C**, así que no se usó. Con 4 capas con planos internos el resultado fue peor (52 pendientes). Por eso **no hay Gerber, BOM ni CPL de la rev B** y no se ha pasado ERC/DRC.
-- **Último intento:** se quitó la interrupción de los expansores (el programa ya consulta cada 5 ms), se acercó el expansor de LED a su fila y se movieron los puntos de prueba; el ruteador bajó a **6 uniones pendientes y 17 violaciones** en la primera pasada. Sigue sin cerrar.
-- **Qué lo desatora (ideas, no probadas):** acercar al módulo los expansores y las redes largas (la interrupción INT ya se quitó), mover el RS-485 de Modbus junto al módulo en vez de arriba, y bajar a un ruteo con una capa de señal más (planos solo en 3V3/GND con 4 capas pero con estrategia de pistas en ambas caras interiores).
-- **Códigos LCSC:** el ESP32-S3-WROOM-1-N8 es C2913198 según una réplica de datos de LCSC (no confirmado en lcsc.com): falta agregarlo a `tools/jlcpcb.py` y confirmarlo antes de pedir. El reloj reutiliza los códigos ya verificados del 7R Tour rev B.
+- **Hecho y probado por software:** generador `gen/make.py` (esquema, placa sin choques de cortesía), mapa de pines del módulo contra el programa (`tools/revisar_pines.py`, con una prueba de que detecta un pin cambiado), **programa compilado para el ESP32-S3** (`bash tools/compilar_esp32.sh aprack_s3`; 32 % de la memoria; deja `firmware/binarios/APPLC_C24B_*.bin`), conversión del reloj PCF8563 y Modbus RTU en la PC (19 comprobaciones).
+- **Ruteo: cerrado** (diciembre 2026). ERC 0, DRC 0, 0 uniones pendientes, paridad 0 y pedido «sin errores» (60 tipos, 280 piezas; 21 tipos Extended, ~63 USD de cargo; o ~45 USD soldando a mano 18 piezas de patas). Archivos en `fabricacion/`.
+- **Qué lo desatoró:** no hizo falta mover piezas. Freerouting 2.1.0 terminaba el ruteo (0 pendientes en su registro) pero el archivo de sesión que guardaba salía con pistas de longitud cero y KiCad mostraba 24 uniones abiertas. Con **Freerouting 1.9.0** la sesión se importa completa: `FR=/ruta/fr1.9.0.jar bash tools/rutear_rapido.sh ap-electric/plcb AP_PLC_C24B`. Quedó un solo aviso (una vía a 0.22 mm del borde), corregido moviéndola 0.1 mm en la sesión antes de importarla; si se vuelve a rutear hay que revisar el DRC de nuevo.
+- **Sin revisar por una persona:** es ruteo automático. Antes de fabricar conviene mirar a mano los pares del Ethernet (TXP/TXN, RXP/RXN) y del USB (D+/D-), que no se rutearon como pares de impedancia controlada, y los retornos de tierra de los reguladores.
+- **Nada fabricado ni medido; sin certificación.** El Modbus RS-485 **no está aislado**.
+- **Códigos LCSC:** ESP32-S3-WROOM-1-N8 = C2913198, confirmado en lcsc.com (diciembre 2026). El reloj reutiliza los códigos ya verificados del 7R Tour rev B.
 - **Antena:** el módulo queda en el borde derecho con su antena asomada 0.75 mm fuera de la placa y una zona sin cobre bajo la antena (x ≥ 193.4 mm); sus esquinas GND (pines 1 y 40) quedan justo al lado de esa zona.
 
 ## Qué del programa ya sirve en las dos revisiones

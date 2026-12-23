@@ -15,6 +15,8 @@ python3 tools/revisar_pedido.py ap-electric/home AP_HOME | grep -E "RESULTADO|ER
 [ -d ap-electric/ao4/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/ao4 AP_RACKAO4 | grep -E "RESULTADO|ERROR"
 [ -d ap-electric/plc/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/plc AP_PLC_C24 | grep -E "RESULTADO|ERROR"
 [ -d ap-electric/home_potencia/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_potencia AP_HOME_POTENCIA | grep -E "RESULTADO|ERROR"
+[ -d ap-electric/home_potencia_mini/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_potencia_mini AP_HOME_POT_MINI | grep -E "RESULTADO|ERROR"
+[ -d ap-electric/plcb/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/plcb AP_PLC_C24B | grep -E "RESULTADO|ERROR"
 [ -d ap-electric/home_cerebro/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/home_cerebro AP_HOME_CEREBRO | grep -E "RESULTADO|ERROR"
 [ -d ap-electric/in16/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/in16 AP_IN16 | grep -E "RESULTADO|ERROR"
 [ -d ap-electric/ai8/fabricacion/jlcpcb ] && python3 tools/revisar_pedido.py ap-electric/ai8 AP_AI8 | grep -E "RESULTADO|ERROR"

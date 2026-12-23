@@ -342,18 +342,18 @@ NETCLASS = {"Potencia": (1.5, 0.3, ["VIN_RAW"]),
 PRE = []
 SIN_COBRE = [[(193.4, 56.0), (199.7, 56.0), (199.7, 80.0), (193.4, 80.0)]]       # antena del ESP32
 SILK = [
-    ("AP ELECTRIC INDUSTRIAL  AP PLC C24  rev A", 72.0, 49.0, 1.3, "F"),
+    ("AP ELECTRIC INDUSTRIAL  AP PLC C24  rev B", 102.0, 71.0, 1.3, "F"),
     ("+V  0V", 66.0, 1.6, 0.8, "F"),
     ("I1-I12 COM", 6.0, 2.0, 0.8, "F"),
     ("ENTRA", 100.0, 90.5, 0.8, "F"), ("SIGUE", 115.0, 90.5, 0.8, "F"),
     ("RUN/STOP", 153.0, 90.0, 0.8, "F"), ("RUN FALLA COM NET U1-U4", 135.0, 47.0, 0.8, "F"),
     ("ETHERNET", 186.0, 48.0, 0.8, "F"),
-    ("AP ELECTRIC AP PLC C24 rev A - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. Red solo con contactor. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
+    ("AP ELECTRIC AP PLC C24 rev B - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. Red solo con contactor. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
 ]
-FLAGS = [("GND", 96.52, 20.32), ("VIN_RAW", 20.32, 20.32), ("V24", 35.56, 20.32), ("V5", 50.8, 20.32), ("3V3", 66.04, 20.32), ("COMI", 81.28, 20.32)]
-NOTES = [(150.0, 15.0, "AP Electric Industrial · AP PLC C24 rev A (CONCEPTO): 12 x NCV8406A, 3 x 74HCT125, 5 x TCA9554 (0x20-0x24),\n"
+FLAGS = [("GND", 96.52, 20.32), ("VIN_RAW", 20.32, 20.32), ("V24", 35.56, 20.32), ("V5", 50.8, 20.32), ("3V3", 66.04, 20.32), ("COMI", 81.28, 20.32), ("VRTC", 111.76, 20.32)]
+NOTES = [(150.0, 15.0, "AP Electric Industrial · AP PLC C24 rev B (CONCEPTO): 12 x NCV8406A, 3 x 74HCT125, 5 x TCA9554 (0x20-0x24),\n"
                        "12 entradas de 12-30 V LTV-217, W5500 + RJ45 (Ethernet), SP3485 + 2 x JST XH4 (AP LINK), ESP32-C3. Sin red de CA.")]
-TITLE = "AP Electric Industrial · AP PLC C24 rev A - 12 entradas, 12 salidas protegidas, Ethernet y AP LINK (CONCEPTO)"
+TITLE = "AP Electric Industrial · AP PLC C24 rev B - 12 entradas, 12 salidas protegidas, Ethernet y AP LINK (CONCEPTO)"
 SUBTITLES = ["Placa de 2 capas, 2 oz (JLCPCB)", "Estado: concepto. Límites del producto por determinar por ensayo"]
 COMPANY = "PCB 200 x 100 mm, 2 capas, 2 oz"
 COSTURA = 5.0

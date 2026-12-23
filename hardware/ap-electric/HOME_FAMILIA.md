@@ -21,8 +21,9 @@ Para que Home sea **fácil y no se vea monstruoso**, la placa de una pieza se se
 |---|---|---|---|
 | [AP Home CEREBRO](home_cerebro/LEEME.md) | ESP32-C3 (Wi-Fi/BLE), 3.3 V, botón, LED. **Solo baja tensión**: puede ir fuera de la caja metálica | 42 × 56 mm | ERC 0 · DRC 0 · pedido sin errores |
 | [AP Home POTENCIA](home_potencia/LEEME.md) | Los 127 V: relé, fuente aislada, fusible, varistor, entrada de apagador | 55 × 68 mm | ERC 0 · DRC 0 · pedido sin errores |
+| [AP Home POTENCIA MINI](home_potencia_mini/LEEME.md) | Lo mismo con relé angosto y fuente corta; usa el mismo cerebro y cable | **45 × 44 mm** | ERC 0 · DRC 0 · pedido sin errores |
 
-La placa de una pieza (55 × 80 mm) se queda como referencia. **Aviso honesto:** la suma de las dos placas es mayor que la original; lo que se gana es que el cerebro (lo que se ve) va aparte y la parte de red baja de 80 a 68 mm. Para una pieza que de verdad quepa en la chalupa hace falta otra fuente y otro relé más chicos (no hecho). Industrial (AP Rack, AP PLC) **no cambia**.
+La placa de una pieza (55 × 80 mm) se queda como referencia. **Aviso honesto:** la suma de las dos placas es mayor que la original; lo que se gana es que el cerebro (lo que se ve) va aparte y la parte de red baja de 80 a 68 mm. La versión MINI baja la parte de red a 45 × 44 mm y unos 21 mm de alto contando la placa; **no se ha comprobado que quepa en una chalupa** con sus cables y el apagador. Industrial (AP Rack, AP PLC) **no cambia**.
 
 ## Qué se mejoró en el programa
 

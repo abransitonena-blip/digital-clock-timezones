@@ -51,7 +51,7 @@ Modbus TCP **no tiene autenticación ni cifrado**: usar en una red de planta ais
 
 Programas de ejemplo (arranque con sello, intermitente, retardos, contador, aviso de módulo perdido): [PLC_C24_EJEMPLOS.md](PLC_C24_EJEMPLOS.md).
 
-**Rev B en curso** (ESP32-S3: mide la tensión, reloj con pila, segundo RS-485 para Modbus RTU): placa colocada y programa compilado, **sin rutear todavía**; ver [plcb/LEEME.md](plcb/LEEME.md).
+**Rev B** (ESP32-S3: mide la tensión, reloj con pila, segundo RS-485 para Modbus RTU): placa **ruteada** (ERC 0, DRC 0, pedido sin errores) y programa compilado; sin fabricar ni medir; ver [plcb/LEEME.md](plcb/LEEME.md).
 
 ## Qué falta antes de ofrecerlo
 
