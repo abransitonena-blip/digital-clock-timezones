@@ -271,27 +271,33 @@ def estado():
     fila("Sin foto real", [e for e in p if not e.get("credito") and not e.get("foto")]); fila("Sin dibujo de patas", [e for e in p if not e.get("diagrama")]); fila("Sin guía para medir", [e for e in p if not e.get("medir")])
 
 # ---------- armar el Artifact ----------
+MINIS = (14, 60)  # fotos en la primera parte y en cada una de las demás
 def paquete():
     """Catálogo e índice para el Artifact, y los archivos que necesita."""
     c, *_ = lee(); env = json.load(open(ENVIADO)) if os.path.exists(ENVIADO) else {}
-    for e in c:
+    minis = [{}]  # fotos de portada aparte, en el orden de la lista: el catálogo abre sin esperarlas
+    orden = lambda e: (e.get("categoria") == "Equipo", [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", e["parte"].lower())])
+    for e in sorted(c, key=orden):
         if e.get("traduccion") and e.get("archivo") != e["traduccion"]: e["archivo"] = None  # el original queda en el repositorio
         p = e.get("imagen")
-        if p and e.get("credito") and p not in env: e["imagen"] = f"data:image/{'png' if p.endswith('.png') else 'jpeg'};base64," + base64.b64encode(open(ruta(p), "rb").read()).decode()
+        if p and e.get("credito") and p not in env:
+            if len(minis[-1]) >= MINIS[min(len(minis), len(MINIS)) - 1]: minis.append({})
+            minis[-1][e["id"]] = f"data:image/{'png' if p.endswith('.png') else 'jpeg'};base64," + base64.b64encode(open(ruta(p), "rb").read()).decode(); e["imagen"] = None; e["mini"] = len(minis)
     txt = json.dumps(c, ensure_ascii=False, separators=(",", ":")); h = open(ruta("index.html"), encoding="utf8").read()
     head = h[h.index("<head>") + 6:h.index("</head>")]; b = h[h.index("<body"):h.index("</body>")]; b = b[b.index(">") + 1:]
     head = re.sub(r'<meta charset[^>]*>|<meta name="viewport"[^>]*>|<link rel="manifest"[^>]*>|<meta name="theme-color"[^>]*>', "", head)
     html = re.sub(r'<script src="catalog\.js[^"]*"></script>\s*', "", head + b).strip() + "\n"
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
     if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
-    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env
+    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"minis-{n}.json": json.dumps(m) for n, m in enumerate(minis, 1) if m}
 
 def armar(sal):
     import pymupdf
-    pymupdf.TOOLS.mupdf_display_errors(False); txt, html, usa, env = paquete()
+    pymupdf.TOOLS.mupdf_display_errors(False); txt, html, usa, env, minis = paquete()
     if os.path.isdir(sal) and os.listdir(sal): sys.exit(f"{sal} no está vacía: usa una carpeta nueva")
     os.makedirs(sal, exist_ok=True); open(os.path.join(sal, "catalog.json"), "w").write(txt); open(os.path.join(sal, "index.html"), "w").write(html)
-    envio = {"catalog.json": "catalog.json"}; peso = 0
+    for n, t in minis.items(): open(os.path.join(sal, n), "w").write(t)
+    envio = {"catalog.json": "catalog.json", **{n: n for n in minis}}; peso = 0
     for p, s in usa.items():
         if env.get(p) == s: continue
         d = os.path.join(sal, p); os.makedirs(os.path.dirname(d), exist_ok=True); shutil.copy(ruta(p), d)
@@ -302,18 +308,18 @@ def armar(sal):
     for p in env: 
         if p not in usa: envio[p] = None
     json.dump(envio, open(sal.rstrip("/") + ".files.json", "w"), indent=0); tot = sum(os.path.getsize(ruta(p)) for p in usa) / 1048576
-    print(f"{sum(v is not None for v in envio.values())} archivos por enviar ({peso:.1f} MB), {sum(v is None for v in envio.values())} por quitar; total {len(usa) + 2} archivos, {tot:.0f} MB antes de comprimir")
-    if len(usa) + 2 > MAX_ARCH or tot > MAX_MB * 1.06: print("AVISO: cerca o por encima del límite del Artifact; traduce más piezas (quita originales) o usa GitHub Pages")
+    print(f"{sum(v is not None for v in envio.values())} archivos por enviar ({peso:.1f} MB), {sum(v is None for v in envio.values())} por quitar; total {len(usa) + 2 + len(minis)} archivos, {tot:.0f} MB antes de comprimir")
+    if len(usa) + 2 + len(minis) > MAX_ARCH or tot > MAX_MB * 1.06: print("AVISO: cerca o por encima del límite del Artifact; traduce más piezas (quita originales) o usa GitHub Pages")
     # cada envío cabe en el límite; lo que se quita y el catálogo van en el primero
-    partes = [{k: v for k, v in envio.items() if v is None or k == "catalog.json"}]; lleva = os.path.getsize(os.path.join(sal, "catalog.json")) / 1e6
-    for k in sorted((k for k, v in envio.items() if v and k != "catalog.json"), key=lambda k: k in env):  # primero lo nuevo
+    partes = [{k: v for k, v in envio.items() if v is None or k == "catalog.json" or k in minis}]; lleva = sum(os.path.getsize(os.path.join(sal, k)) for k in ["catalog.json", *minis]) / 1e6
+    for k in sorted((k for k, v in envio.items() if v and k != "catalog.json" and k not in minis), key=lambda k: k in env):  # primero lo nuevo
         m = os.path.getsize(os.path.join(sal, k)) / 1e6
         if lleva + m > ENVIO_MB or len(partes[-1]) >= ENVIO_ARCH: partes.append({}); lleva = 0
         partes[-1][k] = k; lleva += m
     for n, q in enumerate(partes, 1): print(f"\nENVÍO {n} de {len(partes)}:\n" + json.dumps(q))
 
 def armado(_):
-    _, _, usa, _ = paquete(); json.dump(usa, open(ENVIADO, "w"), indent=0); print(len(usa), "archivos anotados como enviados")
+    _, _, usa, *_ = paquete(); json.dump(usa, open(ENVIADO, "w"), indent=0); print(len(usa), "archivos anotados como enviados")
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]

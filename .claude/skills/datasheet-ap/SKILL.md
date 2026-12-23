@@ -22,7 +22,7 @@ Los trozos de frase no se guardan en la memoria de traducción, porque en otra h
 ## Actualizar
 1. `revisar` debe decir «Todo en orden». GitHub lo repite en cada cambio.
 2. Si cambia `index.html`, pruébalo en Chromium a 390 px de ancho.
-3. `armar CARPETA_NUEVA` copia solo lo que cambió y escribe `CARPETA_NUEVA.files.json`, el mapa para el Artifact, e imprime cada envío ya dividido (dirección en `herramientas/artifact.txt`). Después de actualizarlo, `armado CARPETA_NUEVA`.
+3. `armar CARPETA_NUEVA` copia solo lo que cambió y escribe `CARPETA_NUEVA.files.json`, el mapa para el Artifact, e imprime cada envío ya dividido (dirección en `herramientas/artifact.txt`). Después de actualizarlo, `armado CARPETA_NUEVA`. Las fotos de portada van aparte en `minis-N.json` (por orden de lista): envíalas junto con `catalog.json` e `index.html`, o la app sale sin fotos. En la página, busca con `porId`/`base()` y cambia fotos con `ponFoto`, nunca sobre una copia.
 4. Commit y push a la rama de trabajo.
 
 `estado` lista lo que falta: traducciones, fotos, dibujos y guías.
