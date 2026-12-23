@@ -69,5 +69,6 @@ def escena():
 
 
 if __name__ == "__main__":
-    a = piezas(); b = placas(); c = escena()
-    print("listo: %d piezas (3MF/OBJ/FBX), %d placas (FBX/.blend) y la escena con %d piezas" % (a, b, c))
+    partes = {"piezas": piezas, "placas": placas, "escena": escena}
+    for p in [x for x in sys.argv[1:] if x in partes] or list(partes):      # se pueden correr por separado y a la vez
+        print("listo: %s (%d)" % (p, partes[p]()))
