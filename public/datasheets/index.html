@@ -225,6 +225,9 @@
   #paginas .hoja { position: relative; container-type: inline-size; } .capa { position: absolute; inset: 0; overflow: hidden; font-family: Arial, Helvetica, sans-serif; } .capa div { position: absolute; line-height: 1.17; overflow-wrap: break-word; } .capa .un { white-space: nowrap; } #paginas:not(.enes) .capa, #paginas:not(.enes) .trtx { display: none; }
   .trtx { width: 100%; max-width: 900px; background: var(--panel); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; } .trtx h3, .trtx p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; } .trtx small { color: var(--suave); } .trtb { overflow-x: auto; } .trtb table { border-collapse: collapse; width: 100%; font-size: .86rem; } .trtb td, .trtb th { border: 1px solid var(--linea); padding: 5px 8px; text-align: left; vertical-align: top; } .trtb th { background: var(--hielo); }
   #trBar { display: flex; align-items: center; gap: 12px; padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); } #trBar { position: relative; } #trBtn, #trTodo { flex: none; min-height: 46px; } #trEst { flex: 1; min-width: 0; } #trAv { position: absolute; inset: 0 0 auto; width: 100%; height: 3px; border: 0; appearance: none; background: transparent; } #trAv::-webkit-progress-bar { background: transparent; } #trAv::-webkit-progress-value { background: var(--placa); } #trAv::-moz-progress-bar { background: var(--placa); } #trEst { font-size: .84rem; color: var(--suave); line-height: 1.35; }
+  #vBus { border-bottom: 1px solid var(--linea); padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); display: grid; gap: 8px; } #vBus[hidden] { display: none; } #vBus .f1 { display: flex; gap: 6px; } #vBus input { flex: 1; min-width: 0; min-height: 44px; } #vBus #vPag { flex: 0 0 76px; text-align: center; } #vBus button { min-height: 44px; flex: none; }
+  #vBus .f2 { display: flex; gap: 6px; overflow-x: auto; } #vBus .f2 button { border-radius: 999px; font-size: .86rem; padding: 6px 12px; min-height: 40px; } #vCta { flex: 1; min-width: 0; align-self: center; margin: 0; font-size: .84rem; color: var(--suave); min-height: 1.3em; }
+  .vmk { position: absolute; background: rgba(255, 193, 7, .42); border-radius: 2px; pointer-events: none; z-index: 2; } .vmk.es { background: rgba(255, 120, 0, .5); outline: 2px solid #d35400; }
   /* hoja del equipo */
   #hojaDetalle:has(.hpag) > .dh { display: none; } #hojaDetalle:has(.hpag) > .dc { padding: 0 0 60px; } .herr:has(.hpag) { gap: 0; }
   .hbar { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--linea); padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .hbar button { justify-content: center; }
@@ -351,7 +354,7 @@
   #paginas.zoom { align-items: flex-start; }
   #paginas.zoom .hoja { max-width: none; flex-shrink: 0; }
   @media (max-width: 600px) { .lema { display: none; } .cifras { display: flex; gap: 14px; flex-wrap: nowrap; } .cifras > div { min-width: 0; } .cifras span { font-size: .6rem; } .cabeza { padding-block: 10px; } .logoh img { max-height: 64px; width: auto; } }
-  @media (max-width: 600px) { #visor header { flex-wrap: wrap; } #visorTitulo { order: 5; flex-basis: 100%; white-space: normal; font-size: .9rem; } #visorEstado { flex: 1; text-align: right; } }
+  @media (max-width: 600px) { #visor header { flex-wrap: wrap; } #visorTitulo { order: 5; white-space: normal; font-size: .9rem; } #visorEstado { order: 6; } #visorCerrar { margin-right: auto; } #visorTitulo { flex: 1 1 60%; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .pasos{padding-left:1.2em;margin:.4em 0;line-height:1.5}.figm{margin:.5em 0;padding:.4em;border:1px solid var(--linea,#ccc);border-radius:10px;background:var(--panel,#fff)}.lect{font-size:.85em;opacity:.85;margin:.2em 0 .6em}.pasos li{margin:.5em 0}
 #imprimible{display:none}
@@ -407,7 +410,9 @@
 
 <div id="detalle" hidden><div class="hoja" id="hojaDetalle" role="dialog" aria-modal="true" aria-label="Detalle del componente"></div></div>
 <div id="visor" hidden>
-  <header><button type="button" id="visorCerrar">✕ Cerrar</button><span id="visorTitulo"></span><span id="visorEstado"></span><button type="button" class="z" id="zMenos" aria-label="Alejar">−</button><button type="button" class="z" id="zMas" aria-label="Acercar">＋</button></header>
+  <header><button type="button" id="visorCerrar">✕ Cerrar</button><span id="visorTitulo"></span><span id="visorEstado"></span><button type="button" id="vLupa" aria-pressed="false" aria-controls="vBus">Buscar</button><button type="button" class="z" id="zMenos" aria-label="Alejar">−</button><button type="button" class="z" id="zMas" aria-label="Acercar">＋</button></header>
+  <div id="vBus" hidden><div class="f1"><input type="search" id="vQ" placeholder="Palabra, pata o valor" aria-label="Buscar en el documento" maxlength="60" autocomplete="off"><button type="button" id="vAnt" aria-label="Resultado anterior">↑</button><button type="button" id="vSig" aria-label="Resultado siguiente">↓</button></div>
+    <div class="f2" id="vIr" role="group" aria-label="Ir a una parte de la hoja"></div><div class="f1"><p id="vCta" role="status"></p><input type="text" inputmode="numeric" id="vPag" placeholder="Pág." aria-label="Ir a la página" maxlength="4"><button type="button" id="vVe">Ir</button><button type="button" id="vGua">Guardar</button></div></div>
   <div id="paginas"></div>
   <div id="trBar" hidden><button type="button" class="pri" id="trBtn" aria-pressed="false"></button><span id="trEst" role="status"></span><button type="button" id="trTodo" hidden>Todo</button><progress id="trAv" max="1" value="0" aria-label="Páginas traducidas" hidden></progress></div>
 </div>
@@ -1812,8 +1817,10 @@ window.CATALOGO = window.CATALOGO || [];
         render(); aviso("Recuperado: " + iv.length + " piezas, " + rp.length + " reparaciones y " + ex.length + " equipos"); abrirHerr(respaldo.vuelve);
       } catch (e) { est.textContent = e && (e.name === "SyntaxError" || e.message === "otro") ? "Ese archivo no es un respaldo de DATASHEET AP." : falloGuardar(e); }
     });
-    return el("section", { class: "sec nota" }, el("h4", { text: "Respaldo" }), el("p", { class: "hayuda", text: (nube.db ? "Tu cajón y tu bitácora se guardan en la nube de esta página y salen en cualquier aparato donde entres con tu cuenta. Guarda también un respaldo de vez en cuando." : "Tu cajón y tu bitácora viven solo en este navegador. Si borras sus datos o cambias de teléfono, se pierden: guarda un respaldo de vez en cuando. Con ese archivo también los pasas a otro aparato.") + " Al recuperar, lo del archivo reemplaza a lo que tenga el mismo registro." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Guardar respaldo", onclick: baja }), el("button", { type: "button", text: "Recuperar respaldo", onclick: () => sube.click() })), sube, est);
+    return el("section", { class: "sec nota" }, el("h4", { text: "Respaldo" }), el("p", { class: "hayuda", text: (nube.db ? "Tu cajón y tu bitácora se guardan en la nube de esta página y salen en cualquier aparato donde entres con tu cuenta. Guarda también un respaldo de vez en cuando." : "Tu cajón y tu bitácora viven solo en este navegador. Si borras sus datos o cambias de teléfono, se pierden: guarda un respaldo de vez en cuando. Con ese archivo también los pasas a otro aparato.") + " Al recuperar, lo del archivo reemplaza a lo que tenga el mismo registro." }), el("div", { class: "racc" }, el("button", { type: "button", text: "Guardar respaldo", onclick: baja }), el("button", { type: "button", text: "Recuperar respaldo", onclick: () => sube.click() })), sube, est, medidor());
   }
+  function medidor() { /* cuánto queda del almacén de la página; solo donde existe */
+    const d = el("div", {}); if (nube.assets && nube.assets.list) nube.assets.list().then((r) => { const u = r && r.usage, by = u && (u.bytes ?? u.sizeBytes), mx = u && (u.maxBytes ?? u.max_bytes); if (!(by >= 0) || !(mx > 0)) return; const mb = (n) => Math.round(n / 1048576).toLocaleString("es-MX"); d.append(el("p", { class: "hayuda", text: "Almacén: " + mb(by) + " de " + mb(mx) + " MB usados entre hojas de datos y fotos. Quedan " + mb(mx - by) + " MB." }), el("progress", { max: String(mx), value: String(by), "aria-label": "Almacén usado", style: "width:100%" })); }).catch(() => {}); return d; }
 
   /* ---------- reemplazos: valores de las hojas de datos ----------
      [id, familia, tensión V, corriente A, RDS(on) mΩ, encapsulado, orden de patas, nivel lógico (4,5–5 V), VGS máx.] */
@@ -2722,7 +2729,7 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
   /* ---------- visor PDF ---------- */
   const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
   function cargarPdfJs() { if (!pdfjsP) pdfjsP = new Promise((ok, fallo) => { const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js"; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); }; s.onerror = () => { pdfjsP = null; fallo(new Error("lector")); }; document.head.append(s); }); return pdfjsP; }
-  function cerrarVisor() { token++; if (obs) { obs.disconnect(); obs = null; } if (docVisor) { try { docVisor.destroy(); } catch (e) {} docVisor = null; } $("paginas").replaceChildren(); trPrende(false, true); trId = ""; trMuestra(); $("visor").hidden = true; document.body.classList.remove("vv"); document.body.style.overflow = $("detalle").hidden ? "" : "hidden"; }
+  function cerrarVisor() { token++; buLimpia(); if (obs) { obs.disconnect(); obs = null; } if (docVisor) { try { docVisor.destroy(); } catch (e) {} docVisor = null; } $("paginas").replaceChildren(); trPrende(false, true); trId = ""; trMuestra(); $("visor").hidden = true; document.body.classList.remove("vv"); document.body.style.overflow = $("detalle").hidden ? "" : "hidden"; }
   let zoomV = 1, hojasV = [];
   async function dibujarHoja(doc, e, mio) {
     const n = +e.dataset.n; const pg = await doc.getPage(n); if (mio !== token) return;
@@ -2731,25 +2738,55 @@ Audio|Sensibilidad|sensibilidad de ganancia,ganancia,ganancia (gain)|Cuánta se�
     if (b.width * esc * b.height * esc > 14e6) esc = Math.sqrt(14e6 / (b.width * b.height));
     const vp = pg.getViewport({ scale: esc }), cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
     await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; if (mio !== token) return;
-    e.style.aspectRatio = vp.width + " / " + vp.height; e.replaceChildren(cv); if (trOn && trHechas.has(n)) trPon(e); if (trOn) trVe(); $("visorEstado").textContent = "Pág. " + n + "/" + doc.numPages + " · " + Math.round(zoomV * 100) + " %";
+    e.style.aspectRatio = vp.width + " / " + vp.height; e.replaceChildren(cv); buMarca(e); if (trOn && trHechas.has(n)) trPon(e); if (trOn) trVe(); $("visorEstado").textContent = "Pág. " + n + "/" + doc.numPages + " · " + Math.round(zoomV * 100) + " %";
   }
+  /* ---------- buscar dentro del documento ---------- */
+  const BU_IR = [["Patas", ["funciones de las patas", "funcion de las patas", "configuracion de pines", "funciones de los pines", "descripcion de pines", "patas", "terminales", "pin configuration", "pin functions", "pin description", "pinout", "pin assignment", "pinning", "引脚", "管脚"]], ["Límites", ["valores maximos absolutos", "limites maximos", "maximos absolutos", "valores limite", "absolute maximum", "maximum ratings", "limiting values", "极限参数", "绝对最大"]], ["Eléctricas", ["caracteristicas electricas", "electrical characteristics", "电气特性", "电特性", "电气参数"]], ["Circuito típico", ["aplicacion tipica", "circuito tipico", "circuito de aplicacion", "aplicaciones tipicas", "typical application", "application circuit", "test circuit", "典型应用", "应用电路"]], ["Medidas", ["dimensiones", "medidas del encapsulado", "contorno del encapsulado", "package outline", "package dimension", "mechanical data", "mechanical dimension", "package information", "封装"]]];
+  let buTx = null, buR = [], buI = -1, buN = 0, buTit = "", buDat = null;
+  function buLimpia() { buN++; buTx = null; buR = []; buI = -1; buDat = null; $("vBus").hidden = true; $("vLupa").setAttribute("aria-pressed", "false"); $("vQ").value = $("vPag").value = $("vCta").textContent = ""; }
+  /* texto de cada página con el lugar de cada pedazo; quita acentos letra por letra para no mover posiciones */
+  function buLee() {
+    if (buTx) return buTx; const doc = docVisor; return (buTx = (async () => { const P = [];
+      for (let n = 1; n <= doc.numPages; n++) { const pg = await doc.getPage(n), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent(); let t = ""; const it = [];
+        tc.items.forEach((x) => { if (!x.str) { if (x.hasEOL) t += " "; return; } const m = window.pdfjsLib.Util.transform(vp.transform, x.transform), al = Math.hypot(m[2], m[3]) || 8; it.push({ a: t.length, n: x.str.length, x: m[4] / vp.width, y: (m[5] - al * 0.85) / vp.height, w: x.width / vp.width, h: al * 1.1 / vp.height, al, gira: Math.abs(m[1]) > Math.abs(m[0]) }); t += [...Array(x.str.length).keys()].map((i) => (llano(x.str[i]) || " ")[0]).join("") + (x.hasEOL ? " " : ""); });
+        P.push({ n, t, it }); if (n % 12 === 0) await new Promise((ok) => setTimeout(ok)); } return P; })());
+  }
+  function buCajas(p, a, b) { return p.it.filter((i) => i.a < b && i.a + i.n > a).map((i) => { const u = Math.max(0, a - i.a) / i.n, v = Math.min(i.n, b - i.a) / i.n; return i.gira ? { x: i.x - i.h, y: i.y, w: i.h, h: i.h, al: i.al } : { x: i.x + i.w * u, y: i.y, w: i.w * (v - u), h: i.h, al: i.al }; }); }
+  async function busEnDoc(frases, titulos, nombre) {
+    const mio = ++buN, cta = $("vCta"); if (!docVisor) return; cta.textContent = "Buscando…"; let P; try { P = await buLee(); } catch (e) { if (mio === buN) cta.textContent = "No se pudo leer el texto de este documento."; return; } if (mio !== buN) return;
+    let R = []; P.forEach((p) => frases.forEach((f) => { const re = new RegExp(f.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*"), "g"); let m; while ((m = re.exec(p.t)) && R.length < 3000) { if (!m[0]) break; const c = buCajas(p, m.index, m.index + m[0].length); if (c.length && !R.some((q) => q.n === p.n && q.a <= m.index && q.b >= m.index + m[0].length)) R.push({ n: p.n, a: m.index, b: m.index + m[0].length, c, al: Math.max(...c.map((k) => k.al)) }); } }));
+    R.sort((x, y) => x.n - y.n || x.a - y.a); if (titulos && R.length) { const indice = new Set(P.filter((p) => (p.t.match(/\.{5,}|(\. ){5,}/g) || []).length > 3).map((p) => p.n)), S = R.filter((x) => !indice.has(x.n)), mx = Math.max(...(S.length ? S : R).map((x) => x.al)); R = (S.length ? S : R).filter((x) => x.al >= mx * 0.85).slice(0, 12); }
+    buR = R; buI = -1; hojasV.forEach(buMarca); if (!R.length) { cta.textContent = P.some((p) => p.t.trim().length > 20) ? (titulos ? "No encontré esa parte por su título. Prueba escribiendo una palabra." : "No aparece «" + nombre + "».") : "Las páginas de este documento son imágenes: no hay texto para buscar."; return; } buVe(0);
+  }
+  function buVe(i) {
+    if (!buR.length) return; buI = (i + buR.length) % buR.length; const r = buR[buI], e = hojasV[r.n - 1], cont = $("paginas"); hojasV.forEach(buMarca); $("vCta").textContent = (buI + 1) + " de " + buR.length + " · pág. " + r.n;
+    const c = r.c[0], b = e.getBoundingClientRect(), k = cont.getBoundingClientRect(); cont.scrollTo({ top: cont.scrollTop + b.top - k.top + b.height * c.y - cont.clientHeight * 0.3, left: cont.scrollLeft + b.left - k.left + b.width * (c.x + c.w / 2) - cont.clientWidth / 2 });
+  }
+  function buMarca(e) { e.querySelectorAll(".vmk").forEach((x) => x.remove()); buR.forEach((r, i) => { if (r.n === +e.dataset.n) r.c.forEach((c) => { const d = el("div", { class: "vmk" + (i === buI ? " es" : "") }); d.style.cssText = "left:" + c.x * 100 + "%;top:" + c.y * 100 + "%;width:" + c.w * 100 + "%;height:" + c.h * 100 + "%"; e.append(d); }); }); }
+  { let t = 0, ult = ""; const q = $("vQ"), va = () => { clearTimeout(t); const v = llano(q.value).trim(); ult = v; if (v.length < 2 && !/[^\x00-\x7f]/.test(v)) { buN++; buR = []; hojasV.forEach(buMarca); $("vCta").textContent = v ? "Escribe al menos dos letras." : ""; return; } busEnDoc([v], false, q.value.trim()); };
+    const paso = (d) => { if (llano(q.value).trim() !== ult && q.value.trim()) va(); else buVe(buI + d); };
+    q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(va, 350); }); q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); paso(e.shiftKey ? -1 : 1); } });
+    $("vSig").onclick = () => paso(1); $("vAnt").onclick = () => paso(-1); $("vLupa").onclick = () => { const b = $("vBus"); b.hidden = !b.hidden; $("vLupa").setAttribute("aria-pressed", String(!b.hidden)); if (!b.hidden) q.focus(); };
+    BU_IR.forEach(([n, f]) => $("vIr").append(el("button", { type: "button", text: n, onclick: () => { clearTimeout(t); q.value = ult = ""; busEnDoc(f, true, n); } })));
+    const ir = () => { const n = parseInt($("vPag").value, 10), h = hojasV[n - 1]; if (!h) { $("vCta").textContent = "Este documento tiene " + hojasV.length + " páginas."; return; } h.scrollIntoView({ block: "start" }); $("vCta").textContent = "Página " + n; }; $("vVe").onclick = ir; $("vPag").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ir(); } });
+    $("vGua").onclick = async () => { if (!buDat) return; $("vGua").disabled = true; await entrega(nomArch(buTit) + ".pdf", buDat, $("vCta")); $("vGua").disabled = false; }; }
   function cambiarZoom(z, mio) {
     zoomV = Math.max(1, Math.min(4, z)); const cont = $("paginas"); cont.classList.toggle("zoom", zoomV > 1);
     hojasV.forEach((h) => { h.style.width = zoomV > 1 ? zoomV * 100 + "%" : ""; delete h.dataset.hecha; h.replaceChildren(); if (obs) { obs.unobserve(h); obs.observe(h); } });
   }
   /* window.NUBE: PDF que viven en el almacén de la página; si de ahí no llega, se usa el archivo de siempre */
-  async function traePdf(url) { const id = (window.NUBE || {})[url]; if (id) try { const r = await fetch("/_blob/" + id); if (r.ok) { r.almacen = true; return r; } } catch (e) { /* sigue con el archivo */ } return fetch(url); }
+  async function traePdf(url) { const id = (window.NUBE || {})[url]; if (id) try { const r = await fetch("/_blob/" + id); if (r.ok) return r; } catch (e) { /* sigue con el archivo */ } return fetch(url); }
   async function abrirPdf(url, titulo, idTr) {
-    trPrende(false, true); trHechas.clear(); trMal.clear(); trId = idTr || ""; trLeo("Traducción automática, página por página.");
+    buLimpia(); trPrende(false, true); trHechas.clear(); trMal.clear(); trId = idTr || ""; trLeo("Traducción automática, página por página.");
     const mio = ++token, cont = $("paginas"); zoomV = 1; cont.classList.remove("zoom"); document.body.classList.add("vv"); $("visor").hidden = false; document.body.style.overflow = "hidden"; $("visorTitulo").textContent = titulo; $("visorEstado").textContent = "Cargando…";
     cont.replaceChildren(el("div", { class: "msg", text: "Cargando el documento…" })); cont.scrollTop = 0;
     $("zMas").onclick = () => cambiarZoom(zoomV + 0.5, mio); $("zMenos").onclick = () => cambiarZoom(zoomV - 0.5, mio);
     try {
       const [lib, resp] = await Promise.all([cargarPdfJs(), traePdf(url)]); if (!resp.ok) throw new Error("HTTP " + resp.status);
-      const doc = await lib.getDocument({ data: await resp.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
-      docVisor = doc; trMuestra(); cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }); hojasV = [];
+      const dat = await resp.blob(), doc = await lib.getDocument({ data: await dat.arrayBuffer(), isEvalSupported: false }).promise; if (mio !== token) { doc.destroy(); return; }
+      docVisor = doc; buDat = new Blob([dat], { type: "application/pdf" }); buTit = titulo; trMuestra(); cont.replaceChildren(); const total = doc.numPages, v1 = (await doc.getPage(1)).getViewport({ scale: 1 }); hojasV = [];
       for (let n = 1; n <= total; n++) { const h = el("div", { class: "hoja" }); h.dataset.n = n; h.style.aspectRatio = v1.width + " / " + v1.height; hojasV.push(h); cont.append(h); }
-      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs."); if (resp.almacen) $("visorTitulo").textContent = titulo + " · desde el almacén";
+      $("visorEstado").textContent = total + (total === 1 ? " pág." : " págs.");
       obs = new IntersectionObserver((es) => es.forEach(async (e) => { if (!e.isIntersecting || e.target.dataset.hecha) return; e.target.dataset.hecha = "1"; try { await dibujarHoja(doc, e.target, mio); } catch (err) { /* cerrado */ } }), { root: cont, rootMargin: "800px 0px" });
       hojasV.forEach((h) => obs.observe(h));
     } catch (err) { if (mio !== token) return; $("visorEstado").textContent = ""; cont.replaceChildren(el("div", { class: "msg" }, "No se pudo mostrar el documento aquí. ", el("a", { href: (window.NUBE || {})[url] ? "/_blob/" + window.NUBE[url] : url, target: "_blank", rel: "noopener", text: "Abrir directamente" }))); }

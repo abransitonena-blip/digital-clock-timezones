@@ -298,7 +298,7 @@ def nubado(sal, lista):
     m = json.load(open(os.path.join(sal, "mapa.json"))); nb = lee_nube(); n = 0
     for a in json.load(open(lista))["assets"]:
         v = m.get(a["sha256"])
-        if v: nb[v[0]] = {"id": a["opaque_id"], "sha": v[1]}; n += 1
+        if v: nb[v[0]] = {"id": a["opaque_id"], "sha": v[1], "solo": True}; n += 1
     json.dump(dict(sorted(nb.items())), open(NUBE, "w"), indent=0); print(n, "anotados;", len(nb), "en el almacén")
 
 def paquete():

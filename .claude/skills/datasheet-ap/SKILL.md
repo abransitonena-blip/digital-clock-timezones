@@ -93,4 +93,4 @@ La página admite 256 MB y 511 archivos; sus assets, 1 GB y 5,000 (ahí también
 
 1. `biblioteca.py nube CARPETA` prepara los que faltan, aligerados sin pérdida y en grupos. Sube cada grupo con `upload_asset`.
 2. Guarda la respuesta de `list_assets` en un JSON y corre `biblioteca.py nubado CARPETA LISTA.json`.
-3. Actualiza la página. Solo cuando la persona confirme que un PDF del almacén le abre, pon `"solo": true` a esas entradas: el siguiente `armar` los quita de la página y libera el espacio. Nunca borres un asset que siga en `nube.json`.
+3. `armar` ya no los mete en la página y lista los que se quitan (`null` en `CARPETA.files.json`, van en `remove`). La persona confirmó que los PDF del almacén le abren. Nunca borres un asset que esté en `nube.json`: esa es la única copia que sirve la página (la otra vive en el repositorio).
