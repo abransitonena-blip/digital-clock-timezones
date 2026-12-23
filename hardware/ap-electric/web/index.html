@@ -1,32 +1,33 @@
 <title>AP Electric</title>
+<meta name="claude:search" content="AP Electric: electrónica para la casa y la industria. AP Home (cerebro y pieza de potencia), AP PLC C24, módulos AP Rack, panel, catálogo y solicitudes. Prototipos de diseño.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: sitio oscuro de vidrio sobre grafito con trazos de placa; cadena de módulos y panel del PLC como piezas centrales.
-   Color: grafito azulado + naranja de marca (acciones) + cian de señal (datos, cable AP LINK). Tipo: Outfit (títulos), IBM Plex Sans (texto), IBM Plex Mono (datos). */
+/* Layout: portada de foto a sangre, bandas crema alternas, secciones de marca y después la ingeniería.
+   Color: crema cálido + verde bosque (acciones) + terracota (rótulos y datos); de noche, café oscuro. Tipo: Playfair Display (títulos), Inter (texto), IBM Plex Mono (datos). */
 :root {
-  --bg: #0a0d12;
-  --bg2: #0e131a;
-  --surface: #131922;
-  --surface-2: #19212c;
-  --sunken: #0e131a;
-  --fg: #e9eef5;
-  --muted: #94a3b6;
-  --line: #243040;
-  --accent: #ff7a1f;
-  --accent-ink: #1a0e02;
-  --accent-soft: #33200f;
-  --signal: #4fd1e8;
-  --signal-soft: #0f2f38;
-  --ok: #5fd49a; --ok-soft: #10281d;
-  --warn: #f0c060; --warn-soft: #2e2410;
-  --bad: #f28b7d; --bad-soft: #33181a;
-  --info: #8db6ee; --info-soft: #172640;
-  --glass: rgba(24, 32, 44, 0.62);
-  --glow: rgba(79, 209, 232, 0.16);
-  --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --bg: #1a130e;
+  --bg2: #221913;
+  --surface: #2a2019;
+  --surface-2: #33271f;
+  --sunken: #211811;
+  --fg: #f5ecdf;
+  --muted: #bfad9b;
+  --line: #43342a;
+  --accent: #8fc28a;
+  --accent-ink: #10200f;
+  --accent-soft: #25351f;
+  --signal: #eb9a73;
+  --signal-soft: #3d2419;
+  --ok: #8fcf8c; --ok-soft: #1d301b;
+  --warn: #eabf66; --warn-soft: #38290f;
+  --bad: #f09a8a; --bad-soft: #3d1d17;
+  --info: #a3bfdf; --info-soft: #1f2b38;
+  --glass: rgba(42, 32, 25, 0.86);
+  --glow: transparent;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius: 16px;
   --radius-l: 24px;
@@ -34,18 +35,18 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #eef1f5; --bg2: #e4e9ef; --surface: #ffffff; --surface-2: #f4f6f9; --sunken: #e6eaf0; --fg: #131a23; --muted: #55657a; --line: #d3dae4;
-    --accent: #c2410c; --accent-ink: #ffffff; --accent-soft: #fde6d6; --signal: #0a7d93; --signal-soft: #d6eef3;
-    --ok: #1f7a4a; --ok-soft: #dcf1e5; --warn: #8a5a00; --warn-soft: #fbefd2; --bad: #a3271c; --bad-soft: #f8dcd8; --info: #2d5b9a; --info-soft: #dde7f5;
-    --glass: rgba(255, 255, 255, 0.72); --glow: rgba(10, 125, 147, 0.12);
+    --bg: #f9f5ef; --bg2: #f3ebe0; --surface: #fffdfa; --surface-2: #f6efe5; --sunken: #eee4d6; --fg: #2b1f18; --muted: #6a5a4d; --line: #e2d6c5;
+    --accent: #1b4620; --accent-ink: #fffaf2; --accent-soft: #dfe8dc; --signal: #a84a29; --signal-soft: #f6e0d6;
+    --ok: #2f6b35; --ok-soft: #dcebdb; --warn: #7d5300; --warn-soft: #f8ebcd; --bad: #9b2c1f; --bad-soft: #f6dcd6; --info: #3a5877; --info-soft: #dfe6ee;
+    --glass: rgba(255, 253, 250, 0.86); --glow: transparent;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #eef1f5; --bg2: #e4e9ef; --surface: #ffffff; --surface-2: #f4f6f9; --sunken: #e6eaf0; --fg: #131a23; --muted: #55657a; --line: #d3dae4;
-  --accent: #c2410c; --accent-ink: #ffffff; --accent-soft: #fde6d6; --signal: #0a7d93; --signal-soft: #d6eef3;
-  --ok: #1f7a4a; --ok-soft: #dcf1e5; --warn: #8a5a00; --warn-soft: #fbefd2; --bad: #a3271c; --bad-soft: #f8dcd8; --info: #2d5b9a; --info-soft: #dde7f5;
-  --glass: rgba(255, 255, 255, 0.72); --glow: rgba(10, 125, 147, 0.12);
+  --bg: #f9f5ef; --bg2: #f3ebe0; --surface: #fffdfa; --surface-2: #f6efe5; --sunken: #eee4d6; --fg: #2b1f18; --muted: #6a5a4d; --line: #e2d6c5;
+  --accent: #1b4620; --accent-ink: #fffaf2; --accent-soft: #dfe8dc; --signal: #a84a29; --signal-soft: #f6e0d6;
+  --ok: #2f6b35; --ok-soft: #dcebdb; --warn: #7d5300; --warn-soft: #f8ebcd; --bad: #9b2c1f; --bad-soft: #f6dcd6; --info: #3a5877; --info-soft: #dfe6ee;
+  --glass: rgba(255, 253, 250, 0.86); --glow: transparent;
   color-scheme: light;
 }
 
@@ -61,7 +62,7 @@ h3 { font-size: 1.5rem; }
 p { margin: 0; }
 .wrap { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
 .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-variant-numeric: lining-nums tabular-nums; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* barra superior */
@@ -361,7 +362,7 @@ section.linea { scroll-margin-top: 96px; }
 @keyframes flujo { to { stroke-dashoffset: -28; } }
 .cuenta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .cuenta div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 2px; }
-.cuenta b { font: 600 1.9rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.cuenta b { font: 600 1.9rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .cuenta span { color: var(--muted); font-size: 0.8rem; }
 .cuenta .q b { color: var(--accent); } .cuenta .i b { color: var(--signal); } .cuenta .a b { color: var(--info); }
 table.mapa { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
@@ -388,7 +389,7 @@ table.mapa th { font: 500 0.7rem var(--font-mono); text-transform: uppercase; le
 .hmi-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
 .tarj { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tarj h4 { margin: 0; font: 500 0.88rem var(--font-body); color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.tarj .grande { font: 600 2.4rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.tarj .grande { font: 600 2.4rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .tarj .grande small { font-size: 0.95rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
 .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
 /* ---- acabados ---- */
@@ -443,7 +444,7 @@ table.mapa th { font: 500 0.7rem var(--font-mono); text-transform: uppercase; le
 .var { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 12px; background: var(--sunken); font-size: 0.86rem; border: 0; color: var(--fg); text-align: left; font-family: inherit; }
 button.var { cursor: pointer; }
 .var code { font-family: var(--font-mono); color: var(--signal); }
-.var .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.var .v { font-family: var(--font-mono); font-variant-numeric: lining-nums tabular-nums; }
 .var .pt { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .var.on .pt { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .var.fuera { opacity: 0.45; }
@@ -533,6 +534,70 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
 .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
 .faq summary { cursor: pointer; font-weight: 600; font-family: var(--font-display); font-size: 1.1rem; }
 .faq details p { margin: 10px 0 0; color: var(--muted); max-width: 70ch; }
+/* ================= estilo cálido: foto a sangre, serifas, bandas crema ================= */
+body { margin: 0; font-variant-numeric: lining-nums; font-size: 16px; padding-inline: 0; background-image: none; }
+.wrap { max-width: 1240px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, .hechos b, .gen-num b, .nombre, .faq summary { font-variant-numeric: lining-nums; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.005em; line-height: 1.12; }
+h2 { font-size: clamp(2rem, 4.2vw, 3rem); } h3 { font-size: 1.45rem; }
+.eyebrow { font-family: var(--font-body); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.2em; color: var(--signal); }
+section[id] { scroll-margin-top: 84px; }
+.btn { border-radius: 8px; padding: 11px 22px; } .btn.chico { border-radius: 7px; }
+.producto, .item, .caja, .editor, .glass, .visor3d, .hero-plc, .diagrama { border-radius: 12px; }
+.glass, .producto, .item, .caja, .editor, .carrito { backdrop-filter: none; background: var(--surface); box-shadow: 0 1px 2px rgba(60, 38, 20, 0.06); }
+.producto figure { background: var(--surface-2); }
+header.top { top: 0; padding: env(safe-area-inset-top, 0px) 0 0; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); z-index: 30; }
+header.top .wrap { background: transparent; border: 0; border-radius: 0; backdrop-filter: none; padding-block: 12px; gap: 10px; }
+.brand b { font-size: 1.35rem; letter-spacing: 0; font-weight: 600; }
+nav.secciones { margin-inline: auto; } nav.secciones a, nav.secciones details.mas summary { color: var(--fg); border-radius: 8px; font-size: 0.92rem; min-height: 40px; }
+nav.secciones > a .ic, nav.secciones summary .ic { display: none; }
+.cta-nav { flex: none; }
+.aviso { background: var(--bg2); border-bottom: 1px solid var(--line); } .aviso .wrap { padding-block: 8px; text-align: center; }
+.portada { min-height: min(88vh, 820px); align-items: center; padding: 0; }
+.portada > img { object-position: 50% 45%; }
+.portada::after { background: linear-gradient(180deg, rgba(28, 17, 9, 0.52), rgba(28, 17, 9, 0.62)); }
+.portada .wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; padding-block: 84px 96px; color: #fdf8f0; }
+.portada .eyebrow { color: #f1d9c0; letter-spacing: 0.28em; justify-content: center; }
+.portada h1 { max-width: 17ch; margin: 0; font-size: clamp(2.6rem, 6.4vw, 4.6rem); line-height: 1.12; }
+.portada .lead { margin: 0; max-width: 50ch; color: #f5eadb; font-size: 1.2rem; }
+.portada .botones { justify-content: center; gap: 14px; }
+.portada .btn { backdrop-filter: none; min-height: 50px; padding-inline: 28px; background: transparent; color: #fdf8f0; border: 1.5px solid #fdf8f0; }
+.portada .btn.primario { background: #fbf5ec; color: #2b1f18; border-color: #fbf5ec; }
+.portada .sello { margin: 0; color: #ead9c6; font-size: 0.88rem; }
+.portada .baja { position: absolute; bottom: 22px; left: 50%; width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; color: #fdf8f0; }
+.portada .baja svg { width: 24px; height: 24px; transform: rotate(90deg); }
+.bloque { padding-block: clamp(64px, 8vw, 108px); } .bloque.banda { background: var(--bg2); }
+.titulo { display: grid; justify-items: center; text-align: center; gap: 12px; margin-bottom: 40px; } .titulo p { max-width: 58ch; color: var(--muted); font-size: 1.06rem; }
+.pest { display: flex; justify-content: center; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+.pest button { border: 0; border-radius: 8px; background: var(--sunken); color: var(--fg); font: 500 0.98rem var(--font-body); padding: 13px 24px; min-height: 46px; cursor: pointer; }
+.pest button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.mundos { display: block; } .mundo { border: 0; background: none; border-radius: 0; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.mundo .foto { position: relative; } .mundo .foto img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.mundo .sobre { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; flex-wrap: wrap; } .mundo .sobre span { background: #1b4620; color: #fffaf2; border-radius: 999px; padding: 5px 13px; font-size: 0.82rem; font-weight: 500; } .mundo .sobre span:first-child { background: #a84a29; }
+.mundo .t { padding: 0; gap: 16px; } .mundo h3 { font-size: clamp(1.7rem, 3vw, 2.25rem); }
+.mundo .datos { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.95rem; } .mundo .datos span { display: inline-flex; gap: 8px; align-items: center; } .mundo .datos .ic { color: var(--accent); }
+.mundo .pie { border-top: 1px solid var(--line); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; } .mundo .pie b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; } .mundo .pie small { color: var(--muted); }
+.tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 28px; }
+.pieza-m { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.pieza-m .f { position: relative; padding: 0; margin: 0; border: 0; } .pieza-m .f img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; } .pieza-m .f span { position: absolute; inset: auto 0 0; padding: 34px 16px 12px; color: #fdf8f0; font-size: 0.88rem; background: linear-gradient(180deg, transparent, rgba(28, 17, 9, 0.78)); }
+.pieza-m .c { padding: 22px; display: grid; gap: 12px; flex: 1; align-content: start; } .pieza-m .c p { color: var(--muted); font-size: 0.97rem; }
+.pieza-m .n { display: flex; gap: 12px; align-items: center; } .pieza-m .n i { width: 40px; height: 40px; flex: none; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; } .pieza-m h3 { font-size: 1.28rem; }
+.pieza-m .p { margin: 0 22px; padding-block: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.93rem; } .pieza-m .p a { font-weight: 600; text-decoration: none; padding-block: 8px; white-space: nowrap; }
+.historia-g { gap: clamp(32px, 5vw, 72px); } .historia-g .lado { position: relative; margin: 0; border: 0; background: none; overflow: visible; border-radius: 0; } .historia-g .lado img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 22% 50%; border-radius: 12px; }
+.historia-g .lado blockquote { position: absolute; right: -18px; bottom: -26px; margin: 0; max-width: 270px; background: var(--surface); border-radius: 10px; padding: 20px 22px; box-shadow: 0 18px 40px -16px rgba(40, 22, 8, 0.45); font-family: var(--font-display); font-size: 1.12rem; line-height: 1.4; }
+.historia-g p + p { margin-top: 14px; } .valores { margin-top: 26px; gap: 18px; grid-template-columns: 1fr; } .valores > div { background: none; border: 0; padding: 0; display: grid; grid-template-columns: 40px 1fr; gap: 2px 14px; } .valores > div .ic { grid-row: span 2; width: 40px; height: 40px; padding: 10px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); } .valores b { font-family: var(--font-body); font-size: 1rem; margin: 0; } .nota-marca { margin-top: 26px; font-size: 0.86rem; border: 0; padding: 0; }
+.mosaico { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 210px; gap: 14px; } .mosaico figure { margin: 0; position: relative; overflow: hidden; border-radius: 12px; } .mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; } .mosaico figure:hover img { transform: scale(1.03); }
+.mosaico .g { grid-row: span 2; } .mosaico .a { grid-row: span 2; } .mosaico .l2 { grid-column: span 2; } .mosaico figcaption { position: absolute; inset: auto 0 0; padding: 30px 14px 10px; color: #fdf8f0; font-size: 0.88rem; background: linear-gradient(180deg, transparent, rgba(28, 17, 9, 0.75)); }
+.pasos > div { border-radius: 12px; align-content: start; } .faq { margin-inline: auto; } .faq details { border-radius: 12px; }
+.banda-contacto { background: none; border: 0; text-align: left; padding-block: clamp(64px, 8vw, 108px); } .banda-contacto p { margin: 0; max-width: 50ch; }
+.contacto-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; } .contacto-g > div { display: grid; gap: 18px; } .contacto-g h2 { margin: 0; } .contacto-g .caja { padding: 30px; display: grid; gap: 16px; } .contacto-g label { display: grid; gap: 7px; font-weight: 500; font-size: 0.92rem; } .contacto-g input, .contacto-g select, .contacto-g textarea { width: 100%; font: 1rem var(--font-body); color: var(--fg); border: 1px solid var(--line); background: var(--bg); min-height: 46px; border-radius: 8px; } .contacto-g textarea { min-height: 110px; resize: vertical; }
+.ing { background: var(--bg2); border-top: 1px solid var(--line); } .hero { border-bottom: 1px solid var(--line); } .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); } .hero h1 em { color: inherit; } .hero canvas { opacity: 0.35; }
+.riel a { padding-block: 22px; } footer { background: #2a1c14; color: #d9c8b6; border: 0; margin-top: 72px; padding-block: 56px 32px; font-size: 0.94rem; }
+footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { font-family: var(--font-display); font-size: 1.5rem; color: #fdf8f0; font-weight: 600; } footer h3 { font: 600 1rem var(--font-body); color: #fdf8f0; margin-bottom: 8px; } footer a { color: #d9c8b6; text-decoration: none; display: block; padding-block: 7px; } footer a:hover { color: #fdf8f0; } footer p { max-width: 44ch; margin-top: 12px; } footer .leg { grid-column: 1 / -1; border-top: 1px solid #4a382c; padding-top: 22px; font-size: 0.86rem; color: #c4b19d; }
+@media (max-width: 1080px) { nav.secciones { margin-inline: 0 0; } }
+@media (max-width: 820px) { .mundo, .contacto-g { grid-template-columns: 1fr; } .historia-g .lado blockquote { right: 12px; } .historia-g .lado { margin-bottom: 28px; } .mosaico { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; } .mosaico .g, .mosaico .l { grid-column: span 2; } footer .wrap { grid-template-columns: 1fr 1fr; } footer .wrap > div:first-child { grid-column: 1 / -1; } .cta-nav { margin-left: auto; } }
+@media (max-width: 640px) { header.top .wrap { border-radius: 0; } nav.secciones { order: 9; } .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); } .portada .botones .btn { width: 100%; justify-content: center; } .contacto-g .caja { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .mosaico img { transition: none; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -568,13 +633,14 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
       <b>AP ELECTRIC</b>
     </a>
     <nav class="secciones" aria-label="Secciones">
-      <a class="destacado" href="#nosotros"><svg class="ic"><use href="#i-tag"/></svg>Nosotros</a>
-      <a href="#dos-mundos"><svg class="ic"><use href="#i-grid"/></svg>Casa e industria</a>
-      <a href="#electronica-plc"><svg class="ic"><use href="#i-chip"/></svg>Electrónica PLC</a>
+      <a href="#dos-mundos">Casa e industria</a>
+      <a href="#electronica-plc">Electrónica PLC</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#galeria">Taller</a>
+      <a href="#preguntas">Preguntas</a>
+      <details class="mas"><summary><svg class="ic"><use href="#i-grid"/></svg>Ingeniería</summary><div class="mas-p">
       <a href="#home"><svg class="ic"><use href="#i-home"/></svg>Home</a>
       <a href="#industrial"><svg class="ic"><use href="#i-factory"/></svg>Industrial</a>
-      <a href="#contacto-marca"><svg class="ic"><use href="#i-mail"/></svg>Contacto</a>
-      <details class="mas"><summary><svg class="ic"><use href="#i-grid"/></svg>Ingeniería</summary><div class="mas-p">
       <a href="#cadena"><svg class="ic"><use href="#i-link"/></svg>Cadena</a>
       <a href="#panel"><svg class="ic"><use href="#i-screen"/></svg>Panel</a>
       <a href="#modelos"><svg class="ic"><use href="#i-box"/></svg>3D</a>
@@ -591,6 +657,7 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
       <a href="#marca"><svg class="ic"><use href="#i-tag"/></svg>Marca</a>
       </div></details>
     </nav>
+    <a class="btn primario chico cta-nav" href="#contacto-marca">Escríbenos</a>
     <button class="btn chico" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="ic" id="temaIc"><use href="#i-sun"/></svg></button>
   </div>
 </header>
@@ -598,73 +665,76 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
 
 <main id="inicio">
   <section class="portada" id="portada">
-    <img src="img/rustico/plc_banco_general.jpg" alt="Un PLC AP Electric abierto sobre un banco de madera, con su cable de 24 V hacia la fuente y las luces de salida encendidas" width="1400" height="875">
+    <img src="img/rustico/plc_banco_general.jpg" alt="Un PLC AP Electric abierto sobre un banco de madera, con su cable de 24 V y las luces de salida encendidas" width="1600" height="1000">
     <div class="wrap">
-      <span class="eyebrow"><svg class="ic"><use href="#i-bolt"/></svg>AP Electric · casa e industria</span>
-      <h1>Electrónica que cuida tu casa y <em>mueve tu planta</em>.</h1>
-      <p class="lead">Un solo modo de pensar la electricidad, con dos caras: pequeña y discreta para la casa; modular y robusta para el tablero. Sin nube obligatoria, sin cuentas, con un cable de cuatro hilos entre piezas.</p>
-      <div class="botones">
-        <a class="btn primario" href="#home"><svg class="ic"><use href="#i-home"/></svg>Para la casa</a>
-        <a class="btn" href="#industrial"><svg class="ic"><use href="#i-factory"/></svg>Para la industria</a>
-        <a class="btn" href="#electronica-plc">Electrónica PLC</a>
-        <a class="btn" href="#nosotros">Nuestra historia</a>
+      <span class="eyebrow">Casa · Industria</span>
+      <h1>Electrónica que cuida tu casa y mueve tu planta</h1>
+      <p class="lead">Pequeña y discreta para la casa; modular y robusta para el tablero. Sin nube obligatoria y sin cuentas.</p>
+      <div class="botones"><a class="btn primario" href="#dos-mundos">Conocer los equipos</a><a class="btn" href="#electronica-plc">Ver electrónica PLC</a></div>
+      <p class="sello">Prototipos de diseño: nada está a la venta, fabricado, medido ni certificado todavía.</p>
+    </div>
+    <a class="baja" href="#dos-mundos" aria-label="Bajar a los equipos"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </section>
+
+  <section class="bloque" id="dos-mundos">
+    <div class="wrap">
+      <div class="titulo"><span class="eyebrow">Nuestros equipos</span><h2>Dos lugares, una misma electrónica</h2><p>La que apaga la lámpara de la sala y la que arranca un motor en la planta comparten idea: abrir y cerrar un circuito, y avisar qué pasó.</p></div>
+      <div class="pest" role="tablist" aria-label="Casa o industria">
+        <button type="button" role="tab" id="pCasa" aria-controls="mCasa" aria-selected="true">Para la casa</button>
+        <button type="button" role="tab" id="pInd" aria-controls="mInd" aria-selected="false" tabindex="-1">Para la industria</button>
       </div>
-      <p class="sello">Todo lo que ves son prototipos de diseño: nada está a la venta, fabricado, medido ni certificado todavía. Lo marcamos en cada tarjeta.</p>
+      <div class="mundos">
+        <article class="mundo" id="mCasa" role="tabpanel" aria-labelledby="pCasa">
+          <div class="foto"><img src="img/casa_ambiente.jpg" alt="Escena ilustrativa: una lámpara encendida y una caja AP Home pequeña junto al muro" width="1600" height="1000"><div class="sobre"><span>127 V</span><span>Baja tensión aparte</span></div></div>
+          <div class="t"><span class="eyebrow">AP Electric Home</span><h3>Un cerebro chico y una pieza de potencia</h3>
+            <p>El cerebro trabaja solo en baja tensión y queda a la mano. La pieza que abre y cierra los 127 V va en la caja de registro. Las une un cable de cuatro hilos.</p>
+            <div class="datos"><span><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg>Cerebro 42 × 56 mm</span><span><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Potencia desde 45 × 44 mm</span><span><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Conserva tu apagador</span></div>
+            <div class="pie"><div><b>Diseño terminado</b><br><small>Sin fabricar ni certificar</small></div><a class="btn primario" href="#home">Ver Home</a></div></div>
+        </article>
+        <article class="mundo" id="mInd" role="tabpanel" aria-labelledby="pInd" hidden>
+          <div class="foto"><img src="img/rustico/plc_caja_madera.jpg" alt="AP PLC C24 en su caja negra con una tapa de nogal corrida, tornillos de latón y una placa de cobre" width="1600" height="1000"><div class="sobre"><span>12-30 V CC</span><span>Ethernet</span></div></div>
+          <div class="t"><span class="eyebrow">AP Electric Industrial</span><h3>Un PLC compacto que crece con módulos</h3>
+            <p>Entradas y salidas protegidas en una sola placa, Modbus para hablar con el resto de la planta y módulos que se suman con un cable y se numeran solos.</p>
+            <div class="datos"><span><svg class="ic" aria-hidden="true"><use href="#i-inputs"/></svg>12 entradas</span><span><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>12 salidas</span><span><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Hasta 16 módulos (diseño)</span></div>
+            <div class="pie"><div><b>Diseño terminado</b><br><small>Sin fabricar ni certificar</small></div><a class="btn primario" href="#industrial">Ver Industrial</a></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque banda" id="empezar">
+    <div class="wrap">
+      <div class="titulo"><span class="eyebrow">Por dónde empezar</span><h2>Tres piezas que cuentan la idea</h2><p>Una para la casa, una para la máquina y una para cuando la máquina crece.</p></div>
+      <div class="tres">
+        <article class="pieza-m"><div class="f"><img src="img/home_mini.jpg" alt="Placa AP Home Potencia Mini: fuente, relé y bornes en 45 por 44 milímetros" loading="lazy" width="1600" height="1000"><span>45 × 44 mm · 127 V</span></div>
+          <div class="c"><div class="n"><i><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></i><h3>Home Potencia Mini</h3></div><p>La parte de red de Home en casi la mitad del área: fuente aislada, fusible, varistor y relé, con el mismo cable al cerebro.</p></div><div class="p"><span>Relé de 10 A resistivos (fabricante)</span><a href="#home">Conocerla</a></div></article>
+        <article class="pieza-m"><div class="f"><img src="img/rustico/plc_plano_cenital.jpg" alt="AP PLC C24 visto desde arriba sobre la mesa de madera" loading="lazy" width="1600" height="1000"><span>200 × 100 mm · 24 V</span></div>
+          <div class="c"><div class="n"><i><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg></i><h3>AP PLC C24</h3></div><p>Doce entradas, doce salidas y Ethernet. Se programa en escalera o en texto, y se vigila desde un panel táctil.</p></div><div class="p"><span>Modbus TCP · RTU en la rev B</span><a href="#electronica-plc">Conocerlo</a></div></article>
+        <article class="pieza-m"><div class="f"><img src="img/rustico/banco_general.jpg" alt="Módulo AP Rack 16 sobre el banco, con sus luces de salida encendidas" loading="lazy" width="1600" height="1000"><span>176 × 100 mm · 12-30 V</span></div>
+          <div class="c"><div class="n"><i><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></i><h3>AP Rack</h3></div><p>Módulos de salidas, entradas, analógicas, luz y relés. Se enlazan con cuatro hilos y no hay que darles número.</p></div><div class="p"><span>Arma la tuya en esta página</span><a href="#cadena">Armar cadena</a></div></article>
+      </div>
     </div>
   </section>
 
   <section class="bloque" id="nosotros">
-    <div class="wrap">
-      <div class="historia-g">
-        <div>
-          <span class="eyebrow"><svg class="ic"><use href="#i-tag"/></svg>Quiénes somos</span>
-          <h2>Nacimos en un banco de trabajo, entre una lámpara y una máquina.</h2>
-          <p>Todo empezó con dos problemas que parecían de mundos distintos. En una casa, una lámpara que había que apagar a mano cada noche y un apagador de escalera que nadie quería romper. En una planta, una máquina que trabajaba todo el día sin decir nada de lo que hacía.</p>
-          <p>Con el tiempo vimos que la solución era la misma: un cerebro pequeño y honesto que sabe abrir y cerrar un circuito, avisar si algo falla y contar lo que pasó. Así nació AP Electric: una sola manera de pensar la electrónica, con dos caras.</p>
-          <p>En la casa se llama <b>Home</b>: discreto, respeta el apagador de pared y se configura sin que nadie tenga que ser técnico. En la industria se llama <b>Rack y PLC</b>: módulos que se suman con un cable y se numeran solos. Cambian la caja, los bornes y el programa; no cambia la idea.</p>
-          <p class="nota-marca">Historia de marca escrita de ejemplo para esta página (los personajes y hechos son ilustrativos): reemplázala por la historia real de la empresa cuando la quieras publicar.</p>
+    <div class="wrap historia-g">
+      <figure class="lado"><img src="img/rustico/plc_detalle_cobre.jpg" alt="Dos cables pelados con sus hilos de cobre trenzados y un rollo de alambre sobre la mesa" loading="lazy" width="1600" height="1000"><blockquote>Un prototipo se llama prototipo hasta que lo probamos.</blockquote></figure>
+      <div>
+        <span class="eyebrow">Quiénes somos</span>
+        <h2>Nacimos entre una lámpara y una máquina</h2>
+        <p>En una casa había una lámpara que alguien apagaba a mano cada noche. En una planta, una máquina que trabajaba todo el día sin decir nada de lo que hacía. Parecían problemas de mundos distintos.</p>
+        <p>La respuesta fue la misma: un cerebro pequeño que sabe abrir y cerrar un circuito, avisar si algo falla y contar lo que pasó. En la casa se llama <b>Home</b>. En la industria, <b>Rack y PLC</b>. Cambian la caja, los bornes y el programa; no cambia la idea.</p>
+        <div class="valores">
+          <div><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><b>Fácil de instalar</b><span>Bornes claros, piezas chicas y baja tensión donde se puede tocar.</span></div>
+          <div><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><b>Honestos con lo que medimos</b><span>Sin cifras inventadas ni certificaciones prometidas.</span></div>
+          <div><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><b>Hecho para repararse</b><span>Piezas con código verificado, archivos abiertos y fusible a la mano en el PLC.</span></div>
         </div>
-        <figure>
-          <img src="img/rustico/cable_union.jpg" alt="Conector del cable de alimentación unido a la placa, sobre madera" loading="lazy" width="1400" height="875">
-          <figcaption>El cable de 24 V unido a la placa: lo que se ve en el banco es lo que hay en el tablero.</figcaption>
-        </figure>
-      </div>
-      <div class="valores">
-        <div><b>Fácil de instalar</b><span>Piezas chicas, cables de baja tensión y bornes claros. Menos manuales, más montaje.</span></div>
-        <div><b>Honestos con lo que medimos</b><span>Un prototipo se llama prototipo hasta que lo probamos. Sin cifras inventadas ni certificaciones prometidas.</span></div>
-        <div><b>Hecho para repararse</b><span>Fusibles que se cambian sin soldar, piezas con código verificado y archivos abiertos.</span></div>
-        <div><b>Casa y planta, una familia</b><span>Lo que aprendemos en una cocina mejora el tablero, y al revés.</span></div>
+        <p class="nota-marca">Historia escrita de ejemplo para esta página: cámbiala por la historia real de la empresa antes de publicarla.</p>
       </div>
     </div>
   </section>
 
-  <section class="bloque" id="dos-mundos" style="background:var(--bg2)">
-    <div class="wrap">
-      <div class="cabeza">
-        <div><span class="eyebrow"><svg class="ic"><use href="#i-grid"/></svg>Dos caras, una electrónica</span><h2>Elige por dónde empezar</h2></div>
-      </div>
-      <div class="mundos">
-        <article class="mundo">
-          <img src="img/home_dos_piezas.jpg" alt="AP Home en dos piezas: cerebro de baja tensión y placa de potencia" loading="lazy" width="1200" height="617">
-          <div class="t">
-            <h3>Para la casa · Home</h3>
-            <ul><li>Un cerebro chico de baja tensión, aparte de la parte de 127 V.</li><li>Botón físico y LED de estado: funciona sin teléfono.</li><li>Conserva tu apagador de pared, incluso el de escalera.</li></ul>
-            <a class="btn primario" href="#home">Ver Home</a>
-          </div>
-        </article>
-        <article class="mundo">
-          <img src="img/plc_c24.jpg" alt="Placa AP PLC C24 con 12 entradas, 12 salidas y Ethernet" loading="lazy" width="1200" height="617">
-          <div class="t">
-            <h3>Para la industria · PLC y Rack</h3>
-            <ul><li>PLC compacto con 12 entradas, 12 salidas protegidas y Ethernet.</li><li>Módulos que se enlazan con un cable y se numeran solos.</li><li>Lógica en escalera, Modbus y un panel táctil.</li></ul>
-            <a class="btn primario" href="#industrial">Ver Industrial</a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="bloque" id="electronica-plc">
+  <section class="bloque banda" id="electronica-plc">
     <div class="wrap plc-g">
       <figure>
         <img src="img/rustico/plc_plano_cenital.jpg" alt="El PLC en su caja visto desde arriba sobre la mesa, con la fuente de 24 V y el cable" loading="lazy" width="1400" height="875">
@@ -682,6 +752,7 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
           <li>12 entradas y 12 salidas en una sola placa</li>
           <li>Se amplía con módulos de entradas, analógicas, luz, relés y 0-10 V</li>
           <li>Programa en escalera o texto, con plantillas listas</li>
+          <li>Rev B ya ruteada: mide su propia tensión, reloj con pila y Modbus RTU además de TCP</li>
           <li>No es una función de seguridad: no sustituye un paro de emergencia</li>
         </ul>
         <div class="botones" style="display:flex;flex-wrap:wrap;gap:10px">
@@ -693,11 +764,23 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
     </div>
   </section>
 
-  <section class="bloque" id="como-trabajamos">
+  <section class="bloque" id="galeria">
     <div class="wrap">
-      <div class="cabeza">
-        <div><span class="eyebrow"><svg class="ic"><use href="#i-list"/></svg>Cómo trabajamos</span><h2>De la idea al tablero, en cuatro pasos</h2></div>
+      <div class="titulo"><span class="eyebrow">Taller</span><h2>Madera, cobre y luces verdes</h2><p>Imágenes generadas en Blender a partir de nuestros modelos. La mesa, la fuente y las herramientas son ambientación.</p></div>
+      <div class="mosaico">
+        <figure class="g"><img src="img/rustico/plc_caja_madera.jpg" alt="PLC con tapa de nogal y placa de cobre" loading="lazy" width="1600" height="1000"><figcaption>Tapa de nogal con latón y cobre (idea de acabado)</figcaption></figure>
+        <figure><img src="img/rustico/cable_union.jpg" alt="Conector de 24 V en la placa" loading="lazy" width="1600" height="1000"><figcaption>El cable de 24 V en la placa</figcaption></figure>
+        <figure class="a"><img src="img/rustico/tablero_fuente.jpg" alt="Hilos con puntera en la borna de la fuente" loading="lazy" width="1600" height="1000"><figcaption>Hilos con puntera</figcaption></figure>
+        <figure><img src="img/rustico/plano_cenital.jpg" alt="El módulo AP Rack 16 desde arriba" loading="lazy" width="1600" height="1000"><figcaption>AP Rack 16</figcaption></figure>
+        <figure class="l"><img src="img/rustico/plc_detalle_cobre.jpg" alt="Hilos de cobre trenzados" loading="lazy" width="1600" height="1000"><figcaption>Cobre trenzado, listo para la puntera</figcaption></figure>
+        <figure class="l l2"><img src="img/casa_ambiente.jpg" alt="Lámpara encendida junto a una caja AP Home" loading="lazy" width="1600" height="1000"><figcaption>AP Home en la sala</figcaption></figure>
       </div>
+    </div>
+  </section>
+
+  <section class="bloque banda" id="como-trabajamos">
+    <div class="wrap">
+      <div class="titulo"><span class="eyebrow">Cómo trabajamos</span><h2>De la idea al tablero, en cuatro pasos</h2></div>
       <div class="pasos">
         <div><b>Platicamos</b><span>Cuéntanos qué quieres controlar: una lámpara, una bomba, una máquina. Te decimos qué es posible hoy y qué sigue siendo prototipo.</span></div>
         <div><b>Elegimos las piezas</b><span>Para la casa, el cerebro y la potencia. Para la planta, un PLC y los módulos que necesites. Armas la cadena en esta misma página.</span></div>
@@ -707,11 +790,9 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
     </div>
   </section>
 
-  <section class="bloque" id="preguntas" style="background:var(--bg2)">
+  <section class="bloque" id="preguntas" >
     <div class="wrap">
-      <div class="cabeza">
-        <div><span class="eyebrow"><svg class="ic"><use href="#i-tag"/></svg>Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div>
-      </div>
+      <div class="titulo"><span class="eyebrow">Preguntas frecuentes</span><h2>Antes de escribirnos</h2></div>
       <div class="faq">
         <details><summary>¿Ya puedo comprar algo?</summary><p>Todavía no. Todo lo que ves son prototipos de diseño: no están fabricados, medidos ni certificados. Puedes avisarnos de tu interés y te escribimos cuando haya prototipos para probar.</p></details>
         <details><summary>¿Necesito internet o una cuenta?</summary><p>No. Las piezas funcionan solas y se controlan desde su botón, su panel o la consola local. La red solo se abre para configurar.</p></details>
@@ -723,10 +804,25 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
   </section>
 
   <section class="banda-contacto" id="contacto-marca">
-    <div class="wrap">
-      <h2>¿Una casa, una máquina, una idea?</h2>
-      <p>Cuéntanos qué quieres controlar. Respondemos con lo que sí podemos hacer hoy y con lo que todavía es prototipo.</p>
-      <a class="btn primario" href="#solicitud"><svg class="ic"><use href="#i-mail"/></svg>Escríbenos</a>
+    <div class="wrap contacto-g">
+      <div>
+        <span class="eyebrow">Contacto</span>
+        <h2>Hablemos de lo que quieres controlar</h2>
+        <p>Una lámpara, una bomba o una línea completa. Te respondemos con lo que ya se puede hacer y con lo que todavía es prototipo.</p>
+        <div class="valores">
+          <div><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><b>Solicitud con folio</b><span>Al enviarla recibes un folio y ves su estado en esta página.</span></div>
+          <div><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><b>Lista de interés</b><span><a href="#interes">Marca los equipos que te interesan</a> y te avisamos cuando haya prototipos.</span></div>
+          <div><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><b>Sin compromiso</b><span>No es una compra: no cobramos nada ni prometemos precio o fecha.</span></div>
+        </div>
+      </div>
+      <form class="caja" id="formHola" novalidate>
+        <h3>Empieza tu solicitud</h3>
+        <label>¿Para dónde es?<select id="hSeg"><option value="Hogar">Casa</option><option value="Industrial">Industria</option><option value="Luz / LED">Luz y letreros</option><option value="Otro">Otro</option></select></label>
+        <label>¿Cómo te contactamos?<input id="hCon" maxlength="120" placeholder="Correo o teléfono"></label>
+        <label>¿Qué quieres controlar?<textarea id="hMsg" maxlength="600" placeholder="Ej.: las luces del patio, o una bomba con sensor de nivel"></textarea></label>
+        <button class="btn primario" type="submit" style="justify-content:center">Continuar</button>
+        <p class="nota" id="hNota" role="status">Pasa tus respuestas al formulario completo. Ahí revisas el aviso de privacidad y la envías.</p>
+      </form>
     </div>
   </section>
 
@@ -734,7 +830,7 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
     <canvas id="trazos" aria-hidden="true"></canvas>
     <div class="wrap hero-g">
       <div class="hero-t">
-        <span class="eyebrow"><svg class="ic"><use href="#i-bolt"/></svg>Ingeniería · automatización eléctrica hecha para México</span>
+        <span class="eyebrow"><svg class="ic"><use href="#i-bolt"/></svg>Para quien arma tableros</span>
         <h1>Módulos que se enlazan, un solo <em>PLC</em>.</h1>
         <p class="lead">Une un módulo con otro con un cable de cuatro hilos y se numeran solos: 16 salidas protegidas, entradas de 12 a 30 V y analógicas, todo visible en una pantalla táctil. Sin nube y sin cuentas.</p>
         <div class="botones">
@@ -904,6 +1000,8 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
         <figure><img src="img/rustico/plc_banco_general.jpg" alt="AP PLC C24 en su caja sobre el banco de madera con el cable de 24 V hacia la fuente" loading="lazy"><figcaption>AP PLC C24 en su caja</figcaption></figure>
         <figure><img src="img/rustico/plc_plano_cenital.jpg" alt="AP PLC C24 visto desde arriba sobre la mesa de madera" loading="lazy"><figcaption>AP PLC C24 desde arriba</figcaption></figure>
         <figure><img src="img/rustico/tablero_fuente.jpg" alt="Hilos con puntera entrando en la borna de la fuente" loading="lazy"><figcaption>Hilos con puntera en la borna de 24 V</figcaption></figure>
+        <figure><img src="img/rustico/plc_caja_madera.jpg" alt="Caja del PLC con tapa de nogal" loading="lazy"><figcaption>Tapa de nogal (idea de acabado, sin plano)</figcaption></figure>
+        <figure><img src="img/rustico/plc_detalle_cobre.jpg" alt="Hilos de cobre trenzados" loading="lazy"><figcaption>Cobre trenzado de 19 hilos</figcaption></figure>
       </div>
       <p class="nota">Modelo 3D de la unión: elige «Placa + cable 24 V» en el visor de arriba. Medidas del conector y del hilo son de dibujo [H].</p>
     </div>
@@ -987,13 +1085,14 @@ nav.secciones .mas-p { position: fixed; z-index: 40; top: 84px; left: max(16px, 
           <div class="cuerpo">
             <div class="fila"><h3>Home en dos piezas: cerebro + potencia</h3><span class="estado dis">DISEÑO</span></div>
             <p>El cerebro (Wi-Fi y BLE, solo baja tensión) es una placa aparte que puede ir fuera de la caja metálica, y la parte de 127 V queda en la caja de registro. Se unen con un cable de 4 hilos de baja tensión: 5 V, 0 V, mando del relé y estado del apagador.</p>
-            <div class="tags"><span class="tag">cerebro 42 × 56 mm</span><span class="tag">potencia 55 × 68 mm</span><span class="tag">cable de baja tensión</span></div>
+            <div class="tags"><span class="tag">cerebro 42 × 56 mm</span><span class="tag">potencia 45 × 44 o 55 × 68 mm</span><span class="tag">cable de baja tensión</span></div>
             <table class="spec">
-              <tr><td>Revisión de diseño</td><td>Las dos: ERC 0 · DRC 0 · reglas de fabricación 0 · todas las piezas con código LCSC</td></tr>
-              <tr><td>Honesto</td><td>La suma de las dos placas es mayor que la de una sola (55 × 80 mm): lo que se gana es sacar el cerebro de la caja y bajar la parte de red a 68 mm. Para caber en una chalupa faltan una fuente y un relé más chicos (no hay piezas verificadas todavía)</td></tr>
+              <tr><td>Revisión de diseño</td><td>Las tres: ERC 0 · DRC 0 · reglas de fabricación 0 · todas las piezas con código LCSC</td></tr>
+              <tr><td>Potencia Mini</td><td>Relé Hongfa HF46F-G (10 A 250 V CA resistivo<span class="origen">[E]</span>) y fuente Hi-Link HLK-2M05 (5 V 400 mA<span class="origen">[E]</span>): 53 % del área de la normal</td></tr>
+              <tr><td>Lo que se paga</td><td>La fuente Hi-Link tiene menos respaldo de certificación que la Mean Well, y el relé en existencia no es el recomendado para el pico de encendido de lámparas. No se ha comprobado que quepa en una chalupa</td></tr>
               <tr><td>Estado</td><td>Sin fabricar ni medir · sin certificación · instalación por persona competente</td></tr>
             </table>
-            <figure class="ambiente"><img src="img/casa_ambiente.jpg" alt="Escena ilustrativa: lámpara encendida y una caja AP Home pequeña junto al muro" loading="lazy" width="1600" height="1000"><figcaption>Escena ilustrativa generada en Blender; no es una foto de un equipo fabricado.</figcaption></figure>
+            <figure class="ambiente"><img src="img/home_mini.jpg" alt="Render de la placa AP Home Potencia Mini" loading="lazy" width="1600" height="1000"><figcaption>AP Home Potencia Mini · render del diseño, sin fabricar.</figcaption></figure>
           </div>
         </article>
       </div>
@@ -1429,12 +1528,30 @@ pérdida de comunicación → apaga lo que manda Modbus</pre>
 
 <footer>
   <div class="wrap">
-    <span>AP Electric · prototipo de diseño rev B · hardware, programa y documentación en desarrollo.</span>
-    <span>Sin sellos CE, UL, NOM ni IFT/CRT: no se han hecho los ensayos ni los trámites. «7R» = siete relés, nombre pendiente de confirmar.</span>
+    <div><b>AP Electric</b><p>Electrónica para la casa y la industria: módulos que abren y cierran circuitos, avisan y cuentan lo que pasó.</p></div>
+    <div><h3>Equipos</h3><a href="#home">Home</a><a href="#industrial">Industrial</a><a href="#luz">Luz</a><a href="#catalogo">Catálogo</a></div>
+    <div><h3>Página</h3><a href="#nosotros">Nosotros</a><a href="#galeria">Taller</a><a href="#preguntas">Preguntas</a><a href="#contacto-marca">Contacto</a></div>
+    <p class="leg" style="max-width:none;margin:0">Prototipo de diseño: hardware, programa y documentación en desarrollo. Sin sellos CE, UL, NOM ni IFT/CRT; no se han hecho los ensayos ni los trámites. «7R» = siete relés, nombre pendiente de confirmar.</p>
   </div>
 </footer>
 
 <script>
+/* pestañas Casa / Industria (clic y flechas) y el formulario corto que llena la solicitud completa */
+(function () {
+  var g = function (i) { return document.getElementById(i); }, P = [g("pCasa"), g("pInd")];
+  function ver(k, foco) { P.forEach(function (b, i) { var on = i === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; g(b.getAttribute("aria-controls")).hidden = !on; }); if (foco) P[k].focus(); }
+  P.forEach(function (b, i) {
+    b.addEventListener("click", function () { ver(i); });
+    b.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); ver(1 - i, true); } });
+  });
+  g("formHola").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!g("hMsg").value.trim()) { g("hNota").textContent = "Cuéntanos qué quieres controlar para continuar."; g("hMsg").focus(); return; }
+    g("sSeg").value = g("hSeg").value; g("sCon").value = g("hCon").value; g("sMsg").value = g("hMsg").value;
+    g("hNota").textContent = "Listo: revisa los datos abajo, acepta el aviso y envía.";
+    g("solicitud").scrollIntoView(); g("sMsg").focus({ preventScroll: true });
+  });
+})();
 /* el panel de ingeniería del menú se cierra al elegir una sección o al tocar fuera */
 (function () {
   var d = document.querySelector("nav.secciones details.mas"); if (!d) return;

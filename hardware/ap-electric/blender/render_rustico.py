@@ -35,26 +35,28 @@ def args():
 
 
 # ------------------------------------------------------------------ materiales rústicos
-def mat_madera(nombre, base=(0.30, 0.17, 0.08), claro=(0.55, 0.36, 0.18), semilla=0.0, anillos=18.0, escala_veta=(0.05, 1.0, 1.0)):
+def mat_madera(nombre, base=(0.30, 0.17, 0.08), claro=(0.55, 0.36, 0.18), semilla=0.0, anillos=18.0, largo=0.055):
+    """Veta a lo largo de X: ruido muy estirado (fibra) sobre anillos anchos y deformados (catedral). Sin bandas parejas, que parecen lámina corrugada."""
     m = bpy.data.materials.new(nombre); m.use_nodes = True
     N = m.node_tree.nodes; L = m.node_tree.links
     p = N["Principled BSDF"]
-    co = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = escala_veta; mp.inputs["Location"].default_value = (semilla, semilla * 0.7, semilla * 0.3)
-    L.new(co.outputs["Object"], mp.inputs["Vector"])
-    ruido = N.new("ShaderNodeTexNoise"); ruido.inputs["Scale"].default_value = 3.0; ruido.inputs["Detail"].default_value = 6.0
-    L.new(mp.outputs["Vector"], ruido.inputs["Vector"])
-    onda = N.new("ShaderNodeTexWave"); onda.wave_type = "BANDS"; onda.bands_direction = "Y"; onda.inputs["Scale"].default_value = anillos * 5.0
-    onda.inputs["Distortion"].default_value = 3.5; onda.inputs["Detail"].default_value = 4.0; onda.inputs["Detail Scale"].default_value = 1.6
-    L.new(mp.outputs["Vector"], onda.inputs["Vector"])
-    mezcla = N.new("ShaderNodeMixRGB"); mezcla.blend_type = "MULTIPLY"; mezcla.inputs["Fac"].default_value = 0.55
-    L.new(onda.outputs["Color"], mezcla.inputs["Color1"]); L.new(ruido.outputs["Color"], mezcla.inputs["Color2"])
+    co = N.new("ShaderNodeTexCoord")
+    def ruido(esc, detalle, lx, dist=0.0):
+        mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (lx, 1.0, 1.0); mp.inputs["Location"].default_value = (semilla, semilla * 0.7, semilla * 0.3)
+        n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = esc; n.inputs["Detail"].default_value = detalle; n.inputs["Distortion"].default_value = dist
+        L.new(co.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], n.inputs["Vector"]); return n
+    fibra = ruido(420.0, 5.0, largo * 0.35); poros = ruido(900.0, 2.0, largo * 0.5); campo = ruido(11.0, 2.0, largo * 2.2, 0.4)
+    k = N.new("ShaderNodeMath"); k.operation = "MULTIPLY"; k.inputs[1].default_value = anillos * 0.7; L.new(campo.outputs["Fac"], k.inputs[0])
+    anillo = N.new("ShaderNodeMath"); anillo.operation = "PINGPONG"; anillo.inputs[1].default_value = 1.0; L.new(k.outputs[0], anillo.inputs[0])
+    mez = N.new("ShaderNodeMix"); mez.data_type = "FLOAT"; mez.inputs[0].default_value = 0.52
+    L.new(anillo.outputs[0], mez.inputs[2]); L.new(fibra.outputs["Fac"], mez.inputs[3])
     rampa = N.new("ShaderNodeValToRGB"); rampa.color_ramp.elements[0].color = (*base, 1); rampa.color_ramp.elements[1].color = (*claro, 1)
-    rampa.color_ramp.elements[0].position = 0.25; rampa.color_ramp.elements[1].position = 0.8
-    L.new(mezcla.outputs["Color"], rampa.inputs["Fac"]); L.new(rampa.outputs["Color"], p.inputs["Base Color"])
-    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.0006
-    L.new(onda.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], p.inputs["Normal"])
-    p.inputs["Roughness"].default_value = 0.62
+    rampa.color_ramp.elements[0].position = 0.22; rampa.color_ramp.elements[1].position = 0.78
+    L.new(mez.outputs[0], rampa.inputs["Fac"]); L.new(rampa.outputs["Color"], p.inputs["Base Color"])
+    suma = N.new("ShaderNodeMath"); suma.operation = "ADD"; L.new(fibra.outputs["Fac"], suma.inputs[0]); L.new(poros.outputs["Fac"], suma.inputs[1])
+    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.22; bump.inputs["Distance"].default_value = 0.0003
+    L.new(suma.outputs[0], bump.inputs["Height"]); L.new(bump.outputs["Normal"], p.inputs["Normal"])
+    p.inputs["Roughness"].default_value = 0.55
     return m
 
 
@@ -259,6 +261,7 @@ class Taller:
 def render_escena(o, nombre, cam_target, azim, elev, dist, foco=55, fstop=3.2, con_utiles=True, extra=None, objetivo=None):
     t = Taller(o)
     if con_utiles: t.utiles()
+    if extra: t.extra = extra(t)
     objs = t.objetos_enfoque()
     c = cam_target(t) if callable(cam_target) else cam_target
     r = c[1]; centro = c[0]
@@ -269,8 +272,53 @@ def render_escena(o, nombre, cam_target, azim, elev, dist, foco=55, fstop=3.2, c
     print("render:", nombre)
 
 
-def piso_banco():
-    pass
+def tapa_madera(t):
+    """Tapa de nogal corrida a la derecha: deja ver los LED y el cable. Tornillos de latón y placa de cobre grabada. ILUSTRATIVA: no hay plano ni pieza hecha."""
+    mn, mx = R.caja_limites([t.caja]); _, mxp = R.caja_limites([x for x in t.todo_placa if x.type == "MESH"])
+    dx, dy, g = mx.x - mn.x, mx.y - mn.y, 0.008; z = max(mx.z, mxp.z) + g / 2 + 0.0004
+    c = Vector(((mn.x + mx.x) / 2 + dx * 0.52, (mn.y + mx.y) / 2, z))
+    nogal = mat_madera("nogal", base=(0.11, 0.045, 0.018), claro=(0.34, 0.17, 0.075), semilla=2.3, anillos=9.0)
+    piezas = [caja_prisma("tapa_nogal", dx, dy, g, c, nogal, bisel=0.0018)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q = c + Vector((sx * (dx / 2 - 0.009), sy * (dy / 2 - 0.009), g / 2))
+            piezas.append(cil("latón_%d%d" % (sx, sy), 0.0036, 0.0016, q + Vector((0, 0, 0.0006)), t.latón, seg=32))
+            piezas.append(caja_prisma("ranura", 0.0056, 0.0008, 0.0004, q + Vector((0, 0, 0.00145)), mat_simple("ranura", (0.03, 0.02, 0.01), 0.8)))
+    cobre = mat_metal_viejo("cobre_pulido", (0.72, 0.21, 0.09), 0.34, 0.52, 1.0, 120.0)
+    piezas.append(caja_prisma("placa_cobre", 0.056, 0.022, 0.0012, c + Vector((0, 0, g / 2 + 0.0005)), cobre, bisel=0.0005))
+    bpy.ops.object.text_add(location=c + Vector((0, 0, g / 2 + 0.0011))); x = bpy.context.active_object
+    x.data.body = "AP ELECTRIC"; x.data.align_x = "CENTER"; x.data.align_y = "CENTER"; x.data.size = 0.0072; x.data.extrude = 0.0001
+    x.data.materials.append(mat_simple("grabado", (0.05, 0.02, 0.01), 0.7)); piezas.append(x)
+    # la tapa apoya en la caja y en un taco de madera a la derecha (si no, se caería)
+    alto = z - g / 2; caja_prisma("taco", 0.022, dy * 0.8, alto, (c.x + dx / 2 - 0.02, c.y, alto / 2), mat_madera("taco", semilla=9.0), bisel=0.001)
+    return c
+
+
+def detalle_cobre(t):
+    """Cable pelado con sus 19 hilos de cobre trenzados, uno con puntera y un rollo de alambre, frente a la caja."""
+    mn, _ = R.caja_limites([t.caja]); base = Vector((t.caja.location.x - 0.03, mn.y - 0.055, 0.0))
+    cobre = mat_metal_viejo("cobre", (0.90, 0.38, 0.19), 0.14, 0.32, 1.0, 400.0)
+    for k, (mt, dy, ang) in enumerate(((t.rojo, 0.0, 0.10), (t.negro, -0.017, -0.12))):
+        ej = Vector((math.cos(ang), math.sin(ang), 0)); la = Vector((-ej.y, ej.x, 0)); r = 0.0030; o0 = base + Vector((0, dy, r + 0.0002))
+        cable_poly(catmull([o0 + ej * -0.17 + la * 0.03, o0 + ej * -0.10 + la * -0.012, o0 + ej * -0.04, o0], 12), r, mt, "cable_pelado_%d" % k)
+        hebras = [(0.0, 0.0)] + [(0.00088, i * math.tau / 6) for i in range(6)] + [(0.00176, (i + 0.5) * math.tau / 12) for i in range(12)]
+        rng = random.Random(5 + k)
+        for i, (rr, a0) in enumerate(hebras):
+            ab = rng.uniform(0.4, 1.0); pts = []
+            for j in range(41):
+                u = j / 40; giro = a0 + u * 3.6; rad = rr * (1 + 1.1 * ab * max(0.0, u - 0.62) ** 1.4)
+                pts.append(o0 + ej * (-0.003 + 0.032 * u) + la * (rad * math.cos(giro)) + Vector((0, 0, rad * math.sin(giro))))
+            cable_poly(pts, 0.00044, cobre, "hebra_%d_%d" % (k, i))
+    # rollo de alambre de cobre desnudo
+    c = base + Vector((0.075, -0.004, 0.0)); pts = []
+    for j in range(901):
+        a = j / 900 * math.tau * 9; rr = 0.021 + 0.0010 * math.sin(a * 0.37); pts.append(c + Vector((rr * math.cos(a), rr * math.sin(a), 0.0016 + 0.0135 * j / 900 + 0.0004 * math.sin(a * 2.1))))
+    cable_poly(pts, 0.0010, cobre, "rollo_cobre")
+    # punteras estañadas
+    for i, (x, y, a) in enumerate(((0.030, -0.030, 0.5), (0.044, -0.024, -0.4), (0.036, -0.041, 1.2))):
+        q = base + Vector((x, y, 0.0017)); e = Vector((math.cos(a), math.sin(a), 0))
+        cil("pd%d" % i, 0.0011, 0.009, q + e * 0.0065, t.cobre_est, rot=(0, math.pi / 2, a), seg=20); cil("pcd%d" % i, 0.0017, 0.006, q, t.collar, rot=(0, math.pi / 2, a), seg=20)
+    return base
 
 
 if __name__ == "__main__":
@@ -286,4 +334,10 @@ if __name__ == "__main__":
     if quiere("tablero_fuente"):
         render_escena(o, "tablero_fuente", lambda t: (t.fuente_c + Vector((0.03, 0.0, 0.02)), 0.09), -42, 38, 3.2, foco=50, fstop=14.0,
                       objetivo=lambda t: (lambda e: (setattr(e, "location", t.bornas[0]), e)[1])(bpy.data.objects.new("foco2", None))); hechos.append("tablero_fuente")
+    if quiere("caja_madera"):
+        render_escena(o, "caja_madera", lambda t: (t.extra + Vector((-0.075, -0.005, -0.02)), 0.155), 24, 38, 3.0, foco=48, fstop=7.0, con_utiles=False, extra=tapa_madera,
+                      objetivo=lambda t: (lambda e: (setattr(e, "location", t.extra + Vector((-0.05, -0.02, 0))), e)[1])(bpy.data.objects.new("foco3", None))); hechos.append("caja_madera")
+    if quiere("detalle_cobre"):
+        render_escena(o, "detalle_cobre", lambda t: (t.extra + Vector((0.030, 0.002, 0.004)), 0.050), 14, 27, 3.0, foco=70, fstop=9.0, con_utiles=False, extra=detalle_cobre,
+                      objetivo=lambda t: (lambda e: (setattr(e, "location", t.extra + Vector((0.022, 0, 0.003))), e)[1])(bpy.data.objects.new("foco4", None))); hechos.append("detalle_cobre")
     print("listo: %s" % ", ".join(hechos))
