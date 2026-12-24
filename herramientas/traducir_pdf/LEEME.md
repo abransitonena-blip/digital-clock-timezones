@@ -8,3 +8,5 @@ Reemplaza el texto en inglés del PDF original por español, en la misma posici�
 4. `python3 trad_apply.py original.pdf doc.json memoria_traduccion.json salida_ES.pdf`
 
 Limitación: el texto que está dentro de imágenes raster no se traduce.
+
+`marca_agua.py hoja.pdf` pone el símbolo muy tenue en lo hecho aquí (`biblioteca.py traducir` ya lo hace). Los manuales oficiales no se marcan. El símbolo sale de `herramientas/logo.py`.

@@ -215,7 +215,7 @@ def traducir(ids):
         eje = [x[1] for x in ejes_perdidos(pymupdf.open(orig), pymupdf.open(sal))]
         if eje: print(f"{i}: AVISO, faltan {len(eje)} rótulos verticales: {eje[:6]}")
         if len(pymupdf.open(sal)) != len(pymupdf.open(orig)): sys.exit(f"{i}: cambió el número de páginas")
-        shutil.copy(sal, ruta("pdf_es", i + ".pdf")); e = C[i]; e["traduccion"] = f"pdf_es/{i}.pdf"
+        shutil.copy(sal, ruta("pdf_es", i + ".pdf")); corre("marca_agua.py", ruta("pdf_es", i + ".pdf")); e = C[i]; e["traduccion"] = f"pdf_es/{i}.pdf"
         e["idioma"] = "Español (texto traducido; figuras en el original)"
         for n, t in E.items():
             if n < len(P) and not fragmento(P[n], t): M[P[n]] = t

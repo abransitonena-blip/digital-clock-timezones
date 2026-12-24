@@ -105,7 +105,7 @@ def sello(z, n):
     for im in z.get_images(full=True):
         if any(q[2:4] == im[2:4] for q in n.get_images(full=True)): continue
         for r in z.get_image_rects(im[0]):
-            if abs(r.width - z.rect.width * .6) < 3:
+            if min(abs(r.width - z.rect.width * .6), abs(r.width - min(z.rect.width, z.rect.height) * .6)) < 3:
                 px = pymupdf.Pixmap(z.parent, im[0]); px = pymupdf.Pixmap(px, pymupdf.Pixmap(z.parent, im[1])) if im[1] else px; n.insert_image(r, pixmap=px); return
 def cosecha(U, z):
     """Saca de la página ya traducida qué texto español corresponde a cada texto original, por su lugar."""
