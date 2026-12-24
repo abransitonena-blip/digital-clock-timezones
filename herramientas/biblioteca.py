@@ -340,6 +340,7 @@ def paquete():
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
     cautin(); usa.add("cautin.js")
     if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
+    if os.path.isfile(ruta("librerias.json")): usa |= {"librerias.json", *(o["man"] for o in json.load(open(ruta("librerias.json"), encoding="utf8"))["l"] if o.get("man") and os.path.isfile(ruta(o["man"])))}  # canales y manuales de SteelPro
     nb = {p: v for p, v in lee_nube().items() if p in usa and v["sha"] == sha(ruta(p))}  # si el PDF cambió, vuelve a la página hasta subirlo otra vez
     if nb:
         html = html.replace("window.CATALOGO = window.CATALOGO || [];", "window.CATALOGO = window.CATALOGO || []; window.NUBE = " + json.dumps({p: v["id"] for p, v in nb.items()}, separators=(",", ":")) + ";", 1)

@@ -15,11 +15,12 @@ python3 herramientas/taller.py listo          revisa, prueba, arma y da la lista
 - `public/datasheets/index.html`: toda la app. `catalog.js`: fichas (se edita con `biblioteca.py` o Python, nunca a mano). `cautin.js`: se genera, no se edita.
 - `public/cautin/`: `cautin.js` (leer y armar), `motor.js` (correr), `arduino.js`, `pantalla.js`, `ejemplos.js`, `index.html` (editor y manual).
 - `herramientas/biblioteca.py`: piezas, fotos y traducciones. Los pasos están en la guía `datasheet-ap` (`.claude/skills/datasheet-ap/SKILL.md`); lee solo el apartado que toque.
+- `public/datasheets/librerias.json` y `man/`: canales, menús y manuales oficiales de SteelPro. Los arma `herramientas/librerias.py` desde los ZIP de su página; no se editan a mano.
 - `herramientas/pruebas/`: pruebas del navegador; usan `equipo.json`, un equipo inventado.
 - `herramientas/publicado.json`: identificador, versión y contenido de lo último subido a cada Artifact.
 
 ## Subir un cambio
-1. `taller.py listo` (en segundo plano). Corrige y revisa solo las traducciones que cambiaron, prueba, arma y da `slug` y `files` para `publish_files`, ya partidos en lotes si pesan mucho.
+1. Si la persona va a notar el cambio, pon al día `VERSION` y `NOVEDADES` en `index.html`: avisan que la página se actualizó. Luego `taller.py listo` (en segundo plano). Corrige y revisa solo las traducciones que cambiaron, prueba, arma y da `slug` y `files` para `publish_files`, ya partidos en lotes si pesan mucho.
 2. Confirma con `get_artifact` que la versión sigue siendo la anotada; si no, averigua qué cambió antes de subir.
 3. `publish_files` con esa versión como `base_version`. No declares `contract` ni capacidades: se conservan.
 4. `taller.py enviado datasheet|cautin VERSION`, commit y push a la rama de trabajo.
