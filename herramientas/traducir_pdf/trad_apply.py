@@ -1,6 +1,7 @@
 import sys, json, os, pymupdf
 sys.path.insert(0, os.path.dirname(__file__))
 from trad_lib import *
+from ejes import escribe, tapado
 src, docf, memf, out = sys.argv[1:5]
 B = json.load(open(docf)); mem = json.load(open(memf))
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"; FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
@@ -8,6 +9,7 @@ import re as _re
 import os as _os
 BANDA = float(_os.environ.get('BANDA', '0.12'))  # súbela (p. ej. 0.45) si queda texto original bajo la traducción
 def limpia(t):
+    t = t.replace('∼', '~')
     t = _re.sub('[①-⑨]', lambda m: str(ord(m[0]) - 0x245f) + ')', t)
     return _re.sub(r'[\ue000-\uf8ff]', '•', t)
 
@@ -29,13 +31,14 @@ for _p in doc:
 def rgb(c): return ((c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255)
 for pn, page in enumerate(doc):
     page.insert_font(fontname="LR", fontfile=FR); page.insert_font(fontname="LB", fontfile=FB)
-    bl = [b for b in B if b["p"] == pn]; ops = []
+    bl = [b for b in B if b["p"] == pn]; ops = []; oculto = tapado(page)
     for b in bl:
         for k, m, bb, i in units(b):
-            if k in mem and mem[k] and mem[k] != k: ops.append((b, bb, mem[k], m))
+            if k in mem and mem[k] and mem[k] != k and not oculto(bb): ops.append((b, bb, mem[k], m))
     pm = page.get_pixmap(dpi=72, alpha=False)
     def fondo(bb):
         from collections import Counter
+        if page.rotation: bb = pymupdf.Rect(bb) * page.rotation_matrix
         x0, y0, x1, y1 = [int(round(v)) for v in bb]; c = Counter()
         for x in range(max(0, x0), min(pm.width, x1 + 1)):
             for y in range(max(0, y0), min(pm.height, y1 + 1)):
@@ -46,8 +49,8 @@ for pn, page in enumerate(doc):
         # una franja fina por renglón: las fuentes chinas tienen cajas muy altas y una caja completa borraría las filas vecinas
         ff = fondo(bb)
         for lb in ([bb] if m == "linea" else [x["bbox"] for x in b["lines"]]):
-            vert = lb[3] - lb[1] > 2.2 * b["size"]
-            if vert: hh = min(lb[3] - lb[1], b["size"] * 1.2); q = pymupdf.Rect(lb[0] + 0.5, lb[1] + 0.3 * hh, lb[2] - 0.5, lb[3] - 0.3 * hh)
+            vert = lb[3] - lb[1] > 2.2 * b["size"] or any(x["bbox"] == lb and x.get("dir", [1, 0])[0] == 0 for x in b["lines"])
+            if vert: g = max(BANDA, .3) * b["size"]; cx = (lb[0] + lb[2]) / 2; q = pymupdf.Rect(cx - g, lb[1] + 0.3, cx + g, lb[3] - 0.3)
             else: cy = (lb[1] + lb[3]) / 2; q = pymupdf.Rect(lb[0] + 0.5, cy - BANDA * b["size"], lb[2] - 0.5, cy + BANDA * b["size"])
             page.add_redact_annot(q, fill=ff)
     page.apply_redactions(images=0, graphics=0)
@@ -65,11 +68,7 @@ for pn, page in enumerate(doc):
     for b, bb, es, m in ops:
         dr = dirde(b, bb)
         if dr[0] == 0 and dr[1] != 0:
-            f = fb if b["bold"] else fr; size = b["size"]; rot = 90 if dr[1] < 0 else 270
-            largo = bb[3] - bb[1]; w1 = f.text_length(limpia(es), fontsize=size)
-            if w1 > largo * 1.12: size = max(size * largo * 1.12 / w1, size * 0.5)
-            r = pymupdf.Rect(bb[0] - 1, bb[1] - (w1 * size / size - largo) / 2 if False else bb[1] - 2, bb[2] + 2, bb[3] + size * 0.5)
-            itb(page, r, es, fontname=("LB" if b["bold"] else "LR"), fontfile=(FB if b["bold"] else FR), fontsize=size, color=rgb(b["color"]), rotate=rot, align=1)
+            escribe(page, limpia(es), bb, dr, b["size"], b["bold"], rgb(b["color"]), bool(page.rotation))
             continue
         f = fb if b["bold"] else fr; fn = "LB" if b["bold"] else "LR"; size = b["size"]; r = pymupdf.Rect(bb)
         col = rgb(b["color"])

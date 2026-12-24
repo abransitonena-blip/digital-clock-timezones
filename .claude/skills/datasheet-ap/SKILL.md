@@ -15,6 +15,7 @@ Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ay
 ## Traducir
 1. `pendientes <id>` escribe `pendientes.txt`. Escribe `es.txt` al lado con las mismas líneas `número|español`. No juntes ni corras renglones: cada número va en su lugar del PDF. En tablas, texto corto.
 2. `traducir <id>` se niega a integrar si falta una línea o se pierde un valor. Revisa las cifras que señale.
+   Si avisa que faltan rótulos verticales (ejes de gráficas): `python3 herramientas/traducir_pdf/ejes.py --ver ID` los cuenta y, sin `--ver`, los repone. Al traducir una unidad conserva µ y Ω: en el original pueden venir como símbolos raros (`\uf06d`, `\uf057`).
 3. Mira `hoja.png`: tablas, celdas y encabezados. Las comprobaciones no ven una frase bien escrita en la celda equivocada.
 
 Los trozos de frase no se guardan en la memoria de traducción, porque en otra hoja cambian de sentido. `corrige_fragmentos.py --ver ID` lista los que quedaran en hojas viejas.

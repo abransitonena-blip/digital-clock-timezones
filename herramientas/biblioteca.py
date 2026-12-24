@@ -190,6 +190,8 @@ def perdidos(a, b, mem):
 
 def traducir(ids):
     import pymupdf
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "traducir_pdf"))
+    from ejes import perdidos as ejes_perdidos
     M = json.load(open(MEM)); base = memoria(); c, pre, post = lee(); C = {e["id"]: e for e in c}; mal = 0
     for i in map(valida_id, ids):
         P = json.load(open(trab(i, "todo.json"))); E = {n: auto(t) for n, t in enumerate(P) if auto(t)}
@@ -208,6 +210,8 @@ def traducir(ids):
         per = perdidos(orig, sal, N)
         if per: print(f"{i}: NO se integra, se perdieron {len(per)} valores: {per[:12]}\n   (si los revisaste a ojo y están bien: --acepta)"); 
         if per and "--acepta" not in sys.argv: mal = 1; continue
+        eje = [x[1] for x in ejes_perdidos(pymupdf.open(orig), pymupdf.open(sal))]
+        if eje: print(f"{i}: AVISO, faltan {len(eje)} rótulos verticales: {eje[:6]}")
         if len(pymupdf.open(sal)) != len(pymupdf.open(orig)): sys.exit(f"{i}: cambió el número de páginas")
         shutil.copy(sal, ruta("pdf_es", i + ".pdf")); e = C[i]; e["traduccion"] = f"pdf_es/{i}.pdf"
         e["idioma"] = "Español (texto traducido; figuras en el original)"
