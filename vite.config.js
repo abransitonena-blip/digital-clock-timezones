@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { rmSync } from 'node:fs'
 
-// La biblioteca DATASHEET AP vive en public/datasheets y se publica aparte
+// La biblioteca HAZ AP vive en public/datasheets y se publica aparte
 // (GitHub Pages). La app del reloj no debe llevarse esos PDF a su build.
 const sinDatasheets = () => ({
   name: 'sin-datasheets',

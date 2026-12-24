@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DATASHEET AP: todo el recorrido de una pieza en un solo comando.
+"""HAZ AP: todo el recorrido de una pieza en un solo comando.
 
   biblioteca.py estado                       qué falta: traducciones, fotos, dibujos
   biblioteca.py agregar PIEZA [PIEZA...]     busca en LCSC, baja PDF y foto, deja un borrador

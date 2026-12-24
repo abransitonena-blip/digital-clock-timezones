@@ -1,8 +1,8 @@
 ---
 name: datasheet-ap
-description: Agregar, traducir, corregir o actualizar piezas de la biblioteca DATASHEET AP (public/datasheets). Úsala cuando pidan una hoja de datos, buscar un componente, traducir un PDF, mejorar fichas o actualizar la página de datasheets.
+description: Agregar, traducir, corregir o actualizar piezas de la biblioteca HAZ AP (public/datasheets). Úsala cuando pidan una hoja de datos, buscar un componente, traducir un PDF, mejorar fichas o actualizar la página de datasheets.
 ---
-# DATASHEET AP
+# HAZ AP
 
 Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ayuda). Requiere `pip install pymupdf pillow numpy`.
 

@@ -76,7 +76,7 @@ const FN = {
   reemplaza: [3, 3, (a, b, c, l) => corto(txt(a, l, 'reemplaza').split(txt(b, l, 'reemplaza')).join(txt(c, l, 'reemplaza')), l)],
   guarda: [2, 2, (a, b, l) => { const t = JSON.stringify(aPlano(b, l)); if (t.length > 200000) throw new Falla('Ese dato es demasiado grande para guardarlo.', l); if (!memoria().pon(txt(a, l, 'guarda'), t)) throw new Falla('Aquí no se pudo guardar. Quizá el navegador no lo permite o está lleno.', l); return b; }],
   recuerda: [1, 1, (a, l) => { try { const t = memoria().lee(txt(a, l, 'recuerda')); return t ? dePlano(JSON.parse(t)) : null; } catch (e) { if (e instanceof Falla) throw e; return null; } }],
-  hoja: [1, 1, (a, l) => { const h = raiz.Cautin.hojas; txt(a, l, 'hoja'); if (!h) throw new Falla('«hoja» solo funciona dentro de DATASHEET AP, donde está el catálogo.', l); const q = h(a); return q ? dePlano(q) : null; }],
+  hoja: [1, 1, (a, l) => { const h = raiz.Cautin.hojas; txt(a, l, 'hoja'); if (!h) throw new Falla('«hoja» solo funciona dentro de HAZ AP, donde está el catálogo.', l); const q = h(a); return q ? dePlano(q) : null; }],
   transforma: [2, 2, (a, f, l, ll) => { usaF(f, l, 'transforma'); return lis(a, l, 'transforma').slice().map(x => ll(f, [x], l)); }],
   filtra: [2, 2, (a, f, l, ll) => { usaF(f, l, 'filtra'); return lis(a, l, 'filtra').slice().filter(x => boo(ll(f, [x], l), l)); }],
   ordena: [1, 2, (a, f, l, ll) => { lis(a, l, 'ordena'); if (f === undefined) return [...a].sort((x, y) => orden(x, y, l)); usaF(f, l, 'ordena'); return a.map(x => [ll(f, [x], l), x]).sort((x, y) => orden(x[0], y[0], l)).map(x => x[1]); }],

@@ -319,7 +319,7 @@ si malas == 0 {
   escribe "Si ya no se cae, algo consume de más. Si sigue, es la fuente."
 }
 ` },
-{ n: 'Lee la hoja de una pieza', d: 1, c: `# Busca en el catálogo de DATASHEET AP lo que trae impreso la pieza
+{ n: 'Lee la hoja de una pieza', d: 1, c: `# Busca en el catálogo de HAZ AP lo que trae impreso la pieza
 sea marca = pregunta("¿Qué dice la pieza?", texto)
 sea h = hoja(marca)
 si h == nada {

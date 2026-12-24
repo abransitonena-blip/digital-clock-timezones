@@ -1,5 +1,5 @@
 /* Pantalla de Cautín: corre un programa dentro de un nodo, hace las preguntas y simula los pines.
-   La usan la página del lenguaje y el cuaderno de DATASHEET AP. */
+   La usan la página del lenguaje y el cuaderno de HAZ AP. */
 (function (raiz) {
 'use strict';
 const C = raiz.Cautin;

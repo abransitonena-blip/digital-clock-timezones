@@ -1,6 +1,6 @@
-# DATASHEET AP y Cautín
+# HAZ AP y Cautín
 
-Biblioteca de hojas de datos en español para reparar cabezas móviles (`public/datasheets`) y el lenguaje de programación Cautín (`public/cautin`). Página estática, sin compilador. Todo texto que ve la persona va en español sencillo.
+App del taller de iluminación (antes DATASHEET AP). Incluye hojas de datos en español para reparar cabezas móviles (`public/datasheets`) y el lenguaje de programación Cautín (`public/cautin`). Página estática, sin compilador. Todo texto que ve la persona va en español sencillo.
 
 **No leas archivos enteros.** `index.html` pesa más de 850 KB y `catalog.js` casi 1 MB. Usa:
 

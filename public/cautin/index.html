@@ -90,7 +90,7 @@ const REF=[
 ['Mostrar','«alerta» lo resalta.','escribe "Voltaje:", 3.3V\nalerta "Apaga la main"'],
 ['Preguntar','Pide una medida, un texto, o un sí o no.','sea v = pregunta("¿Cuánto da?", V)\nsea m = pregunta("¿Qué dice?", texto)\nsi confirma("¿Pita?") {\n  escribe "Corto", v, m\n}'],
 ['Guardar para después','Se queda en este aparato aunque cierres la página.','guarda("riel", 5.02V)\nescribe recuerda("riel")'],
-['Hojas de datos','Solo dentro de DATASHEET AP: trae la ficha del catálogo.','sea h = hoja("L298")\nescribe h.nombre\npara cada d en h.datos {\n  escribe d + ":", h.datos[d]\n}'],
+['Hojas de datos','Solo dentro de HAZ AP: trae la ficha del catálogo.','sea h = hoja("L298")\nescribe h.nombre\npara cada d en h.datos {\n  escribe d + ":", h.datos[d]\n}'],
 ['Pines de Arduino Uno','Aquí se simulan. En la tarjeta funcionan de verdad.','siempre {\n  si lee(A0) > 2.5V { prende(13) }\n  sino { apaga(13) }\n  espera(500ms)\n}'],
 ['Más pines','«pulso» regula la potencia y «entrada» lee un botón.','pulso(9, 50%)\nescribe entrada(2)\nescribe tiempo()'],
 ['Escuchar una señal','Vigila el pin y guarda lo que un multímetro no alcanza a ver.','escucha(A0, 1s)\nescribe minimo(A0), maximo(A0)\nescribe cambios(A0)']]]];
