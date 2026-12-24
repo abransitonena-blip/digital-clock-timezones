@@ -11,12 +11,12 @@ Las fotos van juntas en public/datasheets/fotos-equipos.js para no gastar un arc
 import base64, html, io, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 AQUI = os.path.dirname(os.path.abspath(__file__)); DS = os.path.join(AQUI, "..", "public", "datasheets")
-TIPOS = [("Cabeza móvil", r"rob[oó]tica"), ("Láser", r"l[aá]ser"), ("Estrobo o blinder", r"estrobo|blinder"), ("Panel o par LED", r"parled|matrix|fresnel"),
-  ("Barra LED", r"barras? led"), ("Consola o antena DMX", r"dmx"), ("Máquina de humo", r"humo(?!.*l[ií]quido)"), ("Burbujas, nieve o fuego", r"burbuja|nieve|fuego|chispero|co2"),
+TIPOS = [("Lámpara de repuesto", r"foco de descarga|l[aá]mpara de descar(?!.*rob[oó]tica)"), ("Cabeza móvil", r"rob[oó]tica"), ("Seguidor", r"seguidor"), ("Láser", r"l[aá]ser"), ("Barra LED", r"bar-beam"), ("Estrobo o blinder", r"estrobo|blinder"), ("Panel o par LED", r"parled|matrix|fresnel"),
+  ("Barra LED", r"barras? led"), ("Consola o antena DMX", r"dmx"), ("Máquina de humo", r"humo(?!.*l[ií]quido)"), ("Burbujas, nieve o fuego", r"burbuja|nieve|fuego|chispero|co2|confet"),
   ("Pantalla LED", r"pantalla led|procesadores de video"), ("Bola o efecto LED", r"esfera|turbina"), ("Amplificador", r"amplificador"), ("Mezcladora", r"mezcladora"),
   ("Bafle amplificado", r"bafles amplificados|bajos amplificados|subwoofer amplificado|sistemas? de|hi-low"), ("Procesador de audio", r"ecualizador|procesador de audio"), ("Autoestéreo", r"unidad principal"),
   ("Micrófono", r"micr[oó]fono"), ("Multicontacto o supresor", r"multicontacto|supresor"), ("Fuente o cargador", r"fuente de")]
-FUERA = re.compile(r"l[ií]quido|foco de descarga|soporte|conector|cable|guitarra|kit de cables", re.I)
+FUERA = re.compile(r"l[ií]quido|soporte|conector|cable|guitarra|kit de cables", re.I)
 CLAVES = ["Potencia", "Fuente de luz", "Fuente de iluminación", "Canales DMX", "Canal DMX", "Canales", "Prisma", "Gobos", "Alimentación", "Voltaje"]
 MODELOS = {  # cómo los escribe el taller
   "2R-SM-GOLD": ["2RSM", "2R-SM"], "RETROBALL-H": ["Retro Ball", "Retro Ball-H"], "9RH-TOUR": ["9R Tour", "9RH Tour"], "2R-MAX": ["2R Max"], "7RH-TOUR": ["7RH Tour"], "CONTOUR 7-SMD": ["Contour 7 SMD", "Contour7 SMD"]}
@@ -46,6 +46,10 @@ MANO = [  # modelos del taller que hoy no están en los sitios oficiales
   ("8R 2P", "", "Cabeza móvil", "Cabeza robótica", "No aparece en los sitios oficiales de Steelpro ni de Premiata."),
   ("STAGE-200", "", "Cabeza móvil", "Cabeza robótica", "No aparece en los sitios oficiales; una tienda lo vende como kit beam de 230 W, sin confirmar."),
 ]
+DATOS = {  # el sitio los da en texto corrido o con viñetas que «datos» no separa; copiados a mano de su página
+  "7RH-LITE": [["Fuente de luz", "Lámpara de descarga de 230 W"], ["Canales DMX", "16"], ["Gobos", "10 metálicos + 4 dicroicos"], ["Colores", "12 + blanco + medios colores"], ["Prisma", "Rotatorios de 24 y 48 caras"], ["Efectos", "Arcoíris y frost"], ["Enfoque", "Sí"], ["Paneo", "540°"], ["Tildeo", "270°"], ["Modos", "DMX, automático, audiorítmico, maestro/esclavo"]],
+  "BEAM-100WIDE": [["Fuente de luz", "LED RGBW 4 en 1 de 100 W"], ["Canales DMX", "17"], ["Colores", "Disco de 7 con rotación continua"], ["Paneo", "540°"], ["Tildeo", "270°"]],
+  "W2-LINK-8": [["Entrada", "1 señal DMX512"], ["Salidas", "8, independientes"]]}
 def limpia(t): return re.sub(r"\s+", " ", re.sub(r"[✅✔★●▪]|🔥|⚡", "", html.unescape(re.sub(r"<[^>]+>", " ", t)))).strip(" -•:;")
 def frase(t):  # «Cabeza Móvil Beam» -> «Cabeza móvil beam»; respeta siglas y nombres propios
     return " ".join(w if n == 0 or not re.fullmatch(r"[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+[.,]?", w) or w in ("Bluetooth", "Android", "Jethro") else w.lower() for n, w in enumerate(t.split()))
@@ -87,7 +91,7 @@ def principal():
         json.dump(P, open(crudo, "w"))
     P = json.load(open(crudo)); fichas = {}; fotos = {}
     for p in P:
-        tp = p["product_type"] or ""; tipo = next((t for t, r in TIPOS if re.search(r, tp, re.I)), None)
+        tp = p["product_type"] or p["title"]; tipo = next((t for t, r in TIPOS if re.search(r, tp, re.I)), None)
         if not tipo or FUERA.search(tp) or not p["images"]: continue
         sku = (p["variants"][0].get("sku") or "").strip(); lim = limpia(p["title"])
         if not sku or len(sku) > 28: continue
@@ -111,6 +115,7 @@ def principal():
     for e in fichas.values():
         e["descripcion"] = f"{e['nombre']}{' de ' + e['fabricante'] if e['fabricante'] else ''}." + (" Datos publicados por el fabricante." if e.get("fuente") else "")
         if e["parte"] in MODELOS: e["alias"] = MODELOS[e["parte"]]; e["etiquetas"] = sorted(set(e["etiquetas"] + MODELOS[e["parte"]]))
+        if not e["especificaciones"] and e["parte"] in DATOS: e["especificaciones"] = DATOS[e["parte"]]
         if e["parte"] in AVISOS: e["pendiente"] = AVISOS[e["parte"]]
         if e["tipoEquipo"] == "Cabeza móvil": e["guia"] = "cabezal"
     fj = os.path.join(DS, "fotos-equipos.js"); F = {}

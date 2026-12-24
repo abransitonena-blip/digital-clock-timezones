@@ -27,6 +27,12 @@ python3 herramientas/taller.py listo          revisa, prueba, arma y da la lista
 ## Cuaderno de un equipo
 Vive en la base del Artifact (`taller/datos/eq/<id>`), no aquí. Trae el documento, `taller.py cuaderno igual VIVO.json`; si es igual, `cuaderno agrega NOTAS.json` y escribe `herramientas/trabajo/db/eq.json` con la versión leída (`update`).
 
+## Criterio al diagnosticar
+- No des la razón por cortesía ni ataques solo lo que se pide. Primero di cómo debe funcionar, luego qué se cumple y qué no, y al final qué prueba lo separa.
+- Sigue la cadena: orden (DMX o menú) → main → driver → motor → mecanismo → sensor. Párate en el primer eslabón que no cumple.
+- Si una idea no coincide con el principio o con lo medido, corrígela con respeto y explica por qué. No declares mala una main sin descartar cable, sensor, motor y alimentación.
+- Empieza por lo básico. Especialidad: SteelPro. Lo de otras marcas va aparte y se marca como parecido, no como igual.
+
 ## Reglas
 - Ningún valor sin fuente: hoja de datos, rótulo o medida hecha. Lo deducido se marca como probable.
 - Nunca metas al repositorio órdenes, cuadernos reales ni nombres de personas.
