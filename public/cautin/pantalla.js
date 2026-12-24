@@ -46,7 +46,15 @@ C.pantalla = function (nodo, op) {
           if (n % 100 === 0) await new Promise(q => setTimeout(q));
         } else if (v.t === 'espera') await new Promise(q => { const t = setTimeout(q, v.ms); suelta = () => { clearTimeout(t); suelta = null; q(); }; });
         else if (v.t === 'lee') x = C.volts(+pin(v.p, 'lee').i.value);
-        else if (v.t === 'entrada') x = pin(v.p, 'entrada').i.checked;
+        else if (v.t === 'escucha') { // toma el deslizador varias veces, como lo haría la tarjeta
+          const i = pin(v.p, 'lee').i, fin = Date.now() + v.ms; let lo = 9, hi = 0, k = 0, alto = null, vivo = true;
+          for (;;) {
+            const q = +i.value; lo = Math.min(lo, q); hi = Math.max(hi, q); if (alto === null) alto = q >= 1.5; if (alto ? q < 1 : q > 2) { alto = !alto; k++; }
+            const falta = fin - Date.now(); if (falta <= 0 || !vivo) break;
+            await new Promise(ok => { const t = setTimeout(ok, Math.min(20, falta)); suelta = () => { clearTimeout(t); suelta = null; vivo = false; ok(); }; });
+          }
+          x = { lo, hi, k };
+        } else if (v.t === 'entrada') x = pin(v.p, 'entrada').i.checked;
         else if (v.t === 'pin') { const q = pin(v.p, 'sal'); q.l.style.opacity = 0.12 + v.v * 0.88; q.v.textContent = v.v === 1 ? 'encendido' : v.v === 0 ? 'apagado' : Math.round(v.v * 100) + '%'; }
         else { estado('Espera tu dato'); x = await preguntar(v, resp); }
         if (este !== turno) return null;

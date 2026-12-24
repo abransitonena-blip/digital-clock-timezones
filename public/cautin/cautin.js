@@ -183,10 +183,10 @@ function armar(src) {
 // ---- 3. Correr
 // Órdenes para una tarjeta Arduino Uno. Aquí se piden con yield; quien corre el programa las simula.
 const PINES = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'], PWM = [3, 5, 6, 9, 10, 11];
-const HW = { lee: 1, entrada: 1, prende: 1, apaga: 1, pulso: 2, espera: 1, tiempo: 0 };
-function pinDe(v, l, analogo) {
+const HW = { lee: 1, entrada: 1, prende: 1, apaga: 1, pulso: 2, espera: 1, tiempo: 0, escucha: 2, minimo: 1, maximo: 1, cambios: 1 };
+function pinDe(v, l, analogo, cual = 'lee') {
   if (v && v.pin) return v.pin;
-  if (analogo) throw new Falla('«lee» usa un pin de A0 a A5.', l);
+  if (analogo) throw new Falla('«' + cual + '» usa un pin de A0 a A5.', l);
   if (!esC(v) || !sinU(v.d) || !Number.isInteger(v.n) || v.n < 0 || v.n > 13) throw new Falla('Aquí va un pin, de 0 a 13 o de A0 a A5, y llegó: ' + texto(v) + '.', l);
   return String(v.n);
 }
@@ -219,7 +219,7 @@ function* correr(arbol) {
   for (const k in FN) base.v.set(k, { nat: k, na: FN[k][0] });
   for (const k of PINES) base.v.set(k, { pin: k });
   for (const k in HW) base.v.set(k, { hw: k, nat: k });
-  const t0 = Date.now();
+  const t0 = Date.now(), oido = {};
   base.v.set('pregunta', { nat: 'pregunta' }); base.v.set('confirma', { nat: 'confirma' });
   const busca = (n, E, l) => { for (let e = E; e; e = e.p) if (e.v.has(n)) return e; const L = []; for (let e = E; e; e = e.p) L.push(...e.v.keys()); throw new Falla('No conozco «' + n + '».' + (parecido(n, L) || ' Créalo con «sea ' + n + ' = …».'), l); };
   const boo = (v, l) => { if (typeof v !== 'boolean') throw new Falla('Aquí va algo verdadero o falso y llegó: ' + tipo(v) + '.', l); return v; };
@@ -273,8 +273,16 @@ function* correr(arbol) {
           faltan(HW[f.hw]); const l = e.l;
           if (f.hw === 'tiempo') return cant((Date.now() - t0) / 1000, UNI.s);
           if (f.hw === 'espera') { junta(A[0], cant(0, UNI.s), l, 'esperar'); if (A[0].n < 0) throw new Falla('No se puede esperar un tiempo negativo.', l); if (A[0].n > 0) pasos = 0; yield { t: 'espera', ms: A[0].n * 1000 }; return null; }
-          const p = pinDe(A[0], l, f.hw === 'lee');
+          const p = pinDe(A[0], l, !['entrada', 'prende', 'apaga', 'pulso'].includes(f.hw), f.hw);
           if (f.hw === 'lee') { const r = yield { t: 'lee', p, x: 'Voltaje en ' + p, u: cant(1, UNI.V), nu: 'V' }; return r; }
+          if (f.hw === 'minimo' || f.hw === 'maximo' || f.hw === 'cambios') {
+            const o = oido[p]; if (!o) throw new Falla('Primero escucha el pin: escucha(' + p + ', 1s).', l);
+            return f.hw === 'cambios' ? cant(o.k) : cant(o[f.hw === 'minimo' ? 'lo' : 'hi'], UNI.V);
+          }
+          if (f.hw === 'escucha') {
+            junta(A[1], cant(0, UNI.s), l, 'medir durante'); if (!(A[1].n > 0 && A[1].n <= 60)) throw new Falla('Mide entre 0 y 60 segundos.', l); pasos = 0;
+            oido[p] = yield { t: 'escucha', p, ms: A[1].n * 1000 }; return null;
+          }
           if (f.hw === 'entrada') return yield { t: 'entrada', p, x: '¿El pin ' + p + ' está en alto?' };
           let v = f.hw === 'prende' ? 1 : 0;
           if (f.hw === 'pulso') { num(A[1], l); if (!sinU(A[1].d) || A[1].n < 0 || A[1].n > 1) throw new Falla('«pulso» va de 0% a 100%.', l); if (!PWM.includes(+p)) throw new Falla('«pulso» solo funciona en los pines ' + PWM.join(', ') + '.', l); v = A[1].n; }

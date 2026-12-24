@@ -1,4 +1,4 @@
-# Cautín 0.2
+# Cautín 0.3
 
 Lenguaje de programación en español con unidades eléctricas.
 

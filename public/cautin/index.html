@@ -62,7 +62,7 @@ let i = 20     // ¿mA o A?
 v + i          // 25, sin avisar</pre></div><div><b>Cautín</b><pre>sea v = 5V
 sea i = 20mA
 v + i   # No se puede sumar 5 V con 20 mA</pre></div></div>
-<p>Es la versión 0.2. Corre dentro de esta página: sirve para calcular y para guiar mediciones. También se convierte en código para Arduino Uno; las listas todavía no pasan. La tarjeta la grabas tú con el Arduino IDE.</p></div></section>
+<p>Es la versión 0.3. Corre dentro de esta página: sirve para calcular y para guiar mediciones. También se convierte en código para Arduino Uno; ahí las listas llevan un tamaño fijo. La tarjeta la grabas tú con el Arduino IDE.</p></div></section>
 <script src="cautin.js"></script><script src="arduino.js"></script><script src="ejemplos.js"></script><script src="pantalla.js"></script>
 <script>{
 const REF=[
@@ -77,6 +77,7 @@ const REF=[
 ['Funciones','Entregan su resultado con «regresa».','funcion potencia(v, i) {\n  regresa v * i\n}\nescribe potencia(28V, 2A)'],
 ['Ya incluidas','Funciones listas para usar.','escribe paralelo(1kohm, 1kohm)\nescribe raiz(16), abs(-3V)\nescribe redondea(3.14159, 2)\nescribe min(3V, 5V), max(3V, 5V)\nescribe azar(1, 6), numero(5V)'],
 ['Pines de Arduino Uno','Aquí se simulan. En la tarjeta funcionan de verdad.','siempre {\n  si lee(A0) > 2.5V { prende(13) }\n  sino { apaga(13) }\n  espera(500ms)\n}'],
+['Escuchar una señal','Vigila el pin y guarda lo que un multímetro no alcanza a ver.','escucha(A0, 1s)\nescribe minimo(A0), maximo(A0)\nescribe cambios(A0)'],
 ['Más pines','«pulso» regula la potencia y «entrada» lee un botón.','pulso(9, 50%)\nescribe entrada(2)\nescribe tiempo()'],
 ['Operaciones','«mod» es el residuo y «^» la potencia.','escribe 7 mod 3, 2 ^ 8\nescribe (12V - 2V) / 20mA\nescribe 5 == 5, 5 != 4'],
 ['Notas','Lo que sigue a # no se ejecuta.','# Esto es una nota\nescribe "ok"   # y esto']];

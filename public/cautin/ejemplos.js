@@ -106,6 +106,48 @@ siempre {
   espera(500ms)
 }
 ` },
+{ n: 'Arduino: ¿Habla esta señal?', c: `# Escucha una señal entre main y pantalla. Solo escucha, no manda nada.
+# GND con GND. La señal al pin A0 con 1k en serie. Nunca más de 5V.
+# Un pulso muy corto se puede escapar: repite la prueba.
+siempre {
+  escucha(A0, 2s)
+  sea bajo = minimo(A0)
+  sea alto = maximo(A0)
+  sea n = cambios(A0)
+  escribe "De", bajo, "a", alto, "- cambios:", n
+  si n > 0 {
+    escribe "Se mueve: esta línea lleva datos."
+  } sino si bajo > 2V {
+    escribe "Quieta en alto: en reposo, o es la que escucha."
+  } sino si alto < 1V {
+    escribe "Quieta en bajo: sin señal o en corto."
+  } sino {
+    escribe "Quieta a medio voltaje: revisa cable y GND."
+  }
+}
+` },
+{ n: 'Arduino: encoder A y B', c: `# A del encoder a A0 y B a A1. Une GND con GND.
+# Gira el eje despacio, a mano. Deben salir las cuatro combinaciones.
+sea vistas = [falso, falso, falso, falso]
+sea cuenta = 0
+
+siempre {
+  sea a = lee(A0) > 2.5V
+  sea b = lee(A1) > 2.5V
+  sea k = 1
+  si a { k = k + 2 }
+  si b { k = k + 1 }
+  si no vistas[k] {
+    vistas[k] = verdadero
+    cuenta = cuenta + 1
+    escribe "A alta:", a, "- B alta:", b
+    si cuenta == 4 {
+      escribe "Salieron las cuatro: el encoder trabaja."
+    }
+  }
+  espera(1ms)
+}
+` },
 { n: 'Arduino: guarda el mínimo', c: `# Mide cuánto se cae la fuente de 28V al mover un motor.
 # Divisor: 82k arriba y 10k abajo, al pin A0.
 funcion fuente() {
@@ -123,7 +165,7 @@ siempre {
 }
 ` },
 { n: 'Arduino: prueba un ventilador', c: `# El pin 9 manda la compuerta de un MOSFET, no el ventilador directo.
-para n de 25% a 100% por 25% {
+para cada n en [25%, 50%, 75%, 100%] {
   escribe "Potencia:", n * 100, "%"
   pulso(9, n)
   espera(2s)
@@ -158,6 +200,101 @@ si r3 > 3.6V {
     } sino {
       escribe "Queda en", v, "- anótalo y repite en la otra señal."
     }
+  }
+}
+` },
+{ n: 'Main y pantalla no se comunican', d: 1, c: `# Los cambios de hilos, siempre apagado. Usa 470 ohms en serie en cada señal.
+si no confirma("¿3V3 de la main da de 3.2 a 3.4 V?") {
+  alerta "Arregla primero 3V3. No conectes la pantalla."
+} sino si confirma("Apagada: ¿pita 5V con alguna señal?") {
+  alerta "Hay corto. No conectes la pantalla."
+} sino si confirma("Señales en el primer orden: ¿mover Tilt en manual mueve la cabeza?") {
+  escribe "Responde. Marca los hilos y deja ese orden."
+} sino si confirma("Señales cruzadas: ¿ahora sí mueve?") {
+  escribe "Responde cruzado. Marca los hilos y deja ese orden."
+} sino si confirma("Main sola: ¿mueve los motores al encender?") {
+  escribe "La main trabaja, pero no se entiende con esa pantalla."
+  escribe "Pide al vendedor el diagrama del juego o el cambio."
+} sino {
+  alerta "La main no arranca sola."
+  escribe "Revisa sus voltajes antes de culpar a la pantalla."
+}
+` },
+{ n: 'Encoder de X o Y', d: 1, c: `# Encendido, sin mover el eje con motor. Mide cada señal contra GND.
+sea v5 = pregunta("5V del encoder contra GND", V)
+
+funcion cambia(nombre) {
+  sea libre = pregunta(nombre + " con la ranura libre", V)
+  sea tapada = pregunta(nombre + " con la ranura tapada", V)
+  si abs(libre - tapada) > 2V {
+    escribe nombre, "cambia bien"
+    regresa verdadero
+  }
+  alerta nombre, "casi no cambia:", libre, "y", tapada
+  regresa falso
+}
+
+si no (v5 dentro de 4.75V a 5.25V) {
+  alerta "Arregla primero la alimentación:", v5
+} sino {
+  sea a = cambia("A")
+  sea b = cambia("B")
+  si a y b {
+    si confirma("Gira muy lento: ¿hay un punto donde A y B son distintas?") {
+      escribe "El encoder trabaja. Revisa polea, prisionero y orden de A y B."
+    } sino {
+      alerta "A y B van iguales: la main no sabe hacia dónde gira."
+      escribe "Apagado, mide si A y B están unidas. Luego centra el disco."
+    }
+  } sino {
+    escribe "Limpia la ranura y revisa esa señal hasta la main."
+    escribe "Si en la main está bien el cable, cambia el encoder."
+  }
+}
+` },
+{ n: 'Sensor Hall de origen', d: 1, c: `# Encendido. Mide S contra GND y acerca el imán por sus dos caras.
+sea v5 = pregunta("5V del sensor contra GND", V)
+si no (v5 dentro de 4.75V a 5.25V) {
+  alerta "Arregla primero la alimentación:", v5
+} sino {
+  sea lejos = pregunta("S sin imán", V)
+  sea cerca = pregunta("S con el imán pegado", V)
+  si abs(lejos - cerca) > 2V {
+    escribe "El sensor cambia bien."
+    si confirma("¿Cambia igual midiendo en el conector de la main?") {
+      escribe "Sensor y cable bien. Revisa que el imán del eje pase cerca."
+    } sino {
+      alerta "El cable no lleva la señal hasta la main."
+    }
+  } sino si lejos < 1V {
+    alerta "S se queda baja:", lejos
+    escribe "Desconecta S de la main. Si sube, el corto está en la main."
+  } sino {
+    alerta "S se queda alta:", lejos
+    escribe "Compara GND, S y 5V con los rótulos y prueba otro sensor."
+  }
+}
+` },
+{ n: 'Motor a pasos', d: 1, c: `# Apagado y con el motor desconectado de la main.
+sea a = pregunta("Ohms de la primera bobina", ohm)
+sea b = pregunta("Ohms de la segunda bobina", ohm)
+
+si a < 0.3ohm o b < 0.3ohm {
+  alerta "Bobina en corto. No conectes este motor."
+} sino si a > 1kohm o b > 1kohm {
+  alerta "Bobina abierta, o esos hilos no son pareja."
+} sino si no (b dentro de a ± 10%) {
+  alerta "Las bobinas no son iguales:", a, "y", b
+  escribe "Mide otra vez con las puntas limpias. Si sigue, cambia el motor."
+} sino si confirma("¿Algún hilo tiene continuidad con la carcasa?") {
+  alerta "Bobina a carcasa. Cambia el motor."
+} sino {
+  escribe "Bobinas bien:", a, "y", b
+  si confirma("Suelto de la banda: ¿el motor gira parejo?") {
+    escribe "El motor está bien. Busca lo que atora la mecánica."
+  } sino {
+    escribe "Pruébalo en otra salida igual de la main."
+    escribe "Si la falla se va con él, es motor o cable. Si no, es el driver."
   }
 }
 ` },
