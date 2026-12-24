@@ -1,6 +1,6 @@
 /* Programas de muestra de Cautín. */
 globalThis.EJEMPLOS = [
-{ n: 'Revisar una main', c: `# Revisa la main antes de conectar la pantalla
+{ n: 'Revisar una main', d: 1, c: `# Revisa la main antes de conectar la pantalla
 sea v3 = pregunta("¿Cuánto da 3V3 contra GND?", V)
 
 si v3 dentro de 3.2V a 3.4V {
@@ -88,5 +88,98 @@ escribe "Dividir sí se puede:", v / i
 escribe "Multiplicar también:", v * i
 escribe "Sumar no:"
 escribe v + i
+` },
+{ n: 'Arduino: vigila los 5 V', c: `# Avisa con un LED si los 5V se salen de rango.
+# Une GND con GND. En A0 nunca pases de 5V.
+# El divisor de 10k y 10k entrega la mitad.
+sea led = 13
+
+siempre {
+  sea v = lee(A0) * 2
+  si v dentro de 4.75V a 5.25V {
+    apaga(led)
+    escribe "Bien:", v
+  } sino {
+    prende(led)
+    alerta "Fuera de rango:", v
+  }
+  espera(500ms)
+}
+` },
+{ n: 'Arduino: guarda el mínimo', c: `# Mide cuánto se cae la fuente de 28V al mover un motor.
+# Divisor: 82k arriba y 10k abajo, al pin A0.
+funcion fuente() {
+  regresa lee(A0) * (82kohm + 10kohm) / 10kohm
+}
+
+sea menor = fuente()
+siempre {
+  sea v = fuente()
+  si v < menor {
+    menor = v
+    escribe "Nuevo mínimo:", menor
+  }
+  espera(5ms)
+}
+` },
+{ n: 'Arduino: prueba un ventilador', c: `# El pin 9 manda la compuerta de un MOSFET, no el ventilador directo.
+para n de 25% a 100% por 25% {
+  escribe "Potencia:", n * 100, "%"
+  pulso(9, n)
+  espera(2s)
+}
+apaga(9)
+escribe "Listo"
+` },
+{ n: 'Señales del display en 5 V', d: 1, c: `# Main sola: las dos señales de DISP marcan 5V. ¿De dónde salen?
+# Negro del multímetro en GND de la main.
+sea r3 = pregunta("Encendida: ¿cuánto da 3V3 contra GND?", V)
+
+si r3 > 3.6V {
+  alerta "Apaga. 3V3 está alto:", r3
+  escribe "Revisa el regulador de 3.3V y si 3V3 pita con 5V."
+} sino si r3 < 3.2V {
+  alerta "3V3 está bajo:", r3
+  escribe "Mide la entrada del regulador y busca qué se calienta."
+} sino {
+  escribe "3V3 bien:", r3
+  sea r = pregunta("Apagada: ohms entre 5V y la señal más baja", ohm)
+  si r < 10ohm {
+    alerta "Corto entre 5V y la señal:", r
+  } sino {
+    escribe "Sin corto:", r
+    sea v = pregunta("Encendida, con 1k de la señal a GND: ¿cuánto queda?", V)
+    si v < 1V {
+      escribe "Es una señal débil: la sube una resistencia, no un corto."
+      escribe "Prueba el display con 470 ohms en serie en cada señal."
+    } sino si v > 4V {
+      alerta "Algo empuja 5V con fuerza a la señal:", v
+      escribe "No conectes el display. Revisa esa línea en la main."
+    } sino {
+      escribe "Queda en", v, "- anótalo y repite en la otra señal."
+    }
+  }
+}
+` },
+{ n: 'Fuente mientras se mueve', d: 1, c: `# Pon el multímetro en MIN, mueve el eje y anota el menor valor.
+funcion prueba(nombre, minimo) {
+  sea v = pregunta("Mínimo de " + nombre, V)
+  si v >= minimo {
+    escribe nombre, "aguanta:", v
+    regresa 0
+  }
+  alerta nombre, "se cae a", v, "y debe quedar en", minimo, "o más"
+  regresa 1
+}
+
+sea malas = prueba("28V", 26V) + prueba("12V", 11.4V)
+malas = malas + prueba("5V", 4.75V) + prueba("3V3", 3.2V)
+
+si malas == 0 {
+  escribe "La fuente aguanta. Busca la falla en motor, sensor o main."
+} sino {
+  escribe "Prueba otra vez con los motores desconectados."
+  escribe "Si ya no se cae, algo consume de más. Si sigue, es la fuente."
+}
 ` }
 ];

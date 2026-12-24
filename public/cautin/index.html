@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lenguaje Cautín</title>
-<meta name="claude:search" content="Editor y manual de Cautín, un lenguaje de programación en español con unidades eléctricas. Se escribe un programa, se ejecuta y el resultado sale en una pantalla que parece la de un multímetro rojo. Incluye ejemplos de diagnóstico y cálculo. También: playground, intérprete, lenguaje para electrónica.">
+<meta name="claude:search" content="Editor y manual de Cautín, un lenguaje de programación en español con unidades eléctricas. Se escribe un programa, se ejecuta y el resultado sale en una pantalla que parece la de un multímetro rojo. Incluye ejemplos de diagnóstico y cálculo, simula pines y genera código para Arduino Uno. También: playground, intérprete, lenguaje para electrónica.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1112);--ink:light-dark(#241315,#f6ecec);--sua:light-dark(#6d5557,#c0a9ab);--lin:light-dark(#e3d5d6,#46302f);--rojo:#b9142c;--ed:light-dark(#fbf6f6,#241718);--lcd:light-dark(#cfd8bd,#b4bfa0);--lt:#1c2415;
@@ -38,6 +38,9 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:default}select{flex:1 1 
 .ref h3{margin:0 0 4px;font-size:18px}.ref p{margin:0 0 8px;color:var(--sua)}
 .ref pre{margin:0;background:var(--ed);border:1px solid var(--lin);border-radius:9px;padding:12px;font:14px/1.6 var(--m);overflow-x:auto}
 .js{background:var(--rojo);color:#fff}.js .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.js pre{margin:8px 0 0;background:#8f0d20;border-radius:9px;padding:14px;font:14px/1.6 var(--m);overflow-x:auto}.js p{max-width:65ch}
+#caja{margin-top:16px}#caja b{flex:1 1 220px}#inoMsg{flex:1 1 100%}#ino{margin:0;border-top:1px solid var(--lin);padding:14px;font:14px/1.6 var(--m);max-height:420px;overflow:auto}
+.pines{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:-14px;background:var(--lcd);padding:4px 0 8px!important}.pin{display:flex;align-items:center;gap:8px;border:1px solid #6d7a58;border-radius:7px;padding:4px 10px;min-height:44px}.pin i{width:18px;height:18px;border-radius:50%;background:#b9142c;box-shadow:0 0 0 2px var(--lt)}
+#sale .pin input[type=range]{width:130px;padding:0;accent-color:var(--lt)}#sale .pin input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--lt)}[hidden]{display:none!important}
 @media(max-width:860px){.taller{grid-template-columns:minmax(0,1fr)}.ed{height:360px}#sale{min-height:220px}.ref{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ref,.js .g{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
@@ -45,11 +48,13 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:default}select{flex:1 1 
 <h1>Cautín</h1><p>Un lenguaje de programación en español que entiende volts, amperes y ohms.</p>
 <div class="taller">
 <div class="pieza">
-<div class="fila"><label for="ej">Ejemplo</label><select id="ej"></select><button id="corre">Ejecutar</button><button id="para" disabled>Detener</button><button id="copia">Copiar</button></div>
+<div class="fila"><label for="ej">Ejemplo</label><select id="ej"></select><button id="corre">Ejecutar</button><button id="para" disabled>Detener</button><button id="copia">Copiar</button><button id="aIno">Pasar a Arduino</button></div>
 <div class="ed"><pre id="nums" aria-hidden="true"></pre><div class="capa"><pre id="tinta" aria-hidden="true"></pre><textarea id="codigo" aria-label="Programa" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
 </div>
 <div class="met"><header><span>Resultado</span><span id="estado">Listo</span></header><div id="sale" role="log" aria-live="polite"></div></div>
-</div></div></section>
+</div>
+<div class="pieza" id="caja" hidden><div class="fila"><b>Código para Arduino Uno</b><button id="inoCopia">Copiar</button><span id="inoMsg" role="status"></span></div><pre id="ino" tabindex="0"></pre></div>
+</div></section>
 <section class="band"><div class="in"><h2>Todo el lenguaje</h2><div class="ref" id="ref"></div></div></section>
 <section class="band js"><div class="in"><h2>Lo que JavaScript deja pasar</h2>
 <div class="g"><div><b>JavaScript</b><pre>let v = 5      // volts
@@ -57,8 +62,8 @@ let i = 20     // ¿mA o A?
 v + i          // 25, sin avisar</pre></div><div><b>Cautín</b><pre>sea v = 5V
 sea i = 20mA
 v + i   # No se puede sumar 5 V con 20 mA</pre></div></div>
-<p>Es la versión 0.1. Corre dentro de esta página: sirve para calcular y para guiar mediciones. Todavía no graba microcontroladores ni guarda archivos.</p></div></section>
-<script src="cautin.js"></script><script src="ejemplos.js"></script>
+<p>Es la versión 0.2. Corre dentro de esta página: sirve para calcular y para guiar mediciones. También se convierte en código para Arduino Uno; las listas todavía no pasan. La tarjeta la grabas tú con el Arduino IDE.</p></div></section>
+<script src="cautin.js"></script><script src="arduino.js"></script><script src="ejemplos.js"></script><script src="pantalla.js"></script>
 <script>{
 const REF=[
 ['Guardar un valor','Se crea con «sea» y se cambia con «=».','sea v = 5V\nv = v / 2'],
@@ -71,32 +76,21 @@ const REF=[
 ['Listas','El primer lugar es el 1.','sea m = [5V, 12V, 28V]\nagrega(m, 36V)\nescribe m[1], largo(m)\npara cada x en m { escribe x }'],
 ['Funciones','Entregan su resultado con «regresa».','funcion potencia(v, i) {\n  regresa v * i\n}\nescribe potencia(28V, 2A)'],
 ['Ya incluidas','Funciones listas para usar.','escribe paralelo(1kohm, 1kohm)\nescribe raiz(16), abs(-3V)\nescribe redondea(3.14159, 2)\nescribe min(3V, 5V), max(3V, 5V)\nescribe azar(1, 6), numero(5V)'],
+['Pines de Arduino Uno','Aquí se simulan. En la tarjeta funcionan de verdad.','siempre {\n  si lee(A0) > 2.5V { prende(13) }\n  sino { apaga(13) }\n  espera(500ms)\n}'],
+['Más pines','«pulso» regula la potencia y «entrada» lee un botón.','pulso(9, 50%)\nescribe entrada(2)\nescribe tiempo()'],
 ['Operaciones','«mod» es el residuo y «^» la potencia.','escribe 7 mod 3, 2 ^ 8\nescribe (12V - 2V) / 20mA\nescribe 5 == 5, 5 != 4'],
 ['Notas','Lo que sigue a # no se ejecuta.','# Esto es una nota\nescribe "ok"   # y esto']];
 const $=i=>document.getElementById(i),C=Cautin,cod=$('codigo'),sal=$('sale'),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let mio='',turno=0,malo=0,espera=null;
+let mio='',malo=0;
 const memo={lee(){try{return JSON.parse(localStorage.getItem('cautin'))}catch{return null}},pon(v){try{localStorage.setItem('cautin',JSON.stringify(v))}catch{}}};
 function tinta(s){let r='',u=0;for(const t of C.leer(s,true)){if(t.t==='fin'||t.t==='nl'||t.t==='op')continue;r+=esc(s.slice(u,t.a));const b=t.b;
  const k=t.t==='id'?(C.FUNCIONES.includes(t.v)?'fn':''):t.t;r+=k?`<span class="${k}">${esc(s.slice(t.a,b))}</span>`:esc(s.slice(t.a,b));u=b}return r+esc(s.slice(u))}
 function pinta(){const s=cod.value;$('tinta').innerHTML=tinta(s)+'\n';$('nums').innerHTML=s.split('\n').map((_,i)=>i+1===malo?`<b>${i+1}</b>`:i+1).join('\n')+'\n\n';rueda()}
 function rueda(){$('tinta').scrollTop=$('nums').scrollTop=cod.scrollTop;$('tinta').scrollLeft=cod.scrollLeft}
-function linea(t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className=c;sal.append(d);sal.scrollTop=sal.scrollHeight;return d}
-function preguntar(p){return new Promise(ok=>{const f=document.createElement('form'),l=document.createElement('label');l.textContent=p.x;f.append(l);
- const listo=(v,t)=>{f.remove();linea(p.x+' '+t);espera=null;ok(v)};espera=()=>{f.remove();ok()};
- const b=(t,h)=>{const x=document.createElement('button');x.textContent=t;x.type=h?'button':'submit';if(h)x.onclick=h;f.append(x);return x};let foco;
- if(p.t==='confirma'){foco=b('Sí',()=>listo(true,'Sí'));b('No',()=>listo(false,'No'));f.onsubmit=e=>e.preventDefault()}
- else{const i=document.createElement('input');i.id='dato';l.htmlFor='dato';i.autocomplete='off';i.placeholder=p.nu?'en '+p.nu:'';f.append(i);b('Enviar');foco=i;const av=document.createElement('span');f.append(av);
-  f.onsubmit=e=>{e.preventDefault();const v=C.leeDato(i.value,p.u);if(v===null){av.textContent=p.nu?`Escribe un número en ${p.nu}, como 3.3`:'Escribe un número, como 3.3';i.focus()}else listo(v,C.texto(v))}}
- sal.append(f);sal.scrollTop=sal.scrollHeight;foco.focus({preventScroll:true})})}
-async function ejecuta(){if(espera)espera();const este=++turno;malo=0;pinta();sal.textContent='';$('para').disabled=false;$('estado').textContent='Corriendo';let n=0,fallo=false;
- try{const g=C.correr(C.armar(cod.value));let r=g.next();
-  while(!r.done){let x;const v=r.value;if(v.t==='escribe'||v.t==='alerta'){if(++n>2000){linea('Se muestran solo 2000 líneas.','no');break}linea(v.x,v.t==='alerta'?'al':'');if(n%200===0)await new Promise(q=>setTimeout(q))}
-   else{$('estado').textContent='Espera tu dato';x=await preguntar(v)}
-   if(este!==turno)return;$('estado').textContent='Corriendo';r=g.next(x)}
-  if(!n)linea('El programa terminó sin escribir nada.','no')}
- catch(e){if(este!==turno)return;fallo=true;if(e instanceof C.Falla){malo=e.linea;pinta();linea(`Línea ${e.linea}: ${e.message}`,'er')}else{linea('El programa es demasiado complejo para esta versión.','er');console.error(e)}}
- $('estado').textContent=fallo?'Con error':'Terminó';$('para').disabled=true}
-function detener(){turno++;if(espera)espera();espera=null;linea('Detenido.','no');$('estado').textContent='Detenido';$('para').disabled=true}
+const P=C.pantalla(sal,{estado(t){$('estado').textContent=t;$('para').disabled=!/^(Corr|Esp)/.test(t)}}),linea=P.linea;
+async function ejecuta(){malo=0;pinta();const r=await P.corre(cod.value);if(r&&r.falla){malo=r.falla.linea;pinta()}}
+function hazArduino(){const c=$('ino'),m=$('inoMsg');malo=0;try{c.textContent=C.arduino(C.armar(cod.value));c.hidden=false;$('inoCopia').hidden=false;m.textContent='Pégalo en el Arduino IDE, elige Arduino Uno y abre el monitor serie a 9600.'}
+ catch(e){if(!(e instanceof C.Falla))throw e;malo=e.linea;c.hidden=true;$('inoCopia').hidden=true;m.textContent=`Línea ${e.linea}: ${e.message}`}pinta();$('caja').hidden=false;$('caja').scrollIntoView({block:'nearest'})}
 function guarda(){memo.pon({c:cod.value,e:$('ej').value,m:mio})}
 $('ej').innerHTML=EJEMPLOS.map((e,i)=>`<option value="${i}">${esc(e.n)}</option>`).join('')+'<option value="mio">Mi programa</option>';
 $('ref').innerHTML=REF.map(r=>`<div><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p><pre>${tinta(r[2])}</pre></div>`).join('');
@@ -104,8 +98,9 @@ $('ej').onchange=()=>{const v=$('ej').value;cod.value=v==='mio'?(mio||'# Escribe
 cod.oninput=()=>{$('ej').value='mio';mio=cod.value;malo=0;pinta();guarda()};
 cod.onscroll=rueda;
 cod.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();ejecuta()}};
-$('corre').onclick=()=>{ejecuta();if(innerWidth<=860)document.querySelector('.met').scrollIntoView({block:'nearest'})};$('para').onclick=detener;
-$('copia').onclick=async()=>{let t='Copiado';try{await navigator.clipboard.writeText(cod.value)}catch{cod.select();t='Seleccionado'}$('copia').textContent=t;setTimeout(()=>$('copia').textContent='Copiar',1500)};
+$('corre').onclick=()=>{ejecuta();if(innerWidth<=860)document.querySelector('.met').scrollIntoView({block:'nearest'})};$('para').onclick=P.para;$('aIno').onclick=hazArduino;
+const copia=(b,texto,plan)=>b.onclick=async()=>{let t='Copiado';try{await navigator.clipboard.writeText(texto())}catch{plan();t='Seleccionado'}b.textContent=t;setTimeout(()=>b.textContent='Copiar',1500)};
+copia($('copia'),()=>cod.value,()=>cod.select());copia($('inoCopia'),()=>$('ino').textContent,()=>getSelection().selectAllChildren($('ino')));
 const g=memo.lee();if(g&&typeof g.c==='string'){cod.value=g.c;$('ej').value=g.e;mio=g.m||'';if(!$('ej').value)$('ej').value='mio'}else cod.value=EJEMPLOS[0].c;
 pinta();if($('ej').value==='mio')linea('Presiona Ejecutar.','no');else ejecuta();
 }</script></body></html>

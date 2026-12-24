@@ -33,9 +33,9 @@ function texto(v) {
     for (const [p, f] of [['G', 1e9], ['M', 1e6], ['k', 1e3], ['', 1], ['m', 1e-3], ['µ', 1e-6], ['n', 1e-9], ['p', 1e-12]])
       if (a >= f * 0.999995 || p === 'p') return cifra(v.n / f) + ' ' + p + u;
   }
-  return 'función';
+  return v.pin ? v.pin : 'función';
 }
-const tipo = v => v === null ? 'nada' : typeof v === 'string' ? 'texto' : typeof v === 'boolean' ? 'verdadero/falso' : Array.isArray(v) ? 'lista' : esC(v) ? (sinU(v.d) ? 'número sin unidad' : 'valor en ' + nomU(v.d)) : 'función';
+const tipo = v => v === null ? 'nada' : typeof v === 'string' ? 'texto' : typeof v === 'boolean' ? 'verdadero/falso' : Array.isArray(v) ? 'lista' : esC(v) ? (sinU(v.d) ? 'número sin unidad' : 'valor en ' + nomU(v.d)) : v.pin ? 'pin' : 'función';
 
 const NUM = /^(\d+(?:\.\d+)?|\.\d+)(?:([pnuµmkMG])?(ohms?|Hz|Ω|V|A|W|F|H|J|s)(?![\p{L}\d_])|([pnuµmkMG])(?![\p{L}\d_])|(%))?/u;
 function hazNum(m) {
@@ -56,7 +56,7 @@ function leeDato(t, unidad) {
 }
 
 // ---- 1. Leer
-const CLAVE = new Set(['sea', 'si', 'sino', 'mientras', 'repite', 'para', 'cada', 'en', 'funcion', 'regresa', 'escribe', 'alerta', 'sal', 'y', 'o', 'no', 'mod', 'verdadero', 'falso', 'nada', 'dentro']);
+const CLAVE = new Set(['sea', 'si', 'sino', 'mientras', 'repite', 'para', 'cada', 'en', 'funcion', 'regresa', 'escribe', 'alerta', 'sal', 'y', 'o', 'no', 'mod', 'verdadero', 'falso', 'nada', 'dentro', 'siempre']);
 const SIN = { 'función': 'funcion' };
 function leer(src, tolera) {
   const T = []; let i = 0, l = 1, hondo = 0;
@@ -119,6 +119,7 @@ function armar(src) {
     if (come('si')) return sies(l);
     if (come('sino')) throw new Falla('Este «sino» no tiene un «si» antes.', l);
     if (come('mientras')) return { k: 'mie', c: expr(), b: ciclo(), l };
+    if (come('siempre')) return { k: 'sie', b: ciclo(), l };
     if (come('repite')) return { k: 'rep', c: expr(), b: ciclo(), l };
     if (come('para')) {
       if (come('cada')) { const n = nombre(); pide('en'); return { k: 'cada', n, e: expr(), b: ciclo(), l }; }
@@ -180,6 +181,15 @@ function armar(src) {
 }
 
 // ---- 3. Correr
+// Órdenes para una tarjeta Arduino Uno. Aquí se piden con yield; quien corre el programa las simula.
+const PINES = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'], PWM = [3, 5, 6, 9, 10, 11];
+const HW = { lee: 1, entrada: 1, prende: 1, apaga: 1, pulso: 2, espera: 1, tiempo: 0 };
+function pinDe(v, l, analogo) {
+  if (v && v.pin) return v.pin;
+  if (analogo) throw new Falla('«lee» usa un pin de A0 a A5.', l);
+  if (!esC(v) || !sinU(v.d) || !Number.isInteger(v.n) || v.n < 0 || v.n > 13) throw new Falla('Aquí va un pin, de 0 a 13 o de A0 a A5, y llegó: ' + texto(v) + '.', l);
+  return String(v.n);
+}
 const REG = Symbol(), SAL = Symbol(), TOPE = 300000;
 const num = (v, l, q) => { if (!esC(v)) throw new Falla((q || 'Aquí') + ' va un número y llegó: ' + tipo(v) + '.', l); return v; };
 const junta = (a, b, l, q) => { num(a, l); num(b, l); if (!igD(a.d, b.d)) throw new Falla('No se puede ' + q + ' ' + texto(a) + ' con ' + texto(b) + ': ' + (sinU(a.d) || sinU(b.d) ? 'a uno le falta la unidad.' : 'son unidades distintas.'), l); };
@@ -207,6 +217,9 @@ function* correr(arbol) {
   const base = { v: new Map(), p: null };
   for (const k in UNI) base.v.set(k, cant(1, UNI[k]));
   for (const k in FN) base.v.set(k, { nat: k, na: FN[k][0] });
+  for (const k of PINES) base.v.set(k, { pin: k });
+  for (const k in HW) base.v.set(k, { hw: k, nat: k });
+  const t0 = Date.now();
   base.v.set('pregunta', { nat: 'pregunta' }); base.v.set('confirma', { nat: 'confirma' });
   const busca = (n, E, l) => { for (let e = E; e; e = e.p) if (e.v.has(n)) return e; const L = []; for (let e = E; e; e = e.p) L.push(...e.v.keys()); throw new Falla('No conozco «' + n + '».' + (parecido(n, L) || ' Créalo con «sea ' + n + ' = …».'), l); };
   const boo = (v, l) => { if (typeof v !== 'boolean') throw new Falla('Aquí va algo verdadero o falso y llegó: ' + tipo(v) + '.', l); return v; };
@@ -256,6 +269,17 @@ function* correr(arbol) {
           if (A[1] !== undefined) num(A[1], e.l, 'En la unidad');
           return yield { t: 'pregunta', x: texto(A[0]), u: A[1] || null, nu: A[1] ? nomU(A[1].d) : '' };
         }
+        if (f && f.hw) {
+          faltan(HW[f.hw]); const l = e.l;
+          if (f.hw === 'tiempo') return cant((Date.now() - t0) / 1000, UNI.s);
+          if (f.hw === 'espera') { junta(A[0], cant(0, UNI.s), l, 'esperar'); if (A[0].n < 0) throw new Falla('No se puede esperar un tiempo negativo.', l); if (A[0].n > 0) pasos = 0; yield { t: 'espera', ms: A[0].n * 1000 }; return null; }
+          const p = pinDe(A[0], l, f.hw === 'lee');
+          if (f.hw === 'lee') { const r = yield { t: 'lee', p, x: 'Voltaje en ' + p, u: cant(1, UNI.V), nu: 'V' }; return r; }
+          if (f.hw === 'entrada') return yield { t: 'entrada', p, x: '¿El pin ' + p + ' está en alto?' };
+          let v = f.hw === 'prende' ? 1 : 0;
+          if (f.hw === 'pulso') { num(A[1], l); if (!sinU(A[1].d) || A[1].n < 0 || A[1].n > 1) throw new Falla('«pulso» va de 0% a 100%.', l); if (!PWM.includes(+p)) throw new Falla('«pulso» solo funciona en los pines ' + PWM.join(', ') + '.', l); v = A[1].n; }
+          yield { t: 'pin', p, v }; return null;
+        }
         if (f && f.nat) { faltan(f.na); return FN[f.nat][1](...A, e.l); }
         if (!f || !f.b) throw new Falla('Esto no es una función: ' + tipo(f) + '.', e.l);
         faltan(f.A.length);
@@ -283,6 +307,7 @@ function* correr(arbol) {
       case 'sal': return [SAL];
       case 'si': if (boo(yield* ev(s.c, E), s.l)) return yield* bl(s.b, nuevo(E)); if (s.s) return yield* bl(s.s, nuevo(E)); return;
       case 'mie': while (boo(yield* ev(s.c, E), s.l)) { const r = yield* bl(s.b, nuevo(E)); if (r) { if (r[0] === SAL) return; return r; } } return;
+      case 'sie': for (;;) { cuenta(s.l); const r = yield* bl(s.b, nuevo(E)); if (r) { if (r[0] === SAL) return; return r; } }
       case 'rep': { const c = num(yield* ev(s.c, E), s.l); for (let i = 0; i < c.n; i++) { cuenta(s.l); const r = yield* bl(s.b, nuevo(E)); if (r) { if (r[0] === SAL) return; return r; } } return; }
       case 'para': {
         const a = yield* ev(s.a, E), z = yield* ev(s.z, E); junta(a, z, s.l, 'contar');
@@ -296,6 +321,6 @@ function* correr(arbol) {
   }
   yield* bl(arbol, nuevo(base));
 }
-const api = { leer, armar, correr, texto, leeDato, Falla, CLAVE, FUNCIONES: [...Object.keys(FN), 'pregunta', 'confirma'] };
+const api = { leer, armar, correr, texto, leeDato, Falla, CLAVE, UNI, nomU, igD, sinU, PINES, PWM, volts: n => cant(n, UNI.V), FUNCIONES: [...Object.keys(FN), ...Object.keys(HW), 'pregunta', 'confirma'] };
 raiz.Cautin = api;
 })(globalThis);

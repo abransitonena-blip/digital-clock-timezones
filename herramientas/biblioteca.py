@@ -255,7 +255,7 @@ def errores(c):
     return r
 
 def revisar():
-    c, *_ = lee(); r = errores(c); ids = {e["id"] for e in c}; h = open(ruta("index.html"), encoding="utf8").read()
+    cautin(); c, *_ = lee(); r = errores(c); ids = {e["id"] for e in c}; h = open(ruta("index.html"), encoding="utf8").read()
     a = h.index("const SISTEMAS = ["); g = h[a:h.index("/* ---------- herramientas", a)]
     for i in sorted({x for l in re.findall(r"\bc: \[(.*?)\]", g) for x in re.findall(r'"([^"]+)"', l)} - ids): r.append(f"guía enlaza una pieza que no existe: {i}")
     a = h.index("const REEMP = ["); g = h[a:h.index("].map(", a)]
@@ -301,6 +301,13 @@ def nubado(sal, lista):
         if v: nb[v[0]] = {"id": a["opaque_id"], "sha": v[1], "solo": True}; n += 1
     json.dump(dict(sorted(nb.items())), open(NUBE, "w"), indent=0); print(n, "anotados;", len(nb), "en el almacén")
 
+def cautin():
+    """Una sola pieza con el lenguaje Cautín, para el cuaderno; se arma de public/cautin."""
+    d = os.path.join(os.path.dirname(DS.rstrip("/")), "cautin")
+    t = "/* Se arma con herramientas/biblioteca.py desde public/cautin. No la edites aquí. */\n" + "".join(open(os.path.join(d, f + ".js"), encoding="utf8").read() for f in ("cautin", "arduino", "ejemplos", "pantalla"))
+    p = ruta("cautin.js")
+    if not os.path.exists(p) or open(p, encoding="utf8").read() != t: open(p, "w", encoding="utf8").write(t); print("cautin.js al día")
+
 def paquete():
     """Catálogo e índice para el Artifact, y los archivos que necesita."""
     c, *_ = lee(); env = json.load(open(ENVIADO)) if os.path.exists(ENVIADO) else {}
@@ -317,6 +324,7 @@ def paquete():
     head = re.sub(r'<meta charset[^>]*>|<meta name="viewport"[^>]*>|<link rel="manifest"[^>]*>|<meta name="theme-color"[^>]*>', "", head)
     html = re.sub(r'<script src="catalog\.js[^"]*"></script>\s*', "", head + b).strip() + "\n"
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
+    cautin(); usa.add("cautin.js")
     if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
     nb = {p: v for p, v in lee_nube().items() if p in usa and v["sha"] == sha(ruta(p))}  # si el PDF cambió, vuelve a la página hasta subirlo otra vez
     if nb:

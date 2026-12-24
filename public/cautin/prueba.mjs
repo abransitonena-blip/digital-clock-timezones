@@ -1,5 +1,5 @@
 // node public/cautin/prueba.mjs
-import './cautin.js'; import './ejemplos.js'; import as from 'node:assert';
+import './cautin.js'; import './arduino.js'; import './ejemplos.js'; import as from 'node:assert';
 const C = globalThis.Cautin, EJ = globalThis.EJEMPLOS;
 function corre(src, R = []) { const s = [], g = C.correr(C.armar(src)); let r = g.next(); while (!r.done) { const v = r.value; let x; if (v.t === 'pregunta') x = C.leeDato(R.shift(), v.u); else if (v.t === 'confirma') x = R.shift(); else s.push((v.t === 'alerta' ? '! ' : '') + v.x); r = g.next(x); } return s.join('|'); }
 const ok = (a, b, R) => as.strictEqual(corre(a, R), b, a);
@@ -24,4 +24,11 @@ mal('escribe "a', 'comillas'); mal('sea si = 1', 'palabra del lenguaje'); mal('e
 as.strictEqual(corre(EJ[0].c, ['3.3', '5.02', false]), '3V3 bien: 3.3 V|5V bien: 5.02 V|Sin corto entre 5V y las señales.');
 as(corre(EJ[0].c, ['5', '5', true]).startsWith('! Apaga. 3V3 está alto: 5 V'));
 for (const e of EJ.slice(1, 4)) console.log(e.n + ': ' + corre(e.c)); mal(EJ[4].c, 'No se puede sumar 5 V con 20 mA', 8);
+// Pines simulados
+{ const pide = [], g = C.correr(C.armar('sea n = 0\nsiempre {\n sea v = lee(A0)\n si v > 2.5V { prende(13) } sino { apaga(13) }\n pulso(9, 50%)\n espera(200ms)\n n = n + 1\n si n == 3 { sal }\n}\nescribe entrada(2)'));
+  let r = g.next(), k = 0; while (!r.done) { const v = r.value; pide.push(v.t + (v.p || '') + (v.v ?? v.ms ?? (v.t === 'escribe' ? v.x : ''))); r = g.next(v.t === 'lee' ? C.volts(++k) : v.t === 'entrada' ? true : undefined); }
+  as.strictEqual(pide.join(' '), 'leeA0 pin130 pin90.5 espera200 leeA0 pin130 pin90.5 espera200 leeA0 pin131 pin90.5 espera200 entrada2 escribeverdadero'); }
+mal('lee(3)', 'A0 a A5'); mal('prende(20)', 'pin'); mal('pulso(2, 50%)', 'pines 3'); mal('pulso(3, 5)', '100%'); mal('espera(5V)', 'unidades'); mal('siempre { }', 'vueltas'); mal('escribe prende(1) + 1', 'nada');
+const malA = (a, m, l) => { try { C.arduino(C.armar(a)); } catch (e) { as(e instanceof C.Falla && e.message.includes(m), a + ' -> ' + e.stack); if (l) as.strictEqual(e.linea, l); return; } as.fail('debía fallar en Arduino: ' + a); };
+malA('escribe 1\nescribe 5V + 20mA', 'combinar', 2); malA('escribe [1]', 'listas'); malA('sea a = 1\na = 5V', 'no puede cambiar'); malA('funcion f(x) { regresa f(x) }\nescribe f(1)', 'a sí misma'); malA('espera(3V)', 'combinar'); malA('escribe prende(3)', 'no se puede escribir');
 console.log('Todo en orden');
