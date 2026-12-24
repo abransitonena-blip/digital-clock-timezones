@@ -8,7 +8,7 @@ FIJAS.update({k.capitalize(): v.capitalize() for k, v in list(FIJAS.items()) if 
 N = r"[+\-−–±]?\s?\d+(?:[.,]\d+)?"; U = r"(?:\s?(?:°\s?[CF]|℃|[munpkMµ]?(?:V|A|W|Hz|F|s|Ω|H)|%|VDC|VCC|V[A-Za-z]{1,4}))?"; X = rf"(?:{N}{U}|\(?V[A-Z]{{1,5}}\)?(?:\s?[+\-−–]\s?\d+(?:\.\d+)?{U})?)"
 RANGO = re.compile(rf"((?:T[A-Za-z]{{1,3}}|V[A-Za-z]{{1,4}})\s*=\s*)?({X})\s+(?:to|TO|To)\s+({X})")
 ENCAPS = re.compile(r"[(]?(?:DDPAK/)?(?:[A-Z]{2,4} )?\(?TO[−\-– ]?\d{2,3}.*|TO|IS|TO \(NDV\).*|.*PAGESIZEB.*|.*RAMEND.*|IS \(A\)|TO, ?PD|t\((?:LOW|HIGH)\)|[“\"].*[”\"]\.?")   # nombres y código: no se traducen
-PAT = [(r"Page (\d+) of (\d+)", r"Página \1 de \2"), (r"PAGE (\d+) OF (\d+)", r"PÁGINA \1 DE \2"), (r"Table (\d+)", r"Tabla \1"), (r"Figure (\d+)", r"Figura \1"), (r"(\(?)NOTE (\d+)(\)?[.:]?)", r"\1NOTA \2\3"), (r"(\(?)Note (\d+)(\)?[.:]?)", r"\1Nota \2\3"), (r"(\(?)Notes?:", r"\1Nota:"), (r"STYLE (\d+)(:?)", r"ESTILO \1\2"), (r"([A-Z]+\d+) INPUT", r"ENTRADA \1"), (r"(CL = \S+) \(NOTE (\d+)\)", r"\1 (NOTA \2)")]
+PAT = [(r"(DS\w+)-page (\d+)", r"\1-página \2"), (r"Page (\d+) of (\d+)", r"Página \1 de \2"), (r"PAGE (\d+) OF (\d+)", r"PÁGINA \1 DE \2"), (r"Table (\d+)", r"Tabla \1"), (r"Figure (\d+)", r"Figura \1"), (r"(\(?)NOTE (\d+)(\)?[.:]?)", r"\1NOTA \2\3"), (r"(\(?)Note (\d+)(\)?[.:]?)", r"\1Nota \2\3"), (r"(\(?)Notes?:", r"\1Nota:"), (r"STYLE (\d+)(:?)", r"ESTILO \1\2"), (r"([A-Z]+\d+) INPUT", r"ENTRADA \1"), (r"(CL = \S+) \(NOTE (\d+)\)", r"\1 (NOTA \2)")]
 NUM = re.compile(r"\d+(?:\.\d+)?")
 liso = lambda t: re.sub(r"\s+", " ", t).strip()
 
