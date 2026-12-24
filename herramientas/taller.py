@@ -20,7 +20,7 @@ ENVIO, SAL, LIB, EQ = (os.path.join(TRAB, x) for x in ("envio", "pruebas", "lib"
 CODIGO = [os.path.join(DS, "index.html"), *(os.path.join(CAU, f) for f in ("cautin.js", "motor.js", "arduino.js", "pantalla.js", "index.html")), os.path.join(AQUI, "biblioteca.py"), os.path.join(AQUI, "taller.py")]
 CAU_ARCH = ["index.html", "cautin.js", "motor.js", "arduino.js", "ejemplos.js", "pantalla.js"]
 ARGS = {"lienzo": ["d"], "editor": ["t"], "hoja": ["b"]}
-LIBS = {"jspdf.js": ("jspdf", "2.5.1", {"package/dist/jspdf.umd.min.js": "jp/jspdf.js"}), "pdf.js": ("pdfjs-dist", "3.11.174", {"package/build/pdf.min.js": "pj/package/build/pdf.min.js", "package/build/pdf.worker.min.js": "pj/package/build/pdf.worker.min.js"})}
+LIBS = {"jspdf.js": ("jspdf", "2.5.1", {"package/dist/jspdf.umd.min.js": "jp/jspdf.js"}), "pdf-lib.js": ("pdf-lib", "1.17.1", {"package/dist/pdf-lib.min.js": "pj/package/build/pdf-lib.min.js"}), "pdf.js": ("pdfjs-dist", "3.11.174", {"package/build/pdf.min.js": "pj/package/build/pdf.min.js", "package/build/pdf.worker.min.js": "pj/package/build/pdf.worker.min.js"})}
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()[:20]
 corto = lambda p: os.path.relpath(p, RAIZ)
 

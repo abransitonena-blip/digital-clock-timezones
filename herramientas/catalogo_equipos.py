@@ -48,13 +48,19 @@ MANO = [  # modelos del taller que hoy no están en los sitios oficiales
 ]
 DATOS = {  # el sitio los da en texto corrido o con viñetas que «datos» no separa; copiados a mano de su página
   "7RH-LITE": [["Fuente de luz", "Lámpara de descarga de 230 W"], ["Canales DMX", "16"], ["Gobos", "10 metálicos + 4 dicroicos"], ["Colores", "12 + blanco + medios colores"], ["Prisma", "Rotatorios de 24 y 48 caras"], ["Efectos", "Arcoíris y frost"], ["Enfoque", "Sí"], ["Paneo", "540°"], ["Tildeo", "270°"], ["Modos", "DMX, automático, audiorítmico, maestro/esclavo"]],
-  "BEAM-100WIDE": [["Fuente de luz", "LED RGBW 4 en 1 de 100 W"], ["Canales DMX", "17"], ["Colores", "Disco de 7 con rotación continua"], ["Paneo", "540°"], ["Tildeo", "270°"]],
+  "BEAM-100 WIDE": [["Potencia", "100 W"], ["Fuente de luz", "LED RGBW 4 en 1"], ["Canales DMX", "17"], ["Colores", "Disco de 7 con rotación continua"], ["Efectos", "Estrobo y dímer electrónico"], ["Paneo", "540°"], ["Tildeo", "270°"], ["Conector DMX", "XLR de 3 patas"], ["Modos", "DMX512, automático, audiorítmico, maestro/esclavo"]],
+  "AEROSTAR": [["Consumo", "90 W"], ["LED", "8 × 10 W RGBW 4 en 1"], ["Estrobo", "8 LED de 5 W"], ["Láser", "Rojo de 100 mW y verde de 100 mW"], ["Canales DMX", "17"], ["Paneo", "540°"], ["Tildeo", "Giro infinito"], ["Modos", "DMX512, automático, audiorítmico, maestro/esclavo"]],
+  "AIRTREK-H": [["LED", "10 RGBW"], ["Láser", "Rojo y verde"], ["Cabezales", "6, giratorios"], ["Canales DMX", "17"], ["Alimentación", "110 V, 50/60 Hz"], ["Modos", "DMX, audiorítmico, maestro/esclavo"]],
+  "NOVA": [["Colores", "Mezcla RGBW"], ["Estrobo", "4 LED de 5 W"], ["Láser", "Verde de 100 mW"], ["Canales DMX", "14"], ["Paneo", "540°"], ["Tildeo", "270°; el fabricante también anuncia giro infinito"], ["Modos", "DMX, audiorítmico, maestro/esclavo"]],
+  "RETROBALL-H": [["LED", "8 × 10 W RGBW 4 en 1"], ["Aro", "SMD de 7 colores"], ["Canales DMX", "14 / 16"], ["Tildeo", "Giro infinito en los dos sentidos"], ["Efectos", "Estrobo y velocidad ajustable"], ["Modos", "DMX512, automático, audiorítmico, maestro/esclavo"]],
+  "STUDIO-7R": [["Fuente de luz", "Lámpara de descarga 7R de 230 W"], ["Canales DMX", "4"], ["Colores", "6"], ["Luz", "Cálida y fría"], ["Funciones", "Obturador, estrobo, zoom y enfoque"]],
   "W2-LINK-8": [["Entrada", "1 señal DMX512"], ["Salidas", "8, independientes"]]}
+MEC = json.load(open(os.path.join(AQUI, "funciones_equipos.json"), encoding="utf8"))  # qué mecanismos anuncia cada cabeza y máquina de humo
 def limpia(t): return re.sub(r"\s+", " ", re.sub(r"[✅✔★●▪]|🔥|⚡", "", html.unescape(re.sub(r"<[^>]+>", " ", t)))).strip(" -•:;")
 def frase(t):  # «Cabeza Móvil Beam» -> «Cabeza móvil beam»; respeta siglas y nombres propios
     return " ".join(w if n == 0 or not re.fullmatch(r"[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+[.,]?", w) or w in ("Bluetooth", "Android", "Jethro") else w.lower() for n, w in enumerate(t.split()))
 def ide(m): return "eq-" + re.sub(r"[^a-z0-9]+", "-", m.lower()).strip("-")
-def base(sku): return re.sub(r"(?:-?K8|-BAG|(?<=TOUR)[24]|(?<=MAX)[24]|(?<=1915H)4|(?<=GOLD)K|(?<=STR)-K|(?<=PAR)[68])$", "", sku.strip().upper())
+def base(sku): return "BEAM-100 WIDE" if re.match(r"BEAM-?100[ -]?WIDE", sku.strip(), re.I) else re.sub(r"(?:-?K8|-BAG|(?<=TOUR)[24]|(?<=MAX)[24]|(?<=1915H)4|(?<=GOLD)K|(?<=STR)-K|(?<=PAR)[68])$", "", sku.strip().upper())
 def datos(cuerpo):
     t = html.unescape(re.sub(r"<[^>]+>", "\n", cuerpo)); m = re.search(r"ESPECIFICACIONES[^\n]*\n(.*?)(?:IDEAL PARA|APLICACIONES|\bEnv[ií]os\b|SERVICIO T|INCLUYE|\Z)", t, re.S | re.I)
     if not m: return []
@@ -115,7 +121,8 @@ def principal():
     for e in fichas.values():
         e["descripcion"] = f"{e['nombre']}{' de ' + e['fabricante'] if e['fabricante'] else ''}." + (" Datos publicados por el fabricante." if e.get("fuente") else "")
         if e["parte"] in MODELOS: e["alias"] = MODELOS[e["parte"]]; e["etiquetas"] = sorted(set(e["etiquetas"] + MODELOS[e["parte"]]))
-        if not e["especificaciones"] and e["parte"] in DATOS: e["especificaciones"] = DATOS[e["parte"]]
+        if e["parte"] in DATOS: e["especificaciones"] = DATOS[e["parte"]]
+        if e["parte"] in MEC: e["mec"] = MEC[e["parte"]]
         if e["parte"] in AVISOS: e["pendiente"] = AVISOS[e["parte"]]
         if e["tipoEquipo"] == "Cabeza móvil": e["guia"] = "cabezal"
     fj = os.path.join(DS, "fotos-equipos.js"); F = {}
