@@ -94,8 +94,23 @@ def prueba(cuales=()):
 def actual():
     d = os.path.join(ENVIO, "datasheet"); q = {f: os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f))}
     return {"datasheet": {f: sha(p) for f, p in q.items() if f != "cautin.js"}, "cautin": {f: sha(os.path.join(CAU, f)) for f in CAU_ARCH}}
+def lotes(F, base, tope=50e6, n=200):
+    """Parte lo que se sube en lotes que caben en una llamada. La página y el catálogo van en el último, cuando todo lo demás ya está."""
+    ult = [f for f in F if f in ("index.html", "catalog.json", "catalog.js")]; L = [[]]; p = 0
+    for f in [f for f in F if f not in ult] + ult:
+        t = os.path.getsize(os.path.join(base, f))
+        if L[-1] and (p + t > tope or len(L[-1]) >= n): L.append([]); p = 0
+        L[-1].append(f); p += t
+    return L
+def almacen(B):
+    """Si cambió un PDF que ya vive en el almacén, prepara las copias nuevas: sin eso la página lo cargaría como archivo propio."""
+    d = os.path.join(TRAB, "nube"); shutil.rmtree(d, ignore_errors=True); r = subprocess.run([*B, "nube", d, "--cambiados"], capture_output=True, text=True)
+    if r.returncode: sys.exit(r.stdout + r.stderr)
+    if "SUBIDA" in r.stdout: sys.exit(f"Cambiaron PDF del almacén. Sube cada grupo de {corto(d)} con upload_asset, y corre: biblioteca.py nubado {corto(d)} LISTA (LISTA: la transcripción .jsonl de la sesión, o la respuesta guardada en un archivo). Después repite listo.\n{r.stdout}")
 def listo(con=True):
     B = [sys.executable, os.path.join(AQUI, "biblioteca.py")]
+    if subprocess.run([sys.executable, os.path.join(AQUI, "traducir_pdf", "calidad.py"), "--nuevas"]).returncode: sys.exit("No está listo: hay traducciones con errores. Corrígelas (calidad.py --ver ID) o, si las viste a ojo y están bien, calidad.py --nuevas --acepta")
+    almacen(B)
     if subprocess.run([*B, "revisar"]).returncode or con and prueba(): sys.exit("No está listo: arregla lo de arriba.")
     shutil.rmtree(ENVIO, ignore_errors=True); os.makedirs(ENVIO); d = os.path.join(ENVIO, "datasheet"); r = subprocess.run([*B, "armar", d], capture_output=True, text=True)
     if r.returncode: sys.exit(r.stdout + r.stderr)
@@ -104,7 +119,10 @@ def listo(con=True):
     for k, base in (("datasheet", d), ("cautin", CAU)):
         q = [x for x, v in m.items() if v is None] if k == "datasheet" else [x for x in P[k]["archivos"] if x not in A[k]]
         print(f"\n== {k}: slug {P[k]['slug']}, última versión {P[k]['version']}" + ("" if va[k] or q else " — sin cambios"))
-        if va[k] or q: print(json.dumps({"files": [{"as": f, "path": os.path.join(base, f)} for f in va[k]], **({"remove": q} if q else {})}))
+        L = lotes(va[k], base)
+        for n, l in enumerate(L):
+            if len(L) > 1: print(f"-- lote {n + 1} de {len(L)}" + (": base_version es la versión que devolvió el anterior" if n else ""))
+            print(json.dumps({"files": [{"as": f, "path": os.path.join(base, f)} for f in l], **({"remove": q} if q and n == len(L) - 1 else {})}))
 def enviado(cual, version):
     P = json.load(open(PUB)); P[cual].update(version=version, archivos=actual()[cual]); json.dump(P, open(PUB, "w"), indent=1); open(PUB, "a").write("\n")
     if cual == "datasheet": subprocess.run([sys.executable, os.path.join(AQUI, "biblioteca.py"), "armado", "x"], check=True)

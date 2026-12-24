@@ -16,6 +16,9 @@ Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ay
 1. `pendientes <id>` escribe `pendientes.txt`. Escribe `es.txt` al lado con las mismas líneas `número|español`. No juntes ni corras renglones: cada número va en su lugar del PDF. En tablas, texto corto.
 2. `traducir <id>` se niega a integrar si falta una línea o se pierde un valor. Revisa las cifras que señale.
    Si avisa que faltan rótulos verticales (ejes de gráficas): `python3 herramientas/traducir_pdf/ejes.py --ver ID` los cuenta y, sin `--ver`, los repone. Al traducir una unidad conserva µ y Ω: en el original pueden venir como símbolos raros (`\uf06d`, `\uf057`).
+   Al integrar se revisa y corrige sola contra el original (`traducir_pdf/calidad.py`): fórmulas, valores, unidades, cuadritos, ejes, textos encimados, letra chica e inglés que quedó. Lo que imprima es lo que no pudo arreglar.
+   - `calidad.py --ver ID` lista lo que queda, `--arregla ID` vuelve a corregir. `taller.py listo` lo hace con las hojas que cambiaron y se detiene si alguna empeora; si a ojo está bien, `calidad.py --nuevas --acepta`. Registro: `herramientas/calidad.json`.
+   - Las frases que siempre se traducen igual van en `traducir_pdf/reglas.py` (`FIJAS`, `PAT`); lo que nunca se traduce, en `ENCAPS`. Así ya no salen en `pendientes.txt`.
 3. Mira `hoja.png`: tablas, celdas y encabezados. Las comprobaciones no ven una frase bien escrita en la celda equivocada.
 
 Los trozos de frase no se guardan en la memoria de traducción, porque en otra hoja cambian de sentido. `corrige_fragmentos.py --ver ID` lista los que quedaran en hojas viejas.
@@ -96,7 +99,8 @@ No inventes voltajes: salen del rótulo de la placa, de la hoja del chip o de un
 La página admite 256 MB y 511 archivos; sus assets, 1 GB y 5,000 (ahí también van las fotos de los equipos). `herramientas/nube.json` dice qué PDF ya están: la página los pide a `/_blob/<id>` y, si no llegan, usa el archivo normal.
 
 1. `biblioteca.py nube CARPETA` prepara los que faltan, aligerados sin pérdida y en grupos. Sube cada grupo con `upload_asset`.
-2. Guarda la respuesta de `list_assets` en un JSON y corre `biblioteca.py nubado CARPETA LISTA.json`.
+2. `biblioteca.py nubado CARPETA LISTA`: LISTA es la transcripción `.jsonl` de la sesión (ya trae las respuestas) o la de `list_assets` guardada.
+   Si solo cambiaron PDF que ya estaban arriba, `taller.py listo` lo detecta y prepara nada más esos (`--cambiados`).
 3. `armar` ya no los mete en la página y lista los que se quitan (`null` en `CARPETA.files.json`, van en `remove`). La persona confirmó que los PDF del almacén le abren. Nunca borres un asset que esté en `nube.json`: esa es la única copia que sirve la página (la otra vive en el repositorio).
 
 ## Ficha en PDF

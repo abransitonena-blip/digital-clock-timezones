@@ -19,7 +19,7 @@ python3 herramientas/taller.py listo          revisa, prueba, arma y da la lista
 - `herramientas/publicado.json`: identificador, versión y contenido de lo último subido a cada Artifact.
 
 ## Subir un cambio
-1. `taller.py listo` (en segundo plano). Da `slug` y `files` listos para `publish_files`.
+1. `taller.py listo` (en segundo plano). Corrige y revisa solo las traducciones que cambiaron, prueba, arma y da `slug` y `files` para `publish_files`, ya partidos en lotes si pesan mucho.
 2. Confirma con `get_artifact` que la versión sigue siendo la anotada; si no, averigua qué cambió antes de subir.
 3. `publish_files` con esa versión como `base_version`. No declares `contract` ni capacidades: se conservan.
 4. `taller.py enviado datasheet|cautin VERSION`, commit y push a la rama de trabajo.

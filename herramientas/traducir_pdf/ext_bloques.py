@@ -1,4 +1,6 @@
-import pymupdf, sys, json
+import pymupdf, sys, json, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from trad_lib import mate
 src, out = sys.argv[1], sys.argv[2]
 doc = pymupdf.open(src); B = []
 for pn, page in enumerate(doc):
@@ -14,12 +16,14 @@ for pn, page in enumerate(doc):
                     continue
                 sizes.append(s["size"]); bold += bool(s["flags"] & 16); n += 1; col = s["color"]
                 if seg and s["bbox"][0] - seg["bbox"][2] <= 3.0 * s["size"]:
-                    seg["text"] += s["text"]; seg["bbox"][2] = s["bbox"][2]; seg["bbox"][1] = min(seg["bbox"][1], s["bbox"][1]); seg["bbox"][3] = max(seg["bbox"][3], s["bbox"][3])
+                    seg["text"] += s["text"]; seg["s"].append(s); seg["bbox"][2] = s["bbox"][2]; seg["bbox"][1] = min(seg["bbox"][1], s["bbox"][1]); seg["bbox"][3] = max(seg["bbox"][3], s["bbox"][3])
                 else:
                     if seg: LL.append(seg)
-                    seg = dict(bbox=list(s["bbox"]), text=s["text"], dir=[round(l["dir"][0]), round(l["dir"][1])])
+                    seg = dict(bbox=list(s["bbox"]), text=s["text"], dir=[round(l["dir"][0]), round(l["dir"][1])], s=[s])
             if seg: LL.append(seg)
-        for x in LL: x["text"] = x["text"].strip(); x["bbox"] = [round(v, 1) for v in x["bbox"]]
+        for x in LL:
+            if mate(x.pop("s")): x["f"] = 1
+            x["text"] = x["text"].strip(); x["bbox"] = [round(v, 1) for v in x["bbox"]]
         LL = [x for x in LL if x["text"]]
         if not LL: continue
         bb = [min(x["bbox"][0] for x in LL), min(x["bbox"][1] for x in LL), max(x["bbox"][2] for x in LL), max(x["bbox"][3] for x in LL)]

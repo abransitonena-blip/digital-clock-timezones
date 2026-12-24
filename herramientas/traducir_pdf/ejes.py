@@ -12,7 +12,8 @@ pymupdf.TOOLS.mupdf_display_errors(False)
 
 def tapado(pg):
     """Función que dice si un texto quedó debajo de una imagen puesta después (no se ve en la hoja)."""
-    log = pg.get_bboxlog(); im = [(n, pymupdf.Rect(b)) for n, (t, b) in enumerate(log) if t == "fill-image"]
+    op = [pymupdf.Rect(q["bbox"]) for q in pg.get_image_info(xrefs=True) if not q.get("has-mask")]      # las transparentes (marcas de agua) no tapan
+    log = pg.get_bboxlog(); im = [(n, pymupdf.Rect(b)) for n, (t, b) in enumerate(log) if t == "fill-image" and any(abs(pymupdf.Rect(b) - v) < 3 for v in op)]
     tx = [(n, pymupdf.Rect(b)) for n, (t, b) in enumerate(log) if "text" in t] if im else []
     def f(bb):
         r = pymupdf.Rect(bb); c = (r.tl + r.br) / 2
@@ -22,7 +23,13 @@ def tapado(pg):
         return bool(n) and all(any(q[0] > k for q in enc) for k in n)
     return f
 
-def escribe(pg, es, bb, d, size, neg, col, ini=False):
+def letra(pg, base):
+    """Nombre de letra que la hoja todavía no usa: si se repite, sale la versión recortada de antes y se ven cuadritos."""
+    ya = {f[4] for f in pg.get_fonts()}; n = 0
+    while f"{base}{n}" in ya: n += 1
+    return f"{base}{n}"
+
+def escribe(pg, es, bb, d, size, neg, col, ini=False, fn=None):
     """Escribe en vertical sobre la misma línea base; encoge si no cabe. Nunca deja de escribir."""
     f = pymupdf.Font(fontfile=FB if neg else FR); L = bb[3] - bb[1]; largo = f.text_length(es, size); cabe = max(L * 1.2, L + size * 2)
     if largo > cabe: size = max(size * cabe / largo, size * .6); largo = f.text_length(es, size)
@@ -33,7 +40,7 @@ def escribe(pg, es, bb, d, size, neg, col, ini=False):
     alto = pg.rect.height if pg.rotation in (0, 180) else pg.rect.width
     if sube: y = min(max(y, largo + 2), alto - 2)
     else: y = max(min(y, alto - 2 - largo), 2)
-    pg.insert_text((x, y), es, fontsize=size, fontname="EB9" if neg else "ER9", fontfile=FB if neg else FR, color=col, rotate=90 if sube else 270)
+    pg.insert_text((x, y), es, fontsize=size, fontname=fn or letra(pg, "EB" if neg else "ER"), fontfile=FB if neg else FR, color=col, rotate=90 if sube else 270)
 
 def lineas(pg, vert=True):
     for b in pg.get_text("dict")["blocks"]:
@@ -81,8 +88,9 @@ def arregla(a):
             v = c[3] - c[1] > c[2] - c[0]; m = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2]; g = .6
             pg.add_redact_annot(pymupdf.Rect(m[0] - g, c[1] + .3, m[0] + g, c[3] - .3) if v else pymupdf.Rect(c[0] + .3, m[1] - g, c[2] - .3, m[1] + g), fill=False)
         if borra: pg.apply_redactions(images=0, graphics=0)
+        fu = letra(pg, "ER"), letra(pg, "EB")
         for t, bb, d, s, *_ in L:
-            escribe(pg, busca(t, M) or limpia(t), bb, d, s["size"], "bold" in s["font"].lower() or bool(s["flags"] & 16), tuple((s["color"] >> x & 255) / 255 for x in (16, 8, 0)))
+            escribe(pg, busca(t, M) or limpia(t), bb, d, s["size"], "bold" in s["font"].lower() or bool(s["flags"] & 16), tuple((s["color"] >> x & 255) / 255 for x in (16, 8, 0)), False, fu["bold" in s["font"].lower() or bool(s["flags"] & 16)])
     Z.subset_fonts(); Z.save(z + ".t", garbage=3, deflate=True); n = len(Z); Z.close(); assert len(pymupdf.open(z + ".t")) == n; os.replace(z + ".t", z)
     return i, faltan, sin
 

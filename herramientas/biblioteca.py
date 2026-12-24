@@ -155,24 +155,24 @@ def fragmento(k, v):
 def memoria():
     return {k: v for k, v in json.load(open(MEM)).items() if not fragmento(k, v)}
 
-def auto(t):
-    """Textos que siempre se traducen igual."""
-    for a, b in ((r"Page (\d+) of (\d+)", r"Página \1 de \2"), (r"Table (\d+)", r"Tabla \1"), (r"Figure (\d+)", r"Figura \1"), (r"(-?[\d.]+) to (-?[\d.]+)", r"\1 a \2")):
-        if re.fullmatch(a, t.strip()): return re.sub(a, b, t.strip())
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "traducir_pdf"))
+import reglas
+auto = reglas.fija      # textos que siempre se traducen igual
 
 def trab_base():
     os.makedirs(TRAB, exist_ok=True); return trab("memoria_base.json")
 
 def pendientes(ids):
-    M = memoria(); json.dump(M, open(trab_base(), "w"), ensure_ascii=False); c = {e["id"]: e for e in lee()[0]}
+    M = memoria(); json.dump(M, open(trab_base(), "w"), ensure_ascii=False); parecida = reglas.Parecidas(M); c = {e["id"]: e for e in lee()[0]}
     for i in map(valida_id, ids):
         if i not in c: sys.exit(f"{i}: no está en el catálogo")
         os.makedirs(trab(i), exist_ok=True); corre("ext_bloques.py", ruta("pdf", i + ".pdf"), trab(i, "bloques.json")); corre("trad_pend.py", trab(i, "bloques.json"), trab_base(), trab(i, "pend.json"))
         P = json.load(open(trab(i, "pend.json"))); P = list(P.values()) if isinstance(P, dict) else P; json.dump(P, open(trab(i, "todo.json"), "w"), ensure_ascii=False)
+        S = {n: v for n, t in enumerate(P) if (v := auto(t) or parecida(t))}; json.dump(S, open(trab(i, "auto.json"), "w"), ensure_ascii=False)
         with open(trab(i, "pendientes.txt"), "w") as f:
             for n, t in enumerate(P):
-                if not auto(t): f.write(f"{n}|" + t.replace("\n", "⏎") + "\n")
-        print(f"{i}: {len(P)} textos en herramientas/trabajo/{i}/pendientes.txt  →  escribe es.txt al lado, con las mismas líneas «número|español»")
+                if n not in S: f.write(f"{n}|" + t.replace("\n", "⏎") + "\n")
+        print(f"{i}: {len(P) - len(S)} textos ({len(S)} más ya resueltos solos) en herramientas/trabajo/{i}/pendientes.txt  →  escribe es.txt al lado, con las mismas líneas «número|español»")
 
 def perdidos(a, b, mem):
     """Valores del original (con cifras y sin palabras) que ya no aparecen en la traducción."""
@@ -194,12 +194,14 @@ def traducir(ids):
     from ejes import perdidos as ejes_perdidos
     M = json.load(open(MEM)); base = memoria(); c, pre, post = lee(); C = {e["id"]: e for e in c}; mal = 0
     for i in map(valida_id, ids):
-        P = json.load(open(trab(i, "todo.json"))); E = {n: auto(t) for n, t in enumerate(P) if auto(t)}
+        P = json.load(open(trab(i, "todo.json"))); E = {int(n): t for n, t in json.load(open(trab(i, "auto.json"))).items()} if os.path.exists(trab(i, "auto.json")) else {n: auto(t) for n, t in enumerate(P) if auto(t)}
         for l in open(trab(i, "es.txt"), encoding="utf8"):
             m = re.match(r"(\d+)\|(.*)", l.rstrip("\n"))
             if m: E[int(m[1])] = m[2].replace("⏎", "\n")
         falta = [n for n in range(len(P)) if n not in E]
         if falta: print(f"{i}: faltan {len(falta)} líneas en es.txt: {falta[:20]}"); mal = 1; continue
+        for n in E:                 # un µ o un Ω que se quedó en el camino vuelve a su sitio
+            if n < len(P): E[n] = reglas.unidades(P[n], E[n]) or E[n]
         # las cifras de cada texto deben seguir ahí
         cif = lambda s: sorted(re.findall(r"\d+", s))
         dif = [n for n in E if n < len(P) and E[n].strip() and not re.search(r"[\u4e00-\u9fff]", P[n]) and cif(P[n]) != cif(E[n])]
@@ -217,7 +219,8 @@ def traducir(ids):
         e["idioma"] = "Español (texto traducido; figuras en el original)"
         for n, t in E.items():
             if n < len(P) and not fragmento(P[n], t): M[P[n]] = t
-        json.dump(M, open(MEM, "w"), ensure_ascii=False, indent=0); guarda(c, pre, post); hoja(i); print(f"{i}: integrada. Mira herramientas/trabajo/{i}/hoja.png")
+        json.dump(M, open(MEM, "w"), ensure_ascii=False, indent=0); guarda(c, pre, post)
+        print(corre("calidad.py", "--arregla", "--ver", i)); hoja(i); print(f"{i}: integrada. Mira herramientas/trabajo/{i}/hoja.png")
     if mal: sys.exit(1)
 
 def hoja(i, n=4, tope=24):
@@ -289,7 +292,8 @@ def aligera(d):
 def nube(sal):
     if os.path.isdir(sal) and os.listdir(sal): sys.exit(f"{sal} no está vacía: usa una carpeta nueva")
     c, *_ = lee(); nb = lee_nube(); os.makedirs(sal, exist_ok=True); m = {}; g, lleva = [[]], 0
-    F = {p for e in c for p in [e.get("traduccion") or e.get("archivo")] if p and os.path.isfile(ruta(p)) and nb.get(p, {}).get("sha") != sha(ruta(p))}
+    F = {p for e in c for p in [e.get("traduccion") or e.get("archivo")] if p and os.path.isfile(ruta(p)) and nb.get(p, {}).get("sha") != sha(ruta(p)) and (p in nb or "--cambiados" not in sys.argv)}
+    if not F: print("almacén al día"); return
     for i, p in enumerate(sorted(F, key=lambda p: -os.path.getsize(ruta(p)))):
         d = os.path.join(sal, f"{i}.pdf"); shutil.copy(ruta(p), d); aligera(d); t = os.path.getsize(d) / 1e6
         m[hashlib.sha256(open(d, "rb").read()).hexdigest()] = [p, sha(ruta(p))]
@@ -300,9 +304,11 @@ def nube(sal):
 
 def nubado(sal, lista):
     m = json.load(open(os.path.join(sal, "mapa.json"))); nb = lee_nube(); n = 0
-    for a in json.load(open(lista))["assets"]:
-        v = m.get(a["sha256"])
-        if v: nb[v[0]] = {"id": a["opaque_id"], "sha": v[1], "solo": True}; n += 1
+    # sirve la respuesta de list_assets o de upload_asset, o la transcripción de la sesión que la contiene
+    A = {sh: i for i, sh in re.findall(r'\\*"opaque_id\\*":\\*"(\w+)\\*"[^{}]*?\\*"sha256\\*":\\*"(\w+)', open(lista, encoding="utf8").read())}
+    for h, v in m.items():
+        if h in A: nb[v[0]] = {"id": A[h], "sha": v[1], "solo": True}; n += 1
+    if n < len(m): print("AVISO: faltan", len(m) - n, "por subir")
     json.dump(dict(sorted(nb.items())), open(NUBE, "w"), indent=0); print(n, "anotados;", len(nb), "en el almacén")
 
 def cautin():
