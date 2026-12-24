@@ -1,6 +1,6 @@
 // DATASHEET AP sin internet: todo se pide primero a la red y se guarda;
 // si no hay conexión, sale la copia de lo que ya abriste.
-const CAJA = "datasheet-ap-2";
+const CAJA = "datasheet-ap-3";
 const BASE = ["./", "index.html", "catalog.js", "cautin.js", "manifest.webmanifest", "img/logo-datasheet-ap.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CAJA).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()

@@ -69,6 +69,7 @@ function arduino(arbol) {
   const nom = n => { let b = n.normalize('NFD').replace(/[^\w]/g, '') || 'dato'; if (RESERVA.has(b) || /^(A\d+|B[01]+|_|\d)/.test(b)) b = 'v_' + b; let c = b, i = 2; while (usados.has(c)) c = b + '_' + i++; usados.add(c); return c; };
   const base = { v: new Map(), p: null };
   for (const k in UNI) base.v.set(k, { y: N(UNI[k]), c: '1.0' });
+  base.v.set('pi', { y: N(CERO), c: '3.14159265' });
   for (const k of PINES) base.v.set(k, { y: { t: 'p' }, c: k });
   const busca = (n, E, l) => { for (let e = E; e; e = e.p) if (e.v.has(n)) return e.v.get(n); return falla('No conozco «' + n + '».', l); };
   const num = (x, l) => x.y.t === 'n' ? x : falla('Aquí va un número y llegó: ' + dice(x.y) + '.', l);
@@ -123,7 +124,11 @@ function arduino(arbol) {
         return { y: B, c: `(${a.c} ${o} ${b.c})` };
       }
       case 'lla': return llama(e, E);
+      case 'en': { const x = num(ev(e.e, E), l); if (!igD(x.y.d, e.d)) falla('No se puede escribir ' + dice(x.y) + ' en ' + e.u + '.', l); return { y: T, c: `(String(${x.c} / ${flo(e.f)}, 3) + " ${e.u.replace('Ω', 'ohm').replace('µ', 'u')}")` }; }
+      case 'fic': return falla('Las fichas todavía no pasan a Arduino. Usa variables separadas.', l);
+      case 'lam': return falla('Las funciones sin nombre no pasan a Arduino. Ponle nombre.', l);
     }
+    return falla('Esta parte todavía no pasa a Arduino.', l);
   }
   const NAT = {
     raiz: [1, (A, l) => { num(A[0], l); if (A[0].y.d.some(x => x % 2)) falla('No se puede sacar raíz de un ' + dice(A[0].y) + '.', l); return { y: N(A[0].y.d.map(x => x / 2)), c: `sqrt(${A[0].c})` }; }],
@@ -133,6 +138,10 @@ function arduino(arbol) {
     max: [2, (A, l) => (mismas(A[0], A[1], l), { y: A[0].y, c: `fmax(${A[0].c}, ${A[1].c})` })],
     azar: [2, (A, l) => (mismas(A[0], A[1], l), { y: A[0].y, c: `${pide('azar')}(${A[0].c}, ${A[1].c})` })],
     paralelo: [2, (A, l) => (mismas(A[0], A[1], l), { y: A[0].y, c: `${pide('paralelo')}(${A[0].c}, ${A[1].c})` })],
+    piso: [1, (A, l) => ({ y: num(A[0], l).y, c: `floor(${A[0].c})` })], techo: [1, (A, l) => ({ y: num(A[0], l).y, c: `ceil(${A[0].c})` })],
+    log: [1, (A, l) => { num(A[0], l); if (!sinU(A[0].y.d)) falla('«log» no lleva unidad.', l); return { y: N(CERO), c: `log10(${A[0].c})` }; }],
+    texto: [1, (A, l) => ({ y: T, c: txt(A[0], l) })],
+    ...Object.fromEntries(['suma', 'promedio'].map(k => [k, [1, (A, l) => { const L = A[0]; if (L.y.t !== 'l' || L.y.e.t !== 'n') falla('«' + k + '» necesita una lista de números.', l); const c = '(' + Array.from({ length: L.y.n }, (_, i) => elem(L, i).c).join(' + ') + ')'; return { y: L.y.e, c: k === 'suma' ? c : `(${c} / ${flo(L.y.n)})` }; }]])),
     numero: [1, (A, l) => ({ y: N(CERO), c: num(A[0], l).c })],
     largo: [1, (A, l) => A[0].y.t === 'l' ? { y: N(CERO), c: flo(A[0].y.n) } : A[0].y.t === 't' ? { y: N(CERO), c: `(float)${A[0].c}.length()` } : falla('«largo» es para textos y listas.', l)],
     agrega: [2, (A, l) => falla('En Arduino las listas no crecen. Escribe todos los lugares desde el principio.', l)],
@@ -152,7 +161,7 @@ function arduino(arbol) {
     const l = e.l; if (e.f.k !== 'var') falla('Esta llamada no pasa a Arduino.', l);
     const n = e.f.n; let v = null; for (let s = E; s && !v; s = s.p) v = s.v.get(n) || null;
     const A = e.A.map(x => ev(x, E));
-    if (!v) { const f = Object.hasOwn(NAT, n) && NAT[n]; if (!f) falla('No conozco «' + n + '».', l); if (n !== 'pregunta' && A.length !== f[0]) falla('«' + n + '» lleva ' + f[0] + (f[0] === 1 ? ' dato.' : ' datos.'), l); return f[1](A, l, e); }
+    if (!v) { const f = Object.hasOwn(NAT, n) && NAT[n]; if (!f && raiz.Cautin.FUNCIONES.includes(n)) falla('«' + n + '» todavía no pasa a Arduino.', l); if (!f) falla('No conozco «' + n + '».', l); if (n !== 'pregunta' && A.length !== f[0]) falla('«' + n + '» lleva ' + f[0] + (f[0] === 1 ? ' dato.' : ' datos.'), l); return f[1](A, l, e); }
     if (!v.fun) falla('«' + n + '» no es una función.', l);
     const F = v.fun; if (A.length !== F.A.length) falla('«' + n + '» lleva ' + F.A.length + ' y le diste ' + A.length + '.', l);
     A.forEach(a => a.y.t === 'l' && falla('En Arduino no se puede dar una lista a una función. Úsala directo por su nombre.', l));
@@ -182,7 +191,7 @@ function arduino(arbol) {
         return `${t}${TC[x.y.t]} ${c} = ${x.c};\n`;
       }
       case 'asi': {
-        const x = literal(ev(s.e, E), l), ind = s.o.k === 'ind', v = ind ? ev(s.o, E) : busca(s.o.n, E, l); if (!ind && (v.fun || base.v.get(s.o.n) === v)) falla('«' + s.o.n + '» no se puede cambiar.', l);
+        const x = literal(ev(s.op ? { k: 'bin', o: s.op, a: s.o, b: s.e, l } : s.e, E), l), ind = s.o.k === 'ind', v = ind ? ev(s.o, E) : busca(s.o.n, E, l); if (!ind && (v.fun || base.v.get(s.o.n) === v)) falla('«' + s.o.n + '» no se puede cambiar.', l);
         if (!igT(v.y, x.y)) falla((ind ? 'Ese lugar' : '«' + s.o.n + '»') + ' es ' + dice(v.y) + ' y le das ' + dice(x.y) + '. En Arduino no puede cambiar.', l);
         return x.lit ? cambia(v.c, x, t) : `${t}${v.c} = ${x.c};\n`;
       }
@@ -195,6 +204,9 @@ function arduino(arbol) {
         return s.e ? `${t}return ${x.c};\n` : `${t}return;\n`;
       }
       case 'sal': return t + 'break;\n';
+      case 'sig': return t + (sep && s.libre ? 'return' : 'continue') + ';\n';
+      case 'com': return `${t}if (!(${boo(ev(s.e, E), l)})) { Serial.println(${cad('No se cumple la línea ' + l + '. Detenido.')}); while (true) {} }\n`;
+      case 'int': return falla('«intenta» todavía no pasa a Arduino.', l);
       case 'si': { const c = boo(ev(s.c, E), l); let r = `${t}if (${c.replace(/^\((.*)\)$/, (m, q) => { let n = 0; for (const z of q) { if (z === '(') n++; if (z === ')' && --n < 0) return m; } return q; })})` + cu(s.b); if (s.s) r += ' else' + (s.s.length === 1 && s.s[0].k === 'si' ? ' ' + orden(s.s[0], hijo(E), h).trimStart().trimEnd() : cu(s.s)); return r + '\n'; }
       case 'mie': return `${t}while (${boo(ev(s.c, E), l)})${cu(s.b)}\n`;
       case 'sie': return `${t}while (true)${cu(s.b)}\n`;
@@ -218,6 +230,7 @@ function arduino(arbol) {
   // El «siempre» del final pasa a loop(), salvo que tenga un «sal» propio
   const sale = S => S.some(s => s.k === 'sal' || s.k === 'si' && (sale(s.b) || s.s && sale(s.s)));
   const sep = u && u.k === 'sie' && !sale(u.b);
+  if (sep) (function marca(S) { for (const s of S) { if (s.k === 'sig') s.libre = true; if (s.k === 'si') { marca(s.b); if (s.s) marca(s.s); } } })(u.b); // en loop() «sigue» es return
   ini = bloque(sep ? arbol.slice(0, -1) : arbol, E, 1);
   if (sep) lazo = bloque(u.b, hijo(E), 1);
   return ['// Hecho con Cautín para Arduino Uno. Monitor serie: 9600.',

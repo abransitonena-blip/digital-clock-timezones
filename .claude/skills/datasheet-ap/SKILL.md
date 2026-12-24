@@ -20,12 +20,9 @@ Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ay
 Los trozos de frase no se guardan en la memoria de traducción, porque en otra hoja cambian de sentido. `corrige_fragmentos.py --ver ID` lista los que quedaran en hojas viejas.
 
 ## Actualizar
-1. `revisar` debe decir «Todo en orden». GitHub lo repite en cada cambio.
-2. Si cambia `index.html`, pruébalo en Chromium a 390 px de ancho.
-3. `armar CARPETA_NUEVA` copia solo lo que cambió y escribe `CARPETA_NUEVA.files.json`, el mapa para el Artifact, e imprime cada envío ya dividido (dirección en `herramientas/artifact.txt`). Después de actualizarlo, `armado CARPETA_NUEVA`. Las fotos de portada van aparte en `minis-N.json` (por orden de lista): envíalas junto con `catalog.json` e `index.html`, o la app sale sin fotos. En la página, busca con `porId`/`base()` y cambia fotos con `ponFoto`, nunca sobre una copia.
-4. Commit y push a la rama de trabajo.
+`python3 herramientas/taller.py listo` revisa, prueba, arma y dice qué subir; los pasos están en `CLAUDE.md`. Las fotos de portada van en `minis-N.json` por orden de lista: súbelas junto con `catalog.json` e `index.html`, o la app sale sin fotos. En la página, busca con `porId`/`base()` y cambia fotos con `ponFoto`, nunca sobre una copia.
 
-`estado` lista lo que falta: traducciones, fotos, dibujos y guías.
+`biblioteca.py estado` lista lo que falta: traducciones, fotos, dibujos y guías.
 
 ## Equipos y bitácora
 - `python3 herramientas/catalogo_equipos.py CARPETA` baja los modelos de Steelpro y arma las fichas de equipos (`auto: 1`); los de Premiata y los nombres del taller están en sus tablas. No edites a mano las fichas `auto`: se regeneran.
@@ -65,7 +62,9 @@ Cada equipo es una hoja tipo Word: `notas` es la lista de renglones **en el orde
 - Texto (`HJ_T`): `""` párrafo, `n` paso numerado, `l` viñeta, `c` casilla, `h` subtítulo, `a` aviso. `ok` marca el paso hecho.
 - Recursos (`HJ_OT`): `m` tabla (`cab`, `fil: [{c: []}]`), `f` foto (`r` = `foto.i`), `g` unir patas (`r` = id del arreglo), `d` componente (`r` = id de la ficha).
 
-`eqLimpio` convierte lo guardado antes (`v` distinto de 2) y garantiza que cada foto y cada arreglo tenga su renglón. Un recurso nuevo se agrega en cuatro lugares: `HJ_OT` y `eqLimpio`, `cuerpo` (pantalla), `recursos` (menú y panel lateral, se toca o se arrastra) y `pdfEquipo` (PDF). `hjTexto` da su versión en texto para la búsqueda, el técnico y la bitácora. Las listas de pasos hechos están en `HJ_PL`; las de tarjetas salen del `diagnostico` de cada ficha.
+`eqLimpio` convierte lo guardado antes (`v` distinto de 2) y garantiza que cada foto y cada arreglo tenga su renglón. - `p` es un programa de Cautín (`n` nombre, `x` código, `res` último resultado, `ant` hasta 5 anteriores). `cauCarga` trae el lenguaje al usarlo y `cauHoja` le da el catálogo.
+
+Un recurso nuevo se agrega en cuatro lugares: `HJ_OT` y `eqLimpio`, `cuerpo` (pantalla), `recursos` (menú y panel lateral, se toca o se arrastra) y `pdfEquipo` (PDF). `hjTexto` da su versión en texto para la búsqueda, el técnico y la bitácora. Las listas de pasos hechos están en `HJ_PL`; las de tarjetas salen del `diagnostico` de cada ficha.
 
 Para no saturar la pantalla: arriba solo van los seis botones de siempre; lo demás entra por «Insertar», «⋯» o la barra del renglón que se está tocando.
 

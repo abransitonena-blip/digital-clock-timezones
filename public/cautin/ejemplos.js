@@ -318,5 +318,60 @@ si malas == 0 {
   escribe "Prueba otra vez con los motores desconectados."
   escribe "Si ya no se cae, algo consume de más. Si sigue, es la fuente."
 }
+` },
+{ n: 'Lee la hoja de una pieza', d: 1, c: `# Busca en el catálogo de DATASHEET AP lo que trae impreso la pieza
+sea marca = pregunta("¿Qué dice la pieza?", texto)
+sea h = hoja(marca)
+si h == nada {
+  alerta "No está en el catálogo:", marca
+} sino {
+  escribe h.parte, "-", h.nombre
+  para cada d en h.datos { escribe d + ":", h.datos[d] }
+  escribe "Para medirla:"
+  para cada m en h.medir { escribe m }
+}
+` },
+{ n: 'Compara con la medida anterior', c: `# «guarda» y «recuerda» conservan datos aunque cierres la página
+sea antes = recuerda("fuente")
+sea ahora = pregunta("¿Cuánto da la fuente?", V)
+si antes == nada {
+  escribe "Primera medida:", ahora
+} sino {
+  sea cambio = ahora - antes
+  escribe "Antes", antes, "y ahora", ahora
+  si abs(cambio) > antes * 5% { alerta "Cambió", cambio en mV }
+  sino { escribe "Sigue igual" }
+}
+guarda("fuente", ahora)
+` },
+{ n: 'Compara mediciones con fichas', c: `# Cada punto es una ficha: nombre, lo que debe dar y lo que midió
+sea puntos = [
+  {nombre: "28V", debe: 28V, midio: 27.6V},
+  {nombre: "12V", debe: 12V, midio: 10.9V},
+  {nombre: "5V", debe: 5V, midio: 5.04V},
+  {nombre: "3V3", debe: 3.3V, midio: 3.29V}
+]
+funcion falla(p) = no (p.midio dentro de p.debe ± 5%)
+
+sea malos = filtra(puntos, falla)
+para cada p en malos {
+  alerta p.nombre, "da", p.midio, "y debe dar", p.debe
+}
+escribe largo(puntos) - largo(malos), "de", largo(puntos), "bien"
+escribe "Revisa primero:", une(transforma(malos, funcion(p) = p.nombre), ", ")
+` },
+{ n: 'Un programa que se prueba solo', c: `# «comprueba» detiene el programa si algo no se cumple
+funcion divisor(v, arriba, abajo) = v * abajo / (arriba + abajo)
+
+comprueba divisor(10V, 1kohm, 1kohm) == 5V
+comprueba divisor(28V, 82kohm, 10kohm) < 5V, "cabe en Arduino"
+escribe "La función está bien"
+
+# «intenta» sigue aunque haya un error
+intenta {
+  escribe divisor(5V, 1kohm, 2V)
+} sino {
+  escribe "Lo detecté:", error
+}
 ` }
 ];

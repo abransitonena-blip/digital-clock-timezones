@@ -27,7 +27,7 @@ C.pantalla = function (nodo, op) {
       if (p.t === 'confirma') { foco = b('Sí', () => listo(true, 'Sí')); b('No', () => listo(false, 'No')); f.onsubmit = e => e.preventDefault(); }
       else {
         const i = foco = crea('input'); i.autocomplete = 'off'; i.placeholder = p.nu ? 'en ' + p.nu : ''; i.setAttribute('aria-label', p.x); i.className = 'dato'; f.append(i);
-        const manda = e => { if (e) e.preventDefault(); const v = C.leeDato(i.value, p.u); if (v === null) { av.textContent = p.nu ? 'Escribe un número en ' + p.nu + ', como 3.3' : 'Escribe un número, como 3.3'; i.focus(); } else listo(v, C.texto(v)); };
+        const manda = e => { if (e) e.preventDefault(); if (p.tx) { const t = i.value.trim().slice(0, 500); if (t) listo(t, t); else { av.textContent = 'Escribe la respuesta'; i.focus(); } return; } const v = C.leeDato(i.value, p.u); if (v === null) { av.textContent = p.nu ? 'Escribe un número en ' + p.nu + ', como 3.3' : 'Escribe un número, como 3.3'; i.focus(); } else listo(v, C.texto(v)); };
         b('Enviar', () => manda()); f.onsubmit = manda; f.append(av);
       }
       nodo.append(f); abajo(); foco.focus({ preventScroll: true });

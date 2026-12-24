@@ -304,7 +304,7 @@ def nubado(sal, lista):
 def cautin():
     """Una sola pieza con el lenguaje Cautín, para el cuaderno; se arma de public/cautin."""
     d = os.path.join(os.path.dirname(DS.rstrip("/")), "cautin")
-    t = "/* Se arma con herramientas/biblioteca.py desde public/cautin. No la edites aquí. */\n" + "".join(open(os.path.join(d, f + ".js"), encoding="utf8").read() for f in ("cautin", "arduino", "ejemplos", "pantalla"))
+    t = "/* Se arma con herramientas/biblioteca.py desde public/cautin. No la edites aquí. */\n" + "".join(open(os.path.join(d, f + ".js"), encoding="utf8").read() for f in ("cautin", "motor", "arduino", "ejemplos", "pantalla"))
     p = ruta("cautin.js")
     if not os.path.exists(p) or open(p, encoding="utf8").read() != t: open(p, "w", encoding="utf8").write(t); print("cautin.js al día")
 
