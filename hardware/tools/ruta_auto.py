@@ -120,6 +120,8 @@ def construir(S, b, libre_red):
     for pol in list(S.RUTEO_PROHIBIDO) + list(S.SIN_COBRE):
         for cap in (0, 1):
             R.sello_poligono(cap, pol)
+    for pol in S.RETORNO:                    # franja del regreso de corriente: sin pistas abajo
+        R.sello_poligono(1, pol)
     return R
 
 
@@ -308,3 +310,23 @@ def limpiar(b, redes):
         if t.GetClass() != "PCB_VIA" and _mm(t.GetLength()) < 0.05:
             b.Remove(t); quitadas += 1
     return quitadas
+
+
+def recortar(b, redes):
+    """Solo en `redes` (las de las guías; nunca en redes con planos): acorta las pistas cuya punta no toca nada (guías que el ruteador tomó a medio camino) hasta su último contacto. No quita uniones."""
+    n = 0; TOL = 5000; sobran = []
+    trk = [t for t in b.GetTracks() if t.GetClass() != "PCB_VIA" and t.GetNetname().lstrip("/") in redes]; via = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA"]; pads = list(b.GetPads())
+    for t in trk:
+        net, lay = t.GetNetCode(), t.GetLayer(); dentro = lambda q: _dist_seg(q, t.GetStart(), t.GetEnd()) < TOL
+        otros = [o for o in trk if o is not t and o.GetNetCode() == net and o.GetLayer() == lay]; vs = [v.GetPosition() for v in via if v.GetNetCode() == net]
+        ps = [p for p in pads if p.GetNetCode() == net and p.IsOnLayer(lay)]
+        libre = lambda q: not (any(_dist_seg(q, o.GetStart(), o.GetEnd()) < TOL for o in otros) or any((v - q).EuclideanNorm() < 4 * TOL for v in vs) or any(p.HitTest(q) for p in ps))
+        for punta, fija, poner in ((t.GetEnd(), t.GetStart(), t.SetEnd), (t.GetStart(), t.GetEnd(), t.SetStart)):
+            if not libre(punta) or libre(fija): continue
+            c = [q for o in otros for q in (o.GetStart(), o.GetEnd()) if dentro(q)] + [v for v in vs if dentro(v)]
+            c = [q for q in c if (q - fija).EuclideanNorm() > TOL]
+            if c: poner(min(c, key=lambda q: (q - punta).EuclideanNorm()))
+            else: sobran.append(t)               # cola entera sin uso
+            n += 1; break
+    for t in sobran: b.Remove(t)
+    return n

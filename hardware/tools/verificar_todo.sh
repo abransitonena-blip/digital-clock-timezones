@@ -12,6 +12,7 @@ bloque programa bash tools/probar_apbus.sh
 bloque placas placas
 bloque piezas3d piezas
 bloque web bash tools/probar_web.sh
+[ -n "$K" ] && bloque calor docker exec -w /work/hardware kc python3 tools/revisar_calor_rack16.py
 MAL=0
 for i in "${!PIDS[@]}"; do
   n=${NOMBRES[$i]}

@@ -36,7 +36,12 @@ def foto(objs, nombre, azim=-28, elev=33, dist=4.1, dz=0.0):
     R.camara(c, r, azim, elev, dist, foco=58); bpy.context.scene.render.filepath = os.path.join(SAL, nombre + ".jpg"); bpy.ops.render.render(write_still=True); print("foto:", nombre, flush=True)
 
 
+def aluminio(o): o.data.materials.clear(); o.data.materials.append(R.material("alu", (0.72, 0.73, 0.75), 0.33, 1.0))
+
+
 def montar(titulo, placa, caja, tapa, abierto, mov=(0, 0)):
+    letras = R.importar_stl(os.path.join(RAIZ, "accesorios", "letras", {"caja_rack": "rack16", "caja_rack_disipador": "rack16", "caja_plc": "plcb"}.get(caja, caja[5:]) + ".stl"))
+    letras.data.materials.clear(); letras.data.materials.append(R.material("letras", (0.93, 0.92, 0.88), 0.5, 0.0))
     c = R.importar_stl(os.path.join(STL, caja + ".stl")); pintar(c, GRAFITO); t = R.importar_stl(os.path.join(STL, tapa + ".stl")); pintar(t, NARANJA)
     objs = R.importar_glb(os.path.join(GLB, placa + ".glb")); m = [x for x in objs if x.type == "MESH"]; mn, mx = R.caja_limites(m); a, b = R.caja_limites([c])
     d = Vector(((a.x + b.x - mn.x - mx.x) / 2, (a.y + b.y - mn.y - mx.y) / 2, 0.009 - mn.z))
@@ -44,8 +49,10 @@ def montar(titulo, placa, caja, tapa, abierto, mov=(0, 0)):
         if x.parent is None: x.location += d
     z = b.z + (0.034 if abierto else 0.0); t.location.z = z; ancho = b.x - a.x; X = a.x + ancho * .09
     ts = [letrero("AP", X, 0.060, z + 0.0024, 0.026), letrero("ELECTRIC", X, 0.050, z + 0.0024, 0.0066), letrero(titulo, X, 0.012, z + 0.0024, 0.0125)]
-    for x in [c, t, *ts] + [o for o in objs if o.parent is None]: x.location += Vector((*mov, 0))
-    return [c, t] + m
+    if tapa == "tapa_rack_ventilada":                                      # las ranuras ocupan la mitad de arriba: marca y modelo en una línea
+        for o, (lx, ly, al) in zip(ts, ((X, 0.026, 0.018), (X, 0.018, 0.0046), (X + 0.036, 0.0205, 0.0150))): o.location.x, o.location.y, o.data.size = lx, ly, al
+    for x in [c, t, letras, *ts] + [o for o in objs if o.parent is None]: x.location += Vector((*mov, 0))
+    return [c, t, letras] + m
 
 
 def home(abierto, mov=(0, 0)):
@@ -65,6 +72,17 @@ def home(abierto, mov=(0, 0)):
     return m
 
 
+def disipador():
+    """Despiece de la Rack 16 rev B con su base de aluminio (medidas de accesorios.disipador)."""
+    m = montar("RACK 16", "AP_RACK16", "caja_rack_disipador", "tapa_rack_ventilada", True); W, H = 0.176, 0.100
+    def caja(x0, x1, y0, y1, z0, z1):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); o = bpy.context.active_object; o.scale = (x1 - x0, y1 - y0, z1 - z0); return o
+    p = caja(-0.0032, W + 0.0032, -0.0032, H + 0.0032, -0.092, -0.089); aluminio(p)
+    b = caja(0.032, 0.169, 0.0635, 0.077, -0.074, -0.06765); aluminio(b)
+    a = caja(0.032, 0.169, 0.0635, 0.077, -0.0530, -0.0500); pintar(a, (0.10, 0.33, 0.55), 0.7)
+    return m + [p, b, a]
+
+
 def piezas():
     x = y = 0.0; alto = 0.0; sal = []
     for i, n in enumerate(("clip_riel_3cables", "peine_cables_8", "cubierta_bornera_3p", "clip_cable_8mm", "tope_riel_din", "soporte_sensor_m12", "base_brida", "clip_din_atornillable", "etiquetero_riel")):
@@ -74,7 +92,7 @@ def piezas():
     return sal
 
 
-MOD = [("plc-c24", "PLC C24", "AP_PLC_C24B", "caja_plc", "tapa_caja_plc"), ("rack-16", "RACK 16", "AP_RACK16", "caja_rack", "tapa_caja_rack")] + [(i, "RACK " + n, "AP_" + ("RACKAO4" if n == "AO4" else n), "caja_" + n.lower(), "tapa_caja_rack") for i, n in (("in16", "IN16"), ("ai8", "AI8"), ("led8", "LED8"), ("rl4", "RL4"), ("ao4", "AO4"))]
+MOD = [("plc-c24", "PLC C24", "AP_PLC_C24B", "caja_plc", "tapa_caja_plc"), ("rack-16", "RACK 16", "AP_RACK16", "caja_rack", "tapa_caja_rack")] + [(i, "RACK " + n, "AP_" + ("RACKAO4" if n == "AO4" else n), "caja_" + n.lower(), "tapa_rack_ventilada" if n == "RL4" else "tapa_caja_rack") for i, n in (("in16", "IN16"), ("ai8", "AI8"), ("led8", "LED8"), ("rl4", "RL4"), ("ao4", "AO4"))]
 
 if __name__ == "__main__":
     a = sys.argv[1:]; op = lambda k, d: a[a.index(k) + 1] if k in a else d
@@ -82,6 +100,9 @@ if __name__ == "__main__":
     for m in MOD:
         if q(m[0]):
             for ab in (False, True): estudio(mu); foto(montar(*m[1:], ab), m[0] + ("_abierto" if ab else ""), dist=4.35)
+    if q("atras"):
+        for m, n in ((MOD[5], "rl4_atras"), (MOD[1], "rack-16_atras")): estudio(mu); foto(montar(*m[1:], False), n, azim=-28 + 180, elev=24, dist=4.0)
+    if q("disipador"): estudio(mu); foto(disipador(), "rack-16_disipador", azim=-28, elev=19, dist=5.4)
     if q("home"):
         for ab in (False, True): estudio(mu); foto(home(ab), "home" + ("_abierto" if ab else ""), dist=4.6)
     if q("piezas"): estudio(mu); foto(piezas(), "piezas", azim=-20, elev=42, dist=4.6)

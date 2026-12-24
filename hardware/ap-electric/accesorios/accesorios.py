@@ -278,9 +278,10 @@ def ventanas(carpeta):
         sal.append({"ref": c["ref"], "pared": pared, "a": a - m, "b": b + m, "z0": CAJA_Z0 + z[0], "z1": CAJA_Z0 + z[1]})
     return sal
 
-def caja_modulo(carpeta):
+def caja_modulo(carpeta, disipador=False):
     """Caja de una placa de la familia Rack o PLC: 4 postes M3 en los agujeros reales, una ventana por conector, 4 orejas de tapa por
-    fuera de las paredes cortas y agujeros para dos clips de riel DIN (avellanados por dentro)."""
+    fuera de las paredes cortas y agujeros para dos clips de riel DIN (avellanados por dentro). Los letreros de cada
+    borne van grabados arriba de su ventana (rotulos.py). Con disipador=True el piso lleva la ventana de la barra de aluminio (ver disipador)."""
     W, H, e, OW, OH = _dims(carpeta)
     alto = CAJA_Z0 + CAJA_ALTO_INT
     P = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0) + _orejas(carpeta, alto) - rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, CAJA_PISO)
@@ -295,10 +296,33 @@ def caja_modulo(carpeta):
             P = P - bb(W + CAJA_HOLG - 0.5, W + e + 1, v["a"], v["b"], v["z0"], v["z1"]) - bb(W + CAJA_HOLG - 0.5, W + CAJA_HOLG + 1.2, v["a"], v["b"], v["z0"], alto + 1)
         elif v["pared"] == "y1": P = P - bb(v["a"], v["b"], H + CAJA_HOLG - 0.5, H + e + 1, v["z0"], v["z1"])
         else: P = P - bb(v["a"], v["b"], -e - 1, -CAJA_HOLG + 0.5, v["z0"], v["z1"])
+    if disipador:                                                          # los clips DIN van en la placa de aluminio, no en el piso
+        x0, x1, y0, y1 = DIS_BARRA
+        P = P - bb(x0 - 0.6, x1 + 0.6, y0 - 0.6, y1 + 0.6, -1, CAJA_PISO + 1)
+        for x, y in DIS_TORN: P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
+    else:
+        for x in (W / 2 - DIN_X, W / 2 + DIN_X):
+            for y in (H / 2 - DIN_Y, H / 2 + DIN_Y): P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
+    import rotulos
+    return P - rotulos.letras(carpeta, fuera=0.5)
+
+# Disipador de la Rack 16 rev B. Las islas de cobre de los 16 transistores (cara de abajo) quedan en x 32.1-169, y 63-77.4 de la caja.
+DIS_BARRA = (32.0, 169.0, 63.5, 77.0)     # barra de aluminio de 137 x 13.5 mm bajo las islas
+DIS_BARRA_Z = 6.35                        # solera comercial de 1/4 de pulgada; queda a 2.65 mm de la placa: almohadilla térmica AISLANTE de 3 mm comprimida
+DIS_PLACA_T = 3.0
+DIS_TORN = [(14.0, 14.0), (162.0, 14.0), (14.0, 56.0), (162.0, 56.0)]
+
+def disipador():
+    """Barra, almohadilla y placa trasera de aluminio en su lugar (coordenadas de la caja; la placa queda debajo del piso, z < 0). No se imprimen."""
+    W, H, _, OW, OH = _dims("rack16"); x0, x1, y0, y1 = DIS_BARRA; T = -DIS_PLACA_T
+    placa = rbox(OW, OH, DIS_PLACA_T, 4.0, W / 2, H / 2, T)
+    for x, y in DIS_TORN: placa = placa - cyl(1.25, 9.0, x, y, T - 1)                                       # roscar M3
     for x in (W / 2 - DIN_X, W / 2 + DIN_X):
-        for y in (H / 2 - DIN_Y, H / 2 + DIN_Y):
-            P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
-    return P
+        for y in (H / 2 - DIN_Y, H / 2 + DIN_Y - 16.0): placa = placa - cyl(1.25, 9.0, x, y, T - 1)          # clips DIN, roscar M3
+    barra = bb(x0, x1, y0, y1, 0.0, DIS_BARRA_Z)
+    for x in (x0 + 8, (x0 + x1) / 2, x1 - 8):
+        placa = placa - cyl(1.7, 9.0, x, (y0 + y1) / 2, T - 1); barra = barra - cyl(1.25, 5.0, x, (y0 + y1) / 2, -0.01)
+    return {"placa_aluminio": placa, "barra_aluminio": barra, "almohadilla": bb(x0, x1, y0, y1, DIS_BARRA_Z, CAJA_PISO + CAJA_POSTE - 0.05)}
 
 def tapa_modulo(carpeta, leds, botones=()):
     """Tapa con 4 agujeros avellanados M3, una ventana sobre los LED indicados y un agujero de 6.4 mm sobre cada botón indicado."""
@@ -312,6 +336,13 @@ def tapa_modulo(carpeta, leds, botones=()):
     P = P - bb(min(xs) - 2.5, max(xs) + 2.5, min(ys) - 2.5, max(ys) + 2.5, -1, t + 1)
     for b in PLACAS[carpeta]["botones"]:
         if b["ref"] in botones: P = P - cyl(3.2, t + 2, b["pos"][0], H - b["pos"][1], -1)
+    return P
+
+def tapa_rack_ventilada():
+    """Tapa de cualquier caja AP Rack con 2 filas de ranuras de 2.5 mm sobre la zona que se calienta (relés de la RL4, transistores de la Rack 16 y LED8)."""
+    P = tapa_modulo("rack16", LED_RACK)
+    for y in (57.0, 74.0):
+        for i in range(23): P = P - bb(35.0 + 6.0 * i - 1.25, 35.0 + 6.0 * i + 1.25, y - 7.0, y + 7.0, -1, 5)
     return P
 
 LED_RACK = ["DP%d" % i for i in range(1, 9)]
@@ -550,6 +581,8 @@ IMPRIMIBLES = [
     ("AP-ACC-039", "caja_home_cerebro", "Caja del CEREBRO de AP Home (42 x 56), solo baja tensión", caja_home_cerebro, "PETG o ABS", "plástico sin carga metálica ni de carbono: lleva la antena"),
     ("AP-ACC-040", "tapa_home_cerebro", "Tapa del CEREBRO con tubos de luz, uña y agujero del botón (2 tornillos M3 x 20)", tapa_home_cerebro, "PETG o ABS", "se imprime plana, con las columnas hacia arriba"),
     ("AP-ACC-041", "boton_home_cerebro", "Botón suelto de la tapa del CEREBRO", boton_home_cerebro, "PETG", "se pone antes de cerrar la tapa"),
+    ("AP-ACC-042", "tapa_rack_ventilada", "Tapa ventilada para cualquier caja AP Rack: ranuras sobre relés y transistores", tapa_rack_ventilada, "PETG o ABS", "para RL4, Rack 16 y LED8; no usar donde caiga rebaba o agua"),
+    ("AP-ACC-043", "caja_rack_disipador", "Caja de la Rack 16 rev B con ventana en el piso para la barra de aluminio", lambda: caja_modulo("rack16", True), "PETG o ABS", "con la placa y la barra AP-REF-008; la almohadilla térmica debe ser aislante"),
     ("AP-ACC-020", "riel_demo_60", "Tramo de riel DIN TS35 de 60 mm para pruebas de ajuste", riel_demo, "PLA o PETG", "no soporta carga: solo para probar el ajuste"),
 ]
 REFERENCIAS = [
@@ -559,6 +592,7 @@ REFERENCIAS = [
     ("AP-REF-007", "ref_cable_aplink", "Cable AP LINK de 4 hilos con conectores JST XH (modelo visual)", ref_cable_aplink),
     ("AP-REF-004", "ref_borne_3p", "Borne enchufable de 3 polos, paso 5.08 (modelo visual)", lambda: ref_borne_enchufable(3)),
     ("AP-REF-005", "ref_borne_2p", "Borne enchufable de 2 polos, paso 5.08 (modelo visual)", lambda: ref_borne_enchufable(2)),
+    ("AP-REF-008", "ref_disipador_rack16", "Disipador de la Rack 16 rev B: placa de 3 mm, barra de 1/4 de pulgada y almohadilla aislante (se maquina, no se imprime)", disipador),
     ("AP-REF-006", "ref_pila_cr2032", "Pila CR2032 (modelo visual)", ref_bateria_cr2032),
 ]
 IMPRIMIBLES.sort(key=lambda x: x[0])

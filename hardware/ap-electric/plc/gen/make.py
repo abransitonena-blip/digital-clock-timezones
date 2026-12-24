@@ -302,11 +302,9 @@ NETCLASS = {"Potencia": (1.5, 0.3, ["VIN_RAW"]),
             "Bus": (0.25, 0.2, ["RSA", "RSB"])}
 PRE = []
 SIN_COBRE = [[(187.0, 56.0), (199.7, 56.0), (199.7, 99.7), (187.0, 99.7)]]       # antena del ESP32
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
     ("AP ELECTRIC INDUSTRIAL  AP PLC C24  rev A", 72.0, 49.0, 1.3, "F"),
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
-    ("I1-I12 COM", 6.0, 2.0, 0.8, "F"),
-    ("ENTRA", 100.0, 90.5, 0.8, "F"), ("SIGUE", 115.0, 90.5, 0.8, "F"),
     ("RUN/STOP", 153.0, 90.0, 0.8, "F"), ("RUN FALLA COM NET U1-U4", 135.0, 47.0, 0.8, "F"),
     ("ETHERNET", 186.0, 48.0, 0.8, "F"),
     ("AP ELECTRIC AP PLC C24 rev A - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. Red solo con contactor. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),

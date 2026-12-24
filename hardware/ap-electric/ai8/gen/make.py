@@ -24,7 +24,7 @@ NS = uuid.UUID("7c1d9e35-4b8a-4e62-8f17-2a6c4e8b0d93")
 ROOT_UUID = "9b1d3f5a-7c2e-4b4d-8a6f-0e2c4a6b8d10"
 SJ = B.SJO
 _quitar = re.compile(r"^(J(3|4|5|6|7|8|9|1[0-3])|U(6|7|8|1[0-3])|C(15|16|17|19|20|21|22)|Q\d+|DQ\d+|RD\d+|RL\d+|DL\d+|RA\d+|RC\d+|LI\d+|RS\d+|DI\d+|OK\d+|RQ\d+|TP9|TP10)$")
-C_ = [c for c in B.C_ if not _quitar.match(c[0])]
+C_ = [c for c in B.C_BASE if not _quitar.match(c[0])]
 C_ += [("TP9", "TP SI", "Connector:TestPoint", B.TP, {"1": "SENSE_I"}, "Punto de prueba SI"), ("TP10", "TP SO", "Connector:TestPoint", B.TP, {"1": "SENSE_O"}, "Punto de prueba SO")]
 ADS = "Package_SO:TSSOP-10_3x3mm_P0.5mm"
 for ref, cref, dirn, an, cod in (("U6", "C15", "GND", range(1, 5), "0x48"), ("U7", "C16", "3V3", range(5, 9), "0x49")):
@@ -62,13 +62,11 @@ for k in range(1, NAN + 1):
 NETCLASS = {"Potencia": (1.5, 0.3, ["VIN_RAW"]), "Media": (0.8, 0.2, ["V24", "V5"]), "Bus": (0.25, 0.2, ["RSA", "RSB"])}
 PRE = []
 SIN_COBRE = B.SIN_COBRE
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
     ("AP ELECTRIC INDUSTRIAL  AP RACK AI8  rev A", 70.0, 42.5, 1.3, "F"),
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
     *[("AI%d" % k, X0 + PX * (k - 1) + 5.1, 16.5, 0.9, "F") for k in range(1, NAN + 1)],
     ("mA: cerrar JP4-JP11", 70.0, 34.5, 0.8, "F"),
-    ("ENTRA", 146.0, 90.5, 0.8, "F"), ("SIGUE", 160.0, 90.5, 0.8, "F"),
-    ("MODULO 8 4 2 1", 148.0, 63.5, 0.8, "F"), ("RUN FALLA COM CABEZA", 158.0, 73.2, 0.8, "F"),
     ("AP ELECTRIC AP RACK AI8 rev A - CONCEPTO. 0-10 V / 4-20 mA. Puente cerrado: NO conectar voltaje. SENSE/A/B: solo AP LINK.", 88.0, 98.5, 0.8, "B"),
 ]
 FLAGS = [f for f in B.FLAGS if f[0] != "COMI"]

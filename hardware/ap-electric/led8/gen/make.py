@@ -21,7 +21,7 @@ NSAL = 8
 _quitar = {"U6", "U7", "C15", "C16", "U12", "U13", "C21", "C22", "J10", "J11", "J12", "J13"}
 for _p in ("Q", "DQ", "RD", "RL", "DL"):
     _quitar |= {"%s%d" % (_p, k) for k in range(NSAL + 1, 17)}
-C_ = [c for c in B.C_ if c[0] not in _quitar]
+C_ = [c for c in B.C_BASE if c[0] not in _quitar]
 C_.append(("U6", "PCA9685PW", "Driver_LED:PCA9685PW", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm",
            {"1": "GND", "2": "GND", "3": "GND", "4": "GND", "5": "GND", "6": "IN1", "7": "IN2", "8": "IN3", "9": "IN4",
             "10": "IN5", "11": "IN6", "12": "IN7", "13": "IN8", "14": "GND", "15": None, "16": None, "17": None, "18": None,
@@ -38,17 +38,14 @@ PX = B.PX
 X0 = B.X0
 POS = {k: v for k, v in B.POS.items() if k in {c[0] for c in C_}}
 POS.update({"U6": (66.0, 52.5, 90), "C15": (75.0, 52.5, 90), "C16": (79.0, 52.5, 90)})
+POS.update({"J%d" % (5 + b): (X0 + PX * (b - 1), B.YT, 180) for b in range(1, 5)})        # bornas donde las tiene la LED8 rev A
 NETCLASS = B.NETCLASS
 NETCLASS = {"Potencia": NETCLASS["Potencia"], "Media": (0.8, 0.2, ["V24", "V5"] + ["Q%d" % k for k in range(1, NSAL + 1)]), "Bus": NETCLASS["Bus"]}
 PRE = []
 SIN_COBRE = B.SIN_COBRE
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
-    ("AP ELECTRIC INDUSTRIAL  AP RACK LED8  rev A", 110.0, 36.0, 1.3, "F"),
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
-    ("I1 I2 I3 I4 I5 I6 I7 I8 COM", 6.0, 2.0, 0.8, "F"),
-    ("L1 L2  L3 L4  L5 L6  L7 L8  PWM 1 kHz", 36.0, 12.0, 0.8, "F"),
-    ("ENTRA", 146.0, 90.5, 0.8, "F"), ("SIGUE", 160.0, 90.5, 0.8, "F"),
-    ("MODULO 8 4 2 1", 148.0, 63.5, 0.8, "F"), ("RUN FALLA COM CABEZA", 158.0, 73.2, 0.8, "F"),
+    ("AP ELECTRIC INDUSTRIAL  AP RACK LED8  rev A", 138.0, 36.0, 1.3, "F"),
     ("AP ELECTRIC AP RACK LED8 rev A - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
 ]
 FLAGS = B.FLAGS

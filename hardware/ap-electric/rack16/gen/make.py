@@ -1,4 +1,4 @@
-"""AP Electric Industrial · AP Rack 16 rev A (CONCEPTO): 16 salidas de estado sólido protegidas, 8 entradas, enlace AP LINK en cadena.
+"""AP Electric Industrial · AP Rack 16 rev B (CONCEPTO): 16 salidas de estado sólido protegidas, 8 entradas, enlace AP LINK en cadena.
 
 Una placa de CC (12-30 V) para tablero. Sin red de CA: las cargas de red se mandan con contactor o relevador de riel DIN certificado.
 
@@ -55,8 +55,8 @@ C_ = [
     # --- entrada de potencia ---
     ("J1", "VIN 12-30V", conectores.SYM[2], conectores.VH2, {"1": "VIN_RAW", "2": "GND"},
      "Alimentación 12-30 V CC: 1 = +, 2 = 0 V. JST VH, hasta 10 A por pata"),
-    ("F1", "MINI 3A", "Device:Fuse", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", {"1": "VIN_RAW", "2": "V24"},
-     "Fusible mini de auto (ATM) de 3 A en esta revisión: el +V de la placa va en pistas de 0.8 mm (sin medir); se cambia sin soldar"),
+    ("F1", "MINI 7.5A", "Device:Fuse", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", {"1": "VIN_RAW", "2": "V24"},
+     "Fusible mini de auto (ATM) de 7.5 A: el +V va en un plano de 18 mm (calculado, sin medir) y el conector VH es de 10 A por pata; se cambia sin soldar"),
     ("D1", "SMBJ33A", "Device:D_TVS", SMB, {"1": "V24", "2": "GND"}, "Supresor de picos; con la polaridad invertida conduce y abre el fusible"),
     ("C1", "10uF 50V", C, C12, {"1": "V24", "2": "GND"}, "Reserva de entrada"),
     ("C2", "10uF 50V", C, C12, {"1": "V24", "2": "GND"}, "Reserva de entrada"),
@@ -183,17 +183,23 @@ for k in range(1, NSAL + 1):
     ]
 for b in range(1, 9):
     C_.append(("J%d" % (5 + b), "KF128-5.08-3P", "Connector:Screw_Terminal_01x03", KF3,
-               {"1": "Q%d" % (2 * b - 1), "2": "V24", "3": "Q%d" % (2 * b)},
-               "Salidas %d y %d: 1 = salida %d, 2 = +V, 3 = salida %d. La carga va entre +V y la salida" % (2 * b - 1, 2 * b, 2 * b - 1, 2 * b)))
+               {"1": "Q%d" % (2 * b), "2": "V24", "3": "Q%d" % (2 * b - 1)},
+               "Salidas %d y %d: 1 = salida %d, 2 = +V, 3 = salida %d. La carga va entre +V y la salida" % (2 * b - 1, 2 * b, 2 * b, 2 * b - 1)))
 TPS = [("TP1", "V24", "+V"), ("TP2", "V5", "5V"), ("TP3", "3V3", "3V3"), ("TP4", "GND", "GND"), ("TP5", "SDA", "SDA"),
        ("TP6", "SCL", "SCL"), ("TP7", "RSA", "A"), ("TP8", "RSB", "B"), ("TP9", "SENSE_I", "SI"), ("TP10", "SENSE_O", "SO")]
 for ref, red, txt in TPS:
     C_.append((ref, "TP " + txt, "Connector:TestPoint", TP, {"1": red}, "Punto de prueba %s" % txt))
 
+# lo que heredan los demás módulos Rack: igual, pero con el fusible de 3 A que corresponde a sus pistas de +V de 0.8 mm
+C_BASE = [c if c[0] != "F1" else (c[0], "MINI 3A") + c[2:5] + ("Fusible mini de auto (ATM) de 3 A en esta revisión: el +V de la placa va en pistas de 0.8 mm (sin medir); se cambia sin soldar",) for c in C_]
+C_BASE = [c if not (c[0] in ["J%d" % j for j in range(6, 14)]) else c[:4] + ({"1": c[4]["3"], "2": "V24", "3": c[4]["1"]},
+          "Salidas %d y %d: 1 = salida %d, 2 = +V, 3 = salida %d. La carga va entre +V y la salida" % ((2 * int(c[0][1:]) - 11, 2 * int(c[0][1:]) - 10) * 2)) for c in C_BASE]   # bornas como en la rev A
+
 W, H = 176.0, 100.0
 RADIO_ESQUINA = 2.0
 HOLES = [(3.5, 3.5), (172.5, 3.5), (3.5, 96.5), (172.5, 96.5)]
 PX = 17.2                                                # separación de los bloques de salida
+XB = 44.0                                                # rev B: pata 1 del primer bloque de salidas (cada borna queda sobre sus dos transistores)
 X0 = 36.0                                                # pata 1 del primer bloque
 YT = 6.4                                                 # patas de las bornas de salida (arriba)
 YTR = 15.0                                               # tronco de +V debajo de las bornas
@@ -241,7 +247,7 @@ for k in range(1, NSAL + 1):
     POS.update({"Q%d" % k: (xc, 31.5, 90), "DQ%d" % k: (xc - 1.9, 21.5, 270), "RD%d" % k: (xc, 39.0, 90),
                 "RL%d" % k: (xc + 2.3, 20.5, 90), "DL%d" % k: (xc + 2.3, 24.0, 90)})
 for b in range(1, 9):
-    POS["J%d" % (5 + b)] = (X0 + PX * (b - 1), YT, 180)
+    POS["J%d" % (5 + b)] = (XB + PX * (b - 1), YT, 180)
 _tpx = [124.0, 129.0, 134.0, 139.0, 144.0, 149.0, 132.0, 137.0, 142.0, 147.0]
 for i, (ref, red, txt) in enumerate(TPS):
     POS[ref] = (_tpx[i], 98.0 if i < 6 else 52.0, 0)
@@ -249,20 +255,44 @@ for i, (ref, red, txt) in enumerate(TPS):
 NETCLASS = {"Potencia": (1.5, 0.3, ["VIN_RAW"]),
             "Media": (0.8, 0.2, ["V24", "V5"] + ["Q%d" % k for k in range(1, NSAL + 1)]),
             "Bus": (0.25, 0.2, ["RSA", "RSB"])}
-PRE = []
+# --- rev B: cobre para la corriente y el calor (calculado, sin medir) ---
+# +V: plano por abajo desde el fusible hasta la última borna. Salida: pista de 2 mm por arriba. Cada transistor: isla de su drenador en las dos
+# caras unida con 20 vías; la isla de abajo queda plana y sin patas para apoyar el disipador (accesorios.py, base_disipador).
+PRE = [("V24", 2.0, [(26.9, 20.0), (26.9, 28.9), (7.85, 28.9), (7.85, 26.0)]),
+       ("V24", 1.0, [(26.9, 28.9), (30.2, 32.0), (30.2, 58.0), (55.3, 58.0), (55.3, 81.47), (57.0, 81.47)])]          # +V hacia las fuentes de 5 y 3.3 V
+PREVIAS = []
+POWER_ZONES = [("V24", [(24.6, 3.6), (169.9, 3.6), (169.9, 21.9), (24.6, 21.9)], "B")] + \
+              [("VIN_RAW", [(9.0, 7.0), (13.0, 7.0), (19.0, 13.5), (19.0, 21.8), (15.0, 21.8), (15.0, 15.5), (9.0, 11.0)], c) for c in "FB"]
+# 0 V: regreso de la corriente de los 16 transistores. Franja por abajo sin pistas (y 37-43) hasta el lado izquierdo, y de ahí al conector.
+RETORNO = [[(1.0, 28.0), (31.6, 28.0), (31.6, 37.2), (171.0, 37.2), (171.0, 43.0), (1.0, 43.0)]]
+PRE += [("GND", 3.0, [(14.96, 9.0), (21.8, 12.5), (21.8, 25.5)], c) for c in "FB"]
+# Lo que el ruteador dejó pendiente en esta ruta: dos uniones con el buscador propio y un tramo a 2.6 µm de la holgura
+RUTAS_AUTO = [("IN3", (51.457, 44.86, None), (36.0, 54.9, "B")), ("G14", (145.6, 41.2, "F"), (153.74, 48.475, "F"))]
+ANCHOS = [("PA", 106.379, 62.058, 0.24), ("V24", 17.6, 28.9, 0), ("V24", 18.5, 28.0, 0)]
+PRE += [("IN3", 0.25, [(37.1375, 54.975), (36.0, 54.9)]), ("V24", 0.8, [(18.5, 27.475), (18.5, 28.9)])]
+PREVIAS += [("IN3", 36.0, 54.9)]
+KEEPOUT_NETS = ["V24", "VIN_RAW"] + ["Q%d" % k for k in range(1, NSAL + 1)]
+for k in range(1, NSAL + 1):
+    xc, q = XOUT[k], "Q%d" % k
+    xj = XB + PX * ((k - 1) // 2) - (10.16 if k % 2 else 0.0)
+    PRE += [(q, 2.0, [(xj, YT), (xj, 10.0), (xc + 0.4, 13.0), (xc + 0.4, 27.5)]), (q, 0.6, [(xc + 0.4, 24.78), (xc + 2.3, 24.78)]),
+            ("V24", 1.8, [(xc - 1.9, 19.5), (xc - 1.9, 16.2)]), ("V24", 0.3, [(xc + 2.3, 21.32), (xc + 3.6, 21.32)])]
+    PRE += [("GND", 1.4, [(xc + 2.3, 34.65), (xc + 2.3, 38.8)]), ("G%d" % k, 0.25, [(xc - 2.3, 34.65), (xc - 2.3, 41.2)])]
+    PREVIAS += [("GND", xc + d, y) for d in (1.9, 2.7) for y in (37.7, 38.5, 39.3)]
+    PREVIAS += [("V24", xc + 3.6, 21.32)] + [("V24", xc - 1.9 + d, y) for d in (-0.45, 0.45) for y in (15.8, 16.7)]
+    PREVIAS += [(q, round(xc + 1.1 * i, 3), y) for i in range(-2, 3) for y in (26.4, 30.2, 31.3, 32.4)]
+    POWER_ZONES += [(q, [(xc - 4.0, 22.2), (xc + 1.4, 22.2), (xc + 1.4, 25.6), (xc + 4.0, 25.6), (xc + 4.0, 33.3), (xc + 0.9, 33.3), (xc + 0.9, 35.8), (xc - 0.9, 35.8), (xc - 0.9, 33.3), (xc - 4.0, 33.3)]),
+                    (q, [(xc - 4.0, 22.6), (xc + 4.0, 22.6), (xc + 4.0, 37.0), (xc - 4.0, 37.0)], "B")]
 SIN_COBRE = [[(163.0, 56.0), (175.7, 56.0), (175.7, 99.7), (163.0, 99.7)]]       # antena del ESP32
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
-    ("AP ELECTRIC INDUSTRIAL  AP RACK 16  rev A", 72.0, 52.0, 1.3, "F"),
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
-    ("I1 I2 I3 I4 I5 I6 I7 I8 COM", 6.0, 2.0, 0.8, "F"),
-    ("ENTRA", 146.0, 90.5, 0.8, "F"), ("SIGUE", 160.0, 90.5, 0.8, "F"),
-    ("MODULO 8 4 2 1", 148.0, 63.5, 0.8, "F"), ("RUN FALLA COM CABEZA", 158.0, 73.2, 0.8, "F"),
-    ("AP ELECTRIC AP RACK 16 rev A - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. Red solo con contactor. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
+    ("AP ELECTRIC INDUSTRIAL  AP RACK 16  rev B", 125.0, 56.8, 1.3, "F"),
+    ("AP ELECTRIC AP RACK 16 rev B - CONCEPTO. 12-30 V CC. Carga entre +V y la salida. Red solo con contactor. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
 ]
 FLAGS = [("GND", 96.52, 20.32), ("VIN_RAW", 20.32, 20.32), ("V24", 35.56, 20.32), ("V5", 50.8, 20.32), ("3V3", 66.04, 20.32), ("COMI", 81.28, 20.32)]
-NOTES = [(150.0, 15.0, "AP Electric Industrial · AP Rack 16 rev A (CONCEPTO): 16 x NCV8406A, 4 x 74HCT125, 4 x TCA9554 (0x20-0x23),\n"
+NOTES = [(150.0, 15.0, "AP Electric Industrial · AP Rack 16 rev B (CONCEPTO): 16 x NCV8406A, 4 x 74HCT125, 4 x TCA9554 (0x20-0x23),\n"
                        "8 entradas de 12-30 V LTV-217, SP3485 + 2 x JST XH4 (AP LINK, cadena con SENSE), ESP32-C3. Sin red de CA.")]
-TITLE = "AP Electric Industrial · AP Rack 16 rev A - 16 salidas protegidas, 8 entradas, AP LINK (CONCEPTO)"
+TITLE = "AP Electric Industrial · AP Rack 16 rev B - 16 salidas protegidas, 8 entradas, AP LINK (CONCEPTO)"
 SUBTITLES = ["Placa de 2 capas, 2 oz (JLCPCB)", "Estado: concepto. Límites del producto por determinar por ensayo"]
 COMPANY = "PCB 176 x 100 mm, 2 capas, 2 oz"
 COSTURA = 5.0

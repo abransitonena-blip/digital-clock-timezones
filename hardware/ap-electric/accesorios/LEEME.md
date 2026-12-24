@@ -64,6 +64,8 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-ACC-039 | `stl/caja_home_cerebro.stl` | Caja del CEREBRO de AP Home (42 x 56), solo baja tensión | PETG o ABS | 46.6 × 60.6 × 22.1 | plástico sin carga metálica ni de carbono: lleva la antena |
 | AP-ACC-040 | `stl/tapa_home_cerebro.stl` | Tapa del CEREBRO con tubos de luz, uña y agujero del botón (2 tornillos M3 x 20) | PETG o ABS | 46.6 × 60.6 × 15.8 | se imprime plana, con las columnas hacia arriba |
 | AP-ACC-041 | `stl/boton_home_cerebro.stl` | Botón suelto de la tapa del CEREBRO | PETG | 8.8 × 8.8 × 14.7 | se pone antes de cerrar la tapa |
+| AP-ACC-042 | `stl/tapa_rack_ventilada.stl` | Tapa ventilada para cualquier caja AP Rack: ranuras sobre relés y transistores | PETG o ABS | 192.4 × 106.4 × 2.4 | para RL4, Rack 16 y LED8; no usar donde caiga rebaba o agua |
+| AP-ACC-043 | `stl/caja_rack_disipador.stl` | Caja de la Rack 16 rev B con ventana en el piso para la barra de aluminio | PETG o ABS | 192.4 × 106.4 × 40.6 | con la placa y la barra AP-REF-008; la almohadilla térmica debe ser aislante |
 
 ## Modelos de referencia (`ref/`, solo visuales; .glb con color y .stl)
 
@@ -76,12 +78,7 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-REF-005 | `ref/ref_borne_2p.glb` | Borne enchufable de 2 polos, paso 5.08 (modelo visual) |
 | AP-REF-006 | `ref/ref_pila_cr2032.glb` | Pila CR2032 (modelo visual) |
 | AP-REF-007 | `ref/ref_cable_aplink.glb` | Cable AP LINK de 4 hilos con conectores JST XH (modelo visual) |
-
-## Cajas y placas: cómo se comprueba que coinciden
-
-`python3 ensamble.py` mete cada placa (con todas sus piezas) en su caja dentro de la computadora y revisa que entre por arriba, que los postes caigan en sus agujeros, que nada choque y que cada conector tenga su salida libre. Los agujeros y conectores se leen de KiCad (`placas.json`), no se copian a mano.
-
-> **Corrección:** las cajas `caja_rack` y `caja_plc` anteriores estaban **en espejo** (KiCad cuenta la Y hacia abajo) y usaban la misma caja para los seis módulos aunque sus bornas no están en el mismo sitio. **No usar los STL viejos.** Ahora cada módulo tiene la suya y la prueba falla si vuelve a pasar.
+| AP-REF-008 | `ref/ref_disipador_rack16.glb` | Disipador de la Rack 16 rev B: placa de 3 mm, barra de 1/4 de pulgada y almohadilla aislante (se maquina, no se imprime) |
 
 ## Lo que falta
 

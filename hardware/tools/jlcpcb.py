@@ -58,6 +58,8 @@ CONOCIDOS = {
     ("SRD-24VDC-SL-C", "Relay_SPDT_SANYOU_SRD_Series_Form_C"): ("C15840", "Extended"),   # Songle, 10 A 250 VCA
     # AP Electric 7R Tour / AP Home (verificadas en lcsc.com / jlcpcb.com por búsqueda, octubre 2026; ver ARQUITECTURA.md)
     ("G2RL-1A-E DC24", "Relay_SPST_Omron_G2RL-1A-E"): ("C231362", "Extended"),         # Omron, 16 A 250 VCA, bobina 24 V
+    ("G2RL-1-E DC24", "Relay_SPDT_Omron_G2RL-1-E"): ("C6048328", "Extended"),          # Omron, conmutado NA/NC, 16 A 24 VCC resistivo, bobina 24 V (lcsc.com, dic-2026; pocas existencias)
+    ("SMAJ33CA", "D_SMA"): ("C19077549", "Preferred Component"),                       # supresor bidireccional 33 V 400 W
     ("G2RL-1A-E-HA DC5", "Relay_SPST_Omron_G2RL-1A-E"): ("C1139035", "Extended"),      # Omron, 16 A, bobina 5 V
     ("HF46F-G/5-HS1", "Relay_SPST_Hongfa_HF46F-G"): ("C165255", "Extended"),          # Hongfa, 10 A 250 VCA, bobina 5 V (lcsc.com, dic-2026)
     ("HLK-2M05", "Converter_ACDC_Hi-Link_HLK-2Mxx_30x16"): ("C209909", "Extended"),   # Hi-Link 5 V 400 mA (lcsc.com, dic-2026)

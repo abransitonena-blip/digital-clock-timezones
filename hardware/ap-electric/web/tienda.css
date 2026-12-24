@@ -89,7 +89,7 @@ section.s { padding-block: clamp(44px, 6vw, 76px); scroll-margin-top: 80px; } se
 .migas { padding-block: 18px 4px; font-size: .95rem; } .migas a { display: inline-block; padding: 8px 0; }
 .ficha { display: grid; gap: 30px; padding-bottom: 50px; } .ficha > * { min-width: 0; }
 @media (min-width: 900px) { .ficha { grid-template-columns: 1.15fr 1fr; gap: 52px; } .ficha .fotos { position: sticky; top: 96px; align-self: start; } }
-.fotos > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); background: var(--foto); } .minis { display: flex; gap: 10px; margin-top: 10px; } .minis button { padding: 0; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: none; cursor: pointer; width: 92px; } .minis button[aria-pressed="true"] { border-color: var(--accent); } .minis img { aspect-ratio: 4 / 3; object-fit: cover; }
+.fotos > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); background: var(--foto); } .minis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .minis button { padding: 0; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: none; cursor: pointer; width: 92px; } .minis button[aria-pressed="true"] { border-color: var(--accent); } .minis img { aspect-ratio: 4 / 3; object-fit: cover; }
 .fotos figcaption { color: var(--muted); font-size: .88rem; margin-top: 10px; }
 .info { display: grid; gap: 18px; align-content: start; } .info h1 { font-size: clamp(2rem, 4vw, 2.8rem); } .info .lead { font-size: 1.15rem; } .info .precio { font-size: 1.4rem; }
 .comprar { display: flex; gap: 12px; flex-wrap: wrap; } .comprar .btn { flex: 1 1 200px; }
@@ -97,7 +97,7 @@ section.s { padding-block: clamp(44px, 6vw, 76px); scroll-margin-top: 80px; } se
 .nota { background: var(--aviso); color: var(--aviso-ink); border-radius: var(--r-s); padding: 14px 16px; font-size: .97rem; }
 .lista { list-style: none; padding: 0; display: grid; gap: 9px; } .lista li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; } .lista svg { width: 20px; height: 20px; margin-top: 3px; color: var(--accent); } .lista.no svg { color: var(--mal); }
 .bloque { display: grid; gap: 10px; } .bloque h2 { font: 600 1.12rem/1.3 var(--f-c); }
-table.datos { border-collapse: collapse; } table.datos th, table.datos td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-top: 1px solid var(--line); font-size: .97rem; } table.datos th { font-weight: 500; color: var(--muted); width: 42%; }
+.cadena { width: 100%; height: auto; margin-top: 14px; border-radius: 14px; border: 1px solid var(--line); } table.datos { border-collapse: collapse; } table.datos th, table.datos td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-top: 1px solid var(--line); font-size: .97rem; } table.datos th { font-weight: 500; color: var(--muted); width: 42%; }
 
 .pedido { display: grid; gap: 34px; padding-block: 14px 60px; } .pedido > * { min-width: 0; } @media (min-width: 940px) { .pedido { grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: start; } }
 .lin { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding-block: 18px; border-top: 1px solid var(--line); } .lin img { border-radius: var(--r-s); aspect-ratio: 1; object-fit: cover; background: var(--foto); } .lin .d { display: grid; gap: 8px; min-width: 0; } .lin a.n { color: var(--fg); font-weight: 600; font-size: 1.1rem; text-decoration: none; }

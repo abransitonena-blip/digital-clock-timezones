@@ -31,7 +31,7 @@ mm = pcbnew.FromMM
 
 def _defaults(S):
     for k, v in dict(HOLES=[], NETCLASS={}, POWER_ZONES=[], KEEPOUT_NETS=(), PRE=[], PREVIAS=[], VIAS=[],
-                     SIN_COBRE=[], RETORNO=[], SILK=[], FLAGS=[], NOTES=[], SUBTITLES=[], COMPANY="", PAPER="A3", DRU="",
+                     SIN_COBRE=[], RETORNO=[], SILK=[], LETREROS=False, FLAGS=[], NOTES=[], SUBTITLES=[], COMPANY="", PAPER="A3", DRU="",
                      RED_HV=None, DESCONECTAR=[], RADIO_ESQUINA=0.0, MODELOS={}, CAPAS=2, COSTURA=0.0, SIN_PISTAS=[], RUTEO_PROHIBIDO=[], SIN_RELLENO=[], ZONAS_FINALES=[], RUTAS_AUTO=[], SOLO_PLACA=[], RANURAS=[],
                      PLANOS=[("GND", "In1"), ("GND", "In2")]).items():
         if not hasattr(S, k):
@@ -379,6 +379,9 @@ def finish(S, b):
         if side == "B":
             t.SetMirrored(True)
         b.Add(t)
+    if S.LETREROS:
+        import letreros
+        letreros.poner(b, alto=S.H)
 
 
 def _clase_hv(S, b):
@@ -421,6 +424,14 @@ def main(S):
         if S.RUTAS_AUTO:                   # redes que el ruteador dejó sin unir: buscador de caminos propio (tools/ruta_auto.py)
             import ruta_auto
             ruta_auto.rutas(S, b, S.RUTAS_AUTO)
+        if S.RETORNO:
+            import ruta_auto
+            print("guías recortadas:", ruta_auto.recortar(b, {r[0] for r in S.PRE if r[1] <= 0.25}))
+        for red, x, y, w in getattr(S, "ANCHOS", ()):      # tramos que el ruteador dejó a milésimas de la holgura: (red, x, y, ancho; 0 = quitar el tramo que acaba ahí)
+            for t in list(b.GetTracks()):
+                if t.GetNetname() == "/" + red and t.GetClass() != "PCB_VIA" and t.HitTest(P(x, y)):
+                    if w: t.SetWidth(mm(w))
+                    elif not t.IsLocked() and min((e - P(x, y)).EuclideanNorm() for e in (t.GetStart(), t.GetEnd())) < mm(0.05): b.Remove(t)
         for z in S.ZONAS_FINALES:          # planos que el ruteador trató como pistas normales (p. ej. tierra aislada)
             add_zone(b, z[0], pcbnew.B_Cu if len(z) > 2 and z[2] == "B" else pcbnew.F_Cu, z[1], prio=5, clearance=0.3,
                      solid=False)                    # debajo de las zonas de potencia (prioridad 10)

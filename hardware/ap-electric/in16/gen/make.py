@@ -19,8 +19,8 @@ NS = uuid.UUID("2b7e4d19-6a3c-4f58-9e01-8c5d7a3b1f64")
 ROOT_UUID = "4a6c8e0b-2d4f-4a1c-9b3e-5d7f9a1c3e86"
 import re
 _quitar = re.compile(r"^(J(6|7|8|9|1[0-3])|U(6|7|8|1[0-3])|C(15|16|17|19|20|21|22)|Q\d+|DQ\d+|RD\d+|RL\d+|DL\d+|RA\d+|RC\d+|LI\d+|RS\d+|DI\d+|OK\d+|RQ\d+|J3|J4|J5)$")
-C_ = [c for c in B.C_ if not _quitar.match(c[0])]
-C_ = [c for c in C_ if not (c[0] == "TP10" or c[0] == "TP9")] + [c for c in B.C_ if c[0] in ("TP9", "TP10")]
+C_ = [c for c in B.C_BASE if not _quitar.match(c[0])]
+C_ = [c for c in C_ if not (c[0] == "TP10" or c[0] == "TP9")] + [c for c in B.C_BASE if c[0] in ("TP9", "TP10")]
 NENT = 16
 C_.append(B.tca("U6", ("GND", "GND", "3V3"), ["E%d" % k for k in range(1, 9)], "0x24: P0-P7 = entradas 1-8 (0 = activa)", int_net="INT"))
 C_.append(("C15", "100nF", B.C, B.C06, {"1": "3V3", "2": "GND"}, "Desacoplo U6"))
@@ -63,11 +63,9 @@ for k in range(1, 9):                                    # el panel de LED queda
 NETCLASS = {"Potencia": (1.5, 0.3, ["VIN_RAW"]), "Media": (0.8, 0.2, ["V24", "V5"]), "Bus": (0.25, 0.2, ["RSA", "RSB"])}
 PRE = []
 SIN_COBRE = B.SIN_COBRE
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
     ("AP ELECTRIC INDUSTRIAL  AP RACK IN16  rev A", 70.0, 56.5, 1.3, "F"),
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
-    ("ENTRA", 146.0, 90.5, 0.8, "F"), ("SIGUE", 160.0, 90.5, 0.8, "F"),
-    ("MODULO 8 4 2 1", 148.0, 63.5, 0.8, "F"), ("RUN FALLA COM CABEZA", 158.0, 73.2, 0.8, "F"),
     ("AP ELECTRIC AP RACK IN16 rev A - CONCEPTO. 16 entradas 12-30 V. SENSE/A/B: solo AP LINK, no AP BUS.", 88.0, 98.5, 0.8, "B"),
 ]
 FLAGS = B.FLAGS

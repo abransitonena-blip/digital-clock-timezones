@@ -1044,7 +1044,8 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
             <div class="tags"><span class="tag">16 salidas</span><span class="tag">8 entradas</span><span class="tag">12-30 V CC</span><span class="tag">AP LINK</span></div>
             <table class="spec">
               <tr><td>Salidas</td><td>NCV8406A (65 V; protección propia), diodo de bobina y LED por salida · límite por canal <span class="pd">PD</span></td></tr>
-              <tr><td>+V de la placa</td><td>Pistas de 0.8 mm en esta revisión: fusible de 3 A, sin medir</td></tr>
+              <tr><td>+V de la placa</td><td>Rev B: plano de 15 mm, regreso de 0 V de 5.5 mm y fusible de 7.5 A<span class="origen">[C]</span>, sin medir</td></tr>
+              <tr><td>Calor</td><td>20 vías por transistor y base de aluminio opcional: calculado, hace falta a partir de 1.5 A por salida<span class="origen">[C]</span></td></tr>
               <tr><td>Revisión de diseño</td><td>ERC 0 · DRC 0 · reglas de fabricación 0 · 230 piezas con código LCSC</td></tr>
             </table>
           </div>
@@ -1090,12 +1091,12 @@ footer .wrap { grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; } footer b { fon
           <figure><img src="img/rl4.jpg" alt="Render de la placa AP Rack RL4" loading="lazy" width="1200" height="617"></figure>
           <div class="cuerpo">
             <div class="fila"><h3>AP Rack RL4</h3><span class="estado dis">DISEÑO</span></div>
-            <p>4 relés Omron G2RL-1A-E de 24 V con contacto seco (común y normalmente abierto en un bloque de 2 polos por relé), manejados por las salidas protegidas de la cadena, más las 8 entradas de 12-30 V.</p>
+            <p>Rev B: 4 relés Omron G2RL-1-E de 24 V con contacto conmutado (NA, común y NC en un bloque de 3 polos por relé) y un supresor SMAJ33CA en cada contacto, más las 8 entradas de 12-30 V.</p>
             <div class="tags"><span class="tag">4 relés</span><span class="tag">8 entradas</span><span class="tag">24 V CC</span></div>
             <table class="spec">
               <tr><td>Alimentación</td><td>24 V CC (21.6 a 26.4 V por la bobina del relé)</td></tr>
               <tr><td>Contactos</td><td>16 A 250 VCA resistivo según la hoja del relé; <b>esta placa no está diseñada para red: solo cargas de hasta 30 V</b></td></tr>
-              <tr><td>Revisión de diseño</td><td>ERC 0 · DRC 0 · 162 piezas con código LCSC</td></tr>
+              <tr><td>Revisión de diseño</td><td>ERC 0 · DRC 0 · 170 piezas con código LCSC</td></tr>
             </table>
           </div>
         </article>

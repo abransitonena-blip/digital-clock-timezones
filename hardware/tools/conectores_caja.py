@@ -39,6 +39,11 @@ for carpeta, proy in PLACAS.items():
                 for a in f.Pads():
                     c = a.GetBoundingBox(); cx += [mm(c.GetX()), mm(c.GetRight())]; cy += [mm(c.GetY()), mm(c.GetBottom())]
             e = {"ref": r, "valor": f.GetValue(), "huella": huella, "pos": pos, "caja": [round(v, 2) for v in (min(cx) - x0, min(cy) - y0, max(cx) - x0, max(cy) - y0)]}
+            if r.startswith("J"):   # qué señal lleva cada pata: de aquí salen los letreros de la caja
+                vis = {}
+                for a in f.Pads():
+                    if a.GetNumber() and a.GetNumber() not in vis and a.GetNetname(): vis[a.GetNumber()] = [round(mm(a.GetPosition().x) - x0, 2), a.GetNetname().lstrip("/")]
+                if huella.startswith(("TerminalBlock", "JST")): e["patas"] = list(vis.values())
             p["conectores" if r.startswith("J") else "botones" if r.startswith("SW") else "leds"].append(e)
     sal[carpeta] = p
 with open(os.path.join(RAIZ, "accesorios", "placas.json"), "w", encoding="utf-8") as fh:

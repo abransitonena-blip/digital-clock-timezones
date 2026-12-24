@@ -1,4 +1,4 @@
-# AP Rack 16 rev A (CONCEPTO)
+# AP Rack 16 rev B (CONCEPTO)
 
 ![render](vistas/AP_RACK16_render_perspectiva.png)
 
@@ -28,7 +28,7 @@ Se conectan con un cable 1 a 1 de SIGUE (módulo 1) a ENTRA (módulo 2). El mód
 
 | Bloque | Piezas |
 |---|---|
-| Potencia | J1 JST VH (hasta 10 A por pata), F1 portafusible mini de auto (de fábrica **3 A**), D1 SMBJ33A, LMR16006 a 5 V, AP63203 a 3.3 V (como el 7R Tour) |
+| Potencia | J1 JST VH (hasta 10 A por pata), F1 portafusible mini de auto (de fábrica **7.5 A**), D1 SMBJ33A, LMR16006 a 5 V, AP63203 a 3.3 V (como el 7R Tour) |
 | Salidas | 16 × NCV8406A, 16 × SS14, 4 × 74HCT125 (compuertas a 5 V), 2 × TCA9554 (0x20, 0x21), pull-down de 10 kΩ en cada compuerta (salidas apagadas al arrancar) |
 | Entradas | 8 × LTV-217, TCA9554 (0x22, con interrupción) |
 | Panel | TCA9554 (0x23) con 8 LED |
@@ -37,9 +37,19 @@ Se conectan con un cable 1 a 1 de SIGUE (módulo 1) a ENTRA (módulo 2). El mód
 
 45 tipos de pieza, 230 piezas, **todas con código LCSC verificado** (`tools/jlcpcb.py`). Pedido completo: ~42 USD de cargo por 14 tipos Extended; económico (`_solo_SMD`): ~30 USD y 15 piezas de patas a mano.
 
-## Límites conocidos de esta revisión (rev A)
+## Qué cambió en la rev B
 
-1. **El +V va en pistas de 0.8 mm** (el ruteador no recibió un tronco de 3 mm): por eso el fusible de fábrica es de **3 A** y no de 10 A. La corriente total y por salida **se mide**; el objetivo de diseño de 2 A por salida y 10 A totales exige un tronco de +V ancho en la rev B.
+- **+V en un plano** de 15.0 mm en su punto más angosto (antes, pistas de 0.8 mm). Fusible de 7.5 A; el conector de entrada es de 10 A por pata.
+- **Regreso de 0 V en una franja continua** de 5.5 mm o más bajo los 16 transistores, con 6 vías cada uno: la corriente ya no vuelve rodeando pistas de señal.
+- **Camino para el calor:** cada transistor tiene una isla de cobre en las dos caras, unida con 20 vías. La cara de abajo queda sin patas para apoyar una barra de aluminio.
+- **Salidas sin cruces:** cada borna quedó sobre sus dos transistores. **La pata 1 y la 3 cambiaron de lugar respecto a la rev A**: vista por arriba, ahora se lee Q1 · +V · Q2.
+- Letreros de cada borne junto a su conector. Lo comprueba `tools/revisar_calor_rack16.py`.
+
+El disipador, las cuentas y cuándo hace falta: [COMO_SE_CONECTA.md](../COMO_SE_CONECTA.md).
+
+## Límites conocidos de esta revisión (rev B)
+
+1. La corriente por salida y total **se calculó, no se midió**.
 2. AP LINK **sin aislar** (comparte 0 V por el cable) y sin protección ESD en SENSE; no conectar un cable de AP BUS.
 3. Los pines de las patas del SP3485, de las TCA9554 y del ESP32 se revisaron contra el programa (`tools/revisar_pines.py`), pero **ningún dato eléctrico se midió**: umbrales de entrada, caída de las salidas, tiempos del enlace.
 4. Falta revisar a mano en JLCPCB la orientación de las piezas polarizadas.

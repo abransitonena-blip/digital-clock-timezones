@@ -6,7 +6,8 @@
   4. frente a cada conector del borde hay salida libre (si la caja estuviera en espejo, falla aquí);
   5. la pieza más alta cabe bajo la tapa;
   6. la placa puede entrar a la caja por arriba;
-  7. cuánto queda libre en las cajas de registro (AP Home POTENCIA MINI).
+  7. disipador de la Rack 16: la barra pasa por el piso sin tocar plástico, queda bajo las 16 islas de cobre y ninguna pata la alcanza;
+  8. cuánto queda libre en las cajas de registro (AP Home POTENCIA MINI).
 Es geometría del diseño: no sustituye imprimir y montar con las piezas en la mano.     python3 ensamble.py"""
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -22,6 +23,8 @@ MONTAJES = {
     "rack16": ("AP_RACK16", "caja_rack", "tapa_caja_rack", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     **{k: (g, "caja_" + k, "tapa_caja_rack", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT) for k, g in
        (("in16", "AP_IN16"), ("ai8", "AP_AI8"), ("led8", "AP_LED8"), ("rl4", "AP_RL4"), ("ao4", "AP_RACKAO4"))},
+    "rl4+ventilada": ("AP_RL4", "caja_rl4", "tapa_rack_ventilada", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
+    "rack16+disipador": ("AP_RACK16", "caja_rack_disipador", "tapa_rack_ventilada", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "home_potencia_mini": ("AP_HOME_POT_MINI", "caja_home_mini", "tapa_home_mini", A.MINI_Z0, A.MINI_ALTO),
     "home_cerebro": ("AP_HOME_CEREBRO", "caja_home_cerebro", "tapa_home_cerebro", A.CER_Z0, A.CER_ALTO),
 }
@@ -53,8 +56,20 @@ def placa(carpeta, glb, z0):
     return esc, m, np.vstack([pts, v])
 
 
+def revisar_disipador(c, pts, z0):
+    """Barra y almohadilla contra la caja y la placa. pts: nube de puntos de la placa."""
+    mal = []; D = A.disipador(); caja = A.M(A.manifold_malla(c)); x0, x1, y0, y1 = A.DIS_BARRA; bajo = z0 - A.GRUESO_PLACA
+    for n, m in D.items():
+        if (caja ^ m).volume() > 0.5: mal.append("el disipador (%s) choca con la caja" % n)
+    en = pts[(pts[:, 0] > x0 - 1) & (pts[:, 0] < x1 + 1) & (pts[:, 1] > y0 - 1) & (pts[:, 1] < y1 + 1)]
+    if (en[:, 2] < bajo - 0.15).any(): mal.append("hay patas o piezas por debajo de la placa encima de la barra: harían corto con el aluminio")
+    faltan = [q for q in range(16) if not x0 <= 36.1 + 17.2 * (q // 2) + 8.6 * (q % 2) <= x1]
+    if faltan: mal.append("transistores fuera de la barra: %s" % faltan)
+    return mal
+
+
 def revisar(carpeta):
-    glb, caja, tapa, z0, alto = MONTAJES[carpeta]; P = A.PLACAS[carpeta]; W, H = P["ancho"], P["alto"]; mal = []
+    glb, caja, tapa, z0, alto = MONTAJES[carpeta]; pedido, carpeta = carpeta, carpeta.split("+")[0]; P = A.PLACAS[carpeta]; W, H = P["ancho"], P["alto"]; mal = []
     c, t = A.a_trimesh(F[caja]()), tapa_montada(carpeta, tapa, alto)
     esc, m, pts = placa(carpeta, glb, z0)
     alta = float(m.bounds[1][2])
@@ -72,6 +87,7 @@ def revisar(carpeta):
     # la placa entra por arriba, en línea recta, sin chocar con nada (con todo y las piezas que asoman del borde)
     s = pts[::9]
     if any(c.contains(s + [0, 0, k]).any() for k in np.linspace(0.3, alto - z0 + 2.0, 14)): mal.append("la placa no puede entrar por arriba")
+    if pedido.endswith("+disipador"): mal += revisar_disipador(c, pts, z0)
     # caja contra tapa
     if (F[caja]() ^ A.M(A.manifold_malla(t))).volume() > 1.0: mal.append("la tapa se encima con la caja")
     # salida de los conectores del borde
@@ -87,7 +103,7 @@ def revisar(carpeta):
         s = np.vstack([np.array(o) + np.array(d) * k for k in np.arange(0.2, 14, 0.4)])
         if c.contains(s).any() or t.contains(s).any(): mal.append("%s (%s): el plástico tapa la salida" % (v["ref"], v["valor"]))
         else: libres += 1
-    return mal, {"placa": carpeta, "caja": caja, "conectores_libres": libres, "alto_placa_mm": round(alta - z0, 1), "libre_bajo_tapa_mm": round(alto - alta, 1),
+    return mal, {"placa": pedido, "caja": caja, "conectores_libres": libres, "alto_placa_mm": round(alta - z0, 1), "libre_bajo_tapa_mm": round(alto - alta, 1),
                  "exterior_mm": [round(float(a), 1) for a in trimesh.util.concatenate([c, t]).extents]}, (esc, c, t)
 
 

@@ -23,7 +23,7 @@ KF2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_
 _quitar = {"U6", "U7", "C15", "C16", "U10", "U11", "U12", "U13", "C19", "C20", "C21", "C22"} | {"J%d" % k for k in range(6, 14)}
 for _p in ("Q", "DQ", "RD", "RL", "DL"):
     _quitar |= {"%s%d" % (_p, k) for k in range(1, 17)}
-C_ = [c for c in B.C_ if c[0] not in _quitar]
+C_ = [c for c in B.C_BASE if c[0] not in _quitar]
 C_.append(("U6", "PCA9685PW", "Driver_LED:PCA9685PW", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm",
            {"1": "3V3", "2": "GND", "3": "GND", "4": "GND", "5": "GND", "6": "PW1", "7": "PW2", "8": "PW3", "9": "PW4",
             "10": None, "11": None, "12": None, "13": None, "14": "GND", "15": None, "16": None, "17": None, "18": None,
@@ -72,13 +72,10 @@ for k in range(1, NCH + 1):
 NETCLASS = {"Potencia": B.NETCLASS["Potencia"], "Media": (0.6, 0.2, ["V24", "V5"]), "Bus": B.NETCLASS["Bus"]}
 PRE = []
 SIN_COBRE = B.SIN_COBRE
+LETREROS = True                                       # los de los bornes salen del circuito (tools/letreros.py)
 SILK = [
     ("AP ELECTRIC INDUSTRIAL  AP RACK AO4  rev A", 110.0, 14.0, 1.3, "F"),
     *[("0-10V %d" % k, 40.0 + 22.0 * (k - 1) + 5.0, 12.0, 0.8, "F") for k in range(1, NCH + 1)],
-    ("+V  0V", 66.0, 1.6, 0.8, "F"),
-    ("I1 I2 I3 I4 I5 I6 I7 I8 COM", 6.0, 2.0, 0.8, "F"),
-    ("ENTRA", 146.0, 90.5, 0.8, "F"), ("SIGUE", 160.0, 90.5, 0.8, "F"),
-    ("MODULO 8 4 2 1", 148.0, 63.5, 0.8, "F"), ("RUN FALLA COM CABEZA", 158.0, 73.2, 0.8, "F"),
     ("AP ELECTRIC AP RACK AO4 rev A - CONCEPTO. 12-30 V CC (15 V o mas para llegar a 10 V). Salidas no aisladas. SENSE/A/B: solo AP LINK.", 88.0, 98.5, 0.8, "B"),
 ]
 FLAGS = [f for f in B.FLAGS if f[0] != "COMI"] if False else B.FLAGS

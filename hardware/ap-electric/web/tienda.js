@@ -56,10 +56,15 @@
     m.addEventListener("click", function () { pon(+i.value - 1); }); s.addEventListener("click", function () { pon(+i.value + 1); }); i.addEventListener("change", function () { pon(+i.value); }); mete(d, m, i, s); d.valor = function () { return Math.max(1, Math.min(999, Math.floor(+i.value) || 1)); }; return d;
   }
   function bloque(t, xs, no) { if (!xs || !xs.length) return null; var u = el("ul", null, "lista" + (no ? " no" : "")); xs.forEach(function (x) { u.appendChild(mete(el("li"), ico(no ? "i-no" : "i-si"), el("span", x))); }); return mete(el("div", null, "bloque"), el("h2", t), u); }
+  function filas(xs) { var tb = el("table", null, "datos"); xs.forEach(function (x) { var th = el("th", x[0]); th.scope = "row"; tb.appendChild(mete(el("tr"), th, el("td", x[1]))); }); return tb; }
+  function conecta(p) {
+    if (!p.con) return null; var im = el("img", null, "cadena"); im.src = "img/cadena.svg"; im.loading = "lazy"; im.width = 1200; im.height = 600; im.alt = "Tres módulos en cadena: cada uno recibe 24 V de la fuente y el cable AP LINK va de SIGUE a ENTRA del siguiente";
+    return mete(el("div", null, "bloque"), el("h2", "Cómo se conecta"), filas(p.con), im);
+  }
   function pintaFicha(p) {
     var f = $("ficha"); f.textContent = "";
     var fig = el("figure", null, "fotos"), gr = foto(p, 0, p.nombre), inf = el("div", null, "info"), h = el("h1", p.nombre); h.tabIndex = -1; fig.appendChild(gr);
-    if (p.fotos && p.fotos.length > 1) { var ms = el("div", null, "minis"); p.fotos.forEach(function (n, i) { var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", String(!i)); b.setAttribute("aria-label", i ? "Ver por dentro" : "Ver cerrado"); b.appendChild(foto(p, i)); b.addEventListener("click", function () { gr.src = "img/tienda/" + n + ".jpg"; Array.prototype.forEach.call(ms.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); ms.appendChild(b); }); fig.appendChild(ms); }
+    if (p.fotos && p.fotos.length > 1) { var ms = el("div", null, "minis"); p.fotos.forEach(function (n, i) { var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", String(!i)); b.setAttribute("aria-label", /_abierto$/.test(n) ? "Ver por dentro" : /_atras$/.test(n) ? "Ver por detrás" : /_disipador$/.test(n) ? "Ver con disipador" : "Ver cerrado"); b.appendChild(foto(p, i)); b.addEventListener("click", function () { gr.src = "img/tienda/" + n + ".jpg"; Array.prototype.forEach.call(ms.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); ms.appendChild(b); }); fig.appendChild(ms); }
     fig.appendChild(el("figcaption", "Render del diseño; el producto final puede cambiar."));
     mete(inf, sello(p), h, el("p", p.corto, "lead"), textoPrecio(p));
     if (p.refPrecio && !precio(p)) inf.appendChild(el("p", p.refPrecio, "gris"));
@@ -67,7 +72,8 @@
     if (vivos[p.id] && typeof vivos[p.id].nota === "string" && vivos[p.id].nota) inf.appendChild(el("p", vivos[p.id].nota, "gris"));
     if (!p.servicio && estado(p) === "preventa") inf.appendChild(el("p", p.red ? "Todavía no se fabrica ni está certificado. Como se conecta a 127 V, no saldrá a la venta sin sus pruebas de seguridad." : "Todavía no se fabrica ni se ha medido. Al apartarlo no pagas nada; te avisamos cuando pase sus pruebas.", "nota"));
     mete(inf, el("p", p.texto), bloque("Sirve para", p.sirve), bloque("Incluye", p.incluye), bloque("Qué necesitas", p.necesitas), bloque("No es para", p.no, true));
-    var det = el("details", null, "plega"), tb = el("table", null, "datos"); p.datos.forEach(function (x) { var th = el("th", x[0]); th.scope = "row"; tb.appendChild(mete(el("tr"), th, el("td", x[1]))); }); mete(det, el("summary", "Datos técnicos"), tb); inf.appendChild(det);
+    var con = conecta(p); if (con) inf.appendChild(con);
+    var det = el("details", null, "plega"); mete(det, el("summary", "Datos técnicos"), filas(p.datos)); inf.appendChild(det);
     if (p.tecnica) inf.appendChild(liga("ingenieria.html#" + p.tecnica, "Ver la ingeniería de esta línea"));
     mete(f, fig, inf); var v = $("van"); v.textContent = ""; p.van.map(por).forEach(function (x) { if (x) v.appendChild(tarjeta(x)); }); if (v.children.length === 1) v.firstChild.classList.add("sola");
   }

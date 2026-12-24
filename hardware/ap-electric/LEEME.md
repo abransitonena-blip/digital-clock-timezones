@@ -62,6 +62,7 @@ Las placas de LED de corriente constante son otra familia, **AP LED**, y no alim
 | [plcb/](plcb/LEEME.md) | **AP PLC C24 rev B**: la misma placa ya ruteada con medición de su tensión, reloj con pila y Modbus RTU; sin fabricar |
 | [home_cerebro/](home_cerebro/LEEME.md) · [home_potencia/](home_potencia/LEEME.md) · [home_potencia_mini/](home_potencia_mini/LEEME.md) | **AP Home en dos piezas**: cerebro de baja tensión y pieza de 127 V, normal (55 × 68 mm) o **Mini** (45 × 44 mm) |
 | [in16/](in16/LEEME.md) · [ai8/](ai8/LEEME.md) · [led8/](led8/LEEME.md) · [rl4/](rl4/LEEME.md) · [ao4/](ao4/LEEME.md) | **AP Rack IN16** (16 entradas de 12-30 V), **AP Rack AI8** (8 analógicas 0-10 V / 4-20 mA), **AP Rack LED8** (8 salidas con brillo PWM), **AP Rack RL4** (4 relés secos de 24 V) y **AP Rack AO4** (4 salidas 0-10 V): módulos de la cadena AP LINK |
+| [COMO_SE_CONECTA.md](COMO_SE_CONECTA.md) | Cómo se agregan etapas, qué es cada ventana de la caja, letreros y disipador |
 | `7r-tour/`, `home/` | Proyectos KiCad 9 (generadores en `gen/`):<br>• esquema;<br>• placa;<br>• `fabricacion/jlcpcb` con Gerbers, taladros, BOM y CPL |
 | `firmware/APControl/` | Programa AP Control 1.0 (ESP32-C3, Arduino-ESP32 3.1.1): núcleo portable `ap_control.h`, esclavo Modbus `modbus_esclavo.h`, PLC `logica.h`; pruebas en `firmware/pruebas/` |
 | `identidad/` | Isotipo, logotipos AP Electric y AP Electric Industrial, marca 7R Tour y etiquetas de producto: SVG vectorial, PNG y PDF. Sin sellos de certificación |
