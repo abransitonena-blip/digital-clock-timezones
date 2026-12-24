@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from datetime import date, datetime
 
-# Estados que usa la pagina (web/index.html), en orden de embudo.
+# Estados que usa la pagina (web/equipo.js), en orden de embudo.
 ESTADOS = [
     "Recibida",
     "En revisión",

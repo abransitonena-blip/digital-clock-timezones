@@ -8,7 +8,7 @@ Una placa solo está en una etapa si cumplió **todas** las anteriores. Las dos 
 |---|---|---|---|---|
 | 1 | **Diseño** | Esquema, placa y ficha (`LEEME.md`) | Los tres archivos existen y la placa está en `productos.json` | Diseño |
 | 2 | **Verificado por software** | `bash tools/verificar_todo.sh --kicad` | ERC 0, DRC 0, 0 uniones pendientes, pedido a JLCPCB sin errores, caja 3D sin choques | Computadora |
-| 3 | **Revisado por una persona** | Leer esquema y placa contra las hojas de datos; imprimir la placa a escala 1:1 y poner encima las piezas dudosas | Registro `revision` con la lista de lo que se miró | Alguien con experiencia que **no** la dibujó |
+| 3 | **Revisado por una persona** | Contestar la lista ([Home](REVISION_HOME.md)). Leer esquema y placa contra las hojas de datos; imprimir la placa a escala 1:1 y poner encima las piezas dudosas | Registro `revision` con la lista de lo que se miró | Alguien con experiencia que **no** la dibujó |
 | 4 | **Pedido y recibido** | Pedir 5 placas; revisar la orientación en la pantalla de JLCPCB; inspección al recibir | Registro `pedido` con fotos | Compras y taller |
 | 5 | **Probado en banco** | La guía de banco de esa placa, de menos a más riesgo | Registro `banco` con mediciones e instrumento, todas dentro de su meta | Taller. Con 127 V: persona competente |
 | 6 | **Piloto** | Pocas unidades en un lugar real, con permiso por escrito y retiro acordado | Registro `piloto` con horas de uso y fallas | Ventas y taller |

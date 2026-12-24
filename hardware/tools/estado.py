@@ -129,8 +129,9 @@ def main():
     regs = registros({p["carpeta"] for p in placas})
     ens = {x["placa"] for x in json.loads(leer(AP, "accesorios", "ensambles.json") or '{"ensambles":[]}')["ensambles"]}; ens = {k: True for k in ens}
     with ThreadPoolExecutor(4) as ex: f = list(ex.map(lambda p: evaluar(p, regs, ens, kicad), placas))
-    ruta = os.path.join(AP, "web", "index.html"); html = leer(ruta)
-    sal = {os.path.join(AP, "ESTADO.md"): md(f, kicad), os.path.join(AP, "estado.json"): json.dumps({"etapas": [n for _, n in ETAPAS], "placas": f}, ensure_ascii=False, indent=1) + "\n", ruta: web(f, html)}
+    ruta = os.path.join(AP, "web", "ingenieria.html"); html = leer(ruta)   # la tienda (index.html) solo lee estado.js
+    sal = {os.path.join(AP, "ESTADO.md"): md(f, kicad), os.path.join(AP, "estado.json"): json.dumps({"etapas": [n for _, n in ETAPAS], "placas": f}, ensure_ascii=False, indent=1) + "\n", ruta: web(f, html),
+           os.path.join(AP, "web", "estado.js"): "/* Lo escribe tools/estado.py: no editar. Etapa de cada placa; la tienda la usa para no dejar poner en venta lo que no ha pasado sus pruebas. */\nwindow.AP_ETAPAS = %s;\n" % json.dumps({x["carpeta"]: x["etapa"] for x in f})}
     if rev:
         viejos = [os.path.relpath(k, REPO) for k, v in sal.items() if leer(k) != v]
         if viejos: print("ESTADO DESACTUALIZADO (correr python3 tools/estado.py):", ", ".join(viejos)); sys.exit(1)

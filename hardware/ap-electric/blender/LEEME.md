@@ -68,3 +68,11 @@ Escenas: `banco_general`, `cable_union`, `plano_cenital`, `tablero_fuente`. La f
 Con `APPLC=1` la misma escena usa el **AP PLC C24** y su caja (`caja_plc.stl`): `APPLC=1 python render_rustico.py -- --salida blender/renders/rustico_plc --solo banco_general` (también `plano_cenital`, `caja_madera` y `detalle_cobre`); `foto_final.py` los copia como `web/img/rustico/plc_*.jpg`.
 
 `caja_madera` pone sobre la caja una tapa corrida de nogal con tornillos de latón y una placa de cobre: es una **idea de acabado**, sin plano de fabricación y sin evaluar (calor, humedad e inflamabilidad de la madera junto a la electrónica). `detalle_cobre` muestra cable de 19 hilos trenzados. `web/img/home_mini.jpg` sale de `kicad-cli pcb render` sobre `home_potencia_mini`.
+
+## Fotos del catálogo de la tienda
+
+`render_tienda.py` hace las fotos parejas de la tienda (mismo fondo, luz y ángulo), con la caja cerrada y abierta, y las guarda en `web/img/tienda/`:
+
+    /tmp/claude-0/bpyenv/bin/python blender/render_tienda.py --solo rl4,ao4 --muestras 32
+
+Tarda alrededor de un minuto por foto. `7r-tour.jpg` no sale de aquí: se arma con `web/img/7r_tour.jpg`. Son renders de diseño, no fotos de equipos reales.

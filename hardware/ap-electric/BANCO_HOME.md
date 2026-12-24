@@ -1,6 +1,6 @@
 # Banco de AP Home: Cerebro + Potencia Mini
 
-> **Procedimiento propuesto, sin ejecutar.** No existe ninguna placa física. Las metas son de diseño (hojas de datos y cálculo); no son mediciones. Primero va la etapa 3 de [PROCESO.md](PROCESO.md): que otra persona revise el esquema y la placa.
+> **Procedimiento propuesto, sin ejecutar.** No existe ninguna placa física. Las metas son de diseño (hojas de datos y cálculo); no son mediciones. Primero va la etapa 3 de [PROCESO.md](PROCESO.md): que otra persona revise el esquema y la placa con [REVISION_HOME.md](REVISION_HOME.md).
 
 **La idea clave:** la fuente de 127 V (PS1) se suelda **al final**. Así el cerebro, el cable, el relé y el programa se prueban completos con los 5 V del USB, sin nada peligroso conectado.
 

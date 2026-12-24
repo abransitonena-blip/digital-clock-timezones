@@ -1,6 +1,7 @@
 #!/bin/bash
-# Pruebas en navegador de la consola AP Base y de la web de la empresa. Requiere Node y Playwright (npm i -g playwright).
-set -e
-cd "$(dirname "$0")/../ap-electric/web/pruebas"
-NODE_PATH="$(npm root -g)" node prueba_web.cjs
-NODE_PATH="$(npm root -g)" node prueba_sitio.cjs
+# Pruebas en navegador de la tienda, la administración, la consola AP Base y la página de ingeniería (las tres a la vez).
+# Requiere Node y Playwright (npm i -g playwright).
+cd "$(dirname "$0")/../ap-electric/web/pruebas" || exit 1
+export NODE_PATH="$(npm root -g)"
+node prueba_tienda.cjs & a=$!; node prueba_web.cjs & b=$!; node prueba_sitio.cjs & c=$!
+r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; exit $r

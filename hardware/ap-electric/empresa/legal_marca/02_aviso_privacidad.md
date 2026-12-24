@@ -19,16 +19,21 @@
 
 ## 2. Qué datos recoge hoy la página (`web/index.html`)
 
+> Actualizado con la tienda (dic-2026). Se recoge menos que antes: ya no hay lista de interés ni campo de organización, pero ahora se pide **nombre y ciudad**.
+
 | Dato | Dónde | Observación |
 |---|---|---|
-| Tipo de solicitud, productos, segmento | Formulario `formSol` | No personal por sí solo |
-| **Organización** (opcional) | `sOrg` | Puede identificar a una persona física |
-| **Contacto (correo o teléfono)** | `sCon` | Dato personal |
-| **Caso** (texto libre, 600 caracteres) | `sMsg` | Riesgo de que la persona escriba datos de terceros o sensibles |
-| **Nombre** | Lista de interés: «El equipo ve tu nombre»; la página usa la cuenta de Claude del visitante (`window.claude.use("user")`) | La identidad la aporta la plataforma; el aviso debe decir qué ve AP y qué trata la plataforma |
-| Nota (200 caracteres) | `iNota` | Texto libre |
-| `localStorage` «apSolicitudes» | Navegador del visitante | Se queda en su equipo; mencionarlo |
+| Productos y cantidades | Carrito | No personal por sí solo |
+| **Nombre** | `pNombre` | Dato personal |
+| **Correo o teléfono** | `pContacto` | Dato personal |
+| **Ciudad** | `pCiudad` | Dato personal junto con lo anterior |
+| **Mensaje** (texto libre) | `pMsg` | Riesgo de que la persona escriba datos de terceros o sensibles |
+| Aceptación | `pAcepto` | Casilla de que es una preventa sin pago; **no** sustituye al aviso de privacidad |
+| Identificador de la cuenta de Claude | Ruta del pedido | Lo aporta la plataforma |
+| `localStorage` «apCarrito» | Navegador del visitante | Solo productos y cantidades; el contacto no se guarda ahí |
 | Google Fonts | `fonts.googleapis.com` | El navegador del visitante contacta a Google (IP); mencionarlo |
+
+El cliente puede borrar su pedido desde «Mis pedidos». La respuesta que guardó el equipo (`confirmaciones`) la borra el equipo.
 
 Los datos se guardan con la base de datos de la plataforma donde está publicada la página. Quién es el **encargado** (tercero que trata por cuenta del responsable), dónde están los servidores y si hay transferencia internacional: **por confirmar con abogado** y con los términos de la plataforma.
 
@@ -62,8 +67,7 @@ No se recogen: datos sensibles, de menores, financieros ni de salud (`[R]` del f
 **1. Quién es el responsable.** [NOMBRE COMPLETO O RAZÓN SOCIAL] («AP Electric»), con domicilio en [DOMICILIO], es responsable del tratamiento de tus datos personales. Contacto para temas de datos: [CORREO ARCO].
 
 **2. Qué datos pedimos.**
-- Nombre (cuando la plataforma nos lo muestra al registrar tu interés).
-- Nombre de tu organización (opcional).
+- Tu nombre y tu ciudad, tal como tú los escribas.
 - Correo electrónico o teléfono, tal como tú lo escribas.
 - Lo que cuentes en los cuadros de texto sobre tu máquina, instalación o caso.
 - Datos técnicos de tu solicitud: productos elegidos, segmento, alimentación y tipo de sensores o cargas.

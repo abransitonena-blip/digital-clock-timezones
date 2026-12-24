@@ -17,7 +17,7 @@ Archivos GLB (glTF binario, en metros) de las seis placas de la cadena AP Rack t
 | `AP_HOME_DOS_PIEZAS.glb`, `AP_PLC_EN_CAJA.glb` | Home y PLC dentro de su caja, con la tapa levantada |
 | `AP_CAJA_RACK.glb` | Caja, tapa y unión impresas en 3D ([accesorios](../../accesorios/LEEME.md), piezas AP-ACC-027 a 029) |
 
-Se ven con el visor de la web (`../index.html`, sección «Modelos 3D»), con Blender o con cualquier visor de glTF.
+Se ven con el visor de la web (`../ingenieria.html`, sección «Modelos 3D»), con Blender o con cualquier visor de glTF.
 
 Cómo se generan: `bash tools/exportar_modelos3d.sh` exporta los GLB con `kicad-cli` y `tools/colorear_glb.py` les pone color por tipo de pieza (KiCad los exporta sin material en las piezas). `tools/completar_glb.py` agrega las que KiCad omite: relés, fuente Hi-Link y RJ45 con su modelo propio; botón, conector de alimentación, USB-C y fusible con un cuerpo sencillo. Los colores son solo de apariencia.
 

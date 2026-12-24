@@ -30,21 +30,31 @@ Alternar salidas; ver bobinas, forzado manual y maniobras; ver entradas; configu
 - `TEST RELES` pide confirmación y exige que la unidad esté detenida.
 - No es una función de seguridad.
 
-## Web de la empresa (`web/index.html`)
-- **La placa**: qué es, qué hace, cómo funciona, qué se espera y qué no es.
-- **Catálogo vivo**: una lista de datos (`CATALOGO`) con estado real de cada fila (prototipo, diseño, concepto, en pausa, servicio). Agregar una fila la muestra y la hace solicitable.
-- **Solicitudes**: cotización, piloto, muestra, diseño a medida, soporte, interés o proveedor. Genera un **folio**, muestra una confirmación y el estado (Recibida, En revisión, Respondida, Piloto o muestra confirmados, En lista de espera, Cerrada, No viable). **Una solicitud no es una compra**: no cobra, no promete precio ni fecha.
-- **Panel del equipo**: quien puede editar la página ve las solicitudes y cambia su estado.
-- **Proveedores y marca**: el panel de trabajo que ya existía.
+## La web: tienda, administración e ingeniería
+
+| Página | Para quién | Qué hace |
+|---|---|---|
+| `web/index.html` | Clientes | Tienda: elegir por lo que se quiere controlar, buscar, ficha de producto, carrito, pedido **sin pago** con folio y «Mis pedidos» |
+| `web/equipo.html` | Quien administra | Responder pedidos, poner precio y disponibilidad, proveedores y nombres |
+| `web/ingenieria.html` | Técnicos | Cadena, panel, modelos 3D, acabados, materiales, límites y estado de cada placa |
+| `web/consola.html`, `web/panel.html` | Usuarios del equipo | Consola AP Base y pantalla del PLC |
+
+- **Agregar un producto:** una entrada en `web/catalogo.js` y sus fotos en `web/img/tienda/` (`python3 blender/render_tienda.py`).
+- **Precio y disponibilidad:** en `equipo.html`, sin tocar archivos. Sin precio, la tienda dice «Precio por definir».
+- **Candado:** «En venta» solo se habilita con la etapa que marca `ESTADO.md`: 7 (certificado) si toca 127 V, 6 (piloto terminado) en los demás. La tienda lo comprueba otra vez al mostrar.
+- **No cobra.** Para cobrar hace falta un sitio propio con un servicio de pago, términos de venta y aviso de privacidad revisados.
+- **No manda correos.** El cliente ve la respuesta en «Mis pedidos»; además hay que escribirle por el contacto que dejó.
 
 ### Datos y reglas (en la página publicada)
 | Ruta | Quién lee | Quién escribe | Contenido |
 |---|---|---|---|
-| `solicitudes/{usuario}` | Equipo y el propio usuario | El propio usuario | Sus últimas 20 solicitudes (con contacto) |
-| `confirmaciones/{usuario}` | Equipo y el propio usuario | **Solo el equipo** | Estado y nota de cada folio: la confirmación no la puede fabricar el solicitante |
-| `proveedores`, `nombres` | Todos | Equipo | Panel de proveedores y marca |
-| `interes/{usuario}` | Todos | El propio usuario | Lista de interés anterior |
-Sin base de datos (página fuera de Claude) las solicitudes se guardan solo en el navegador y se puede copiar el resumen.
+| `tienda/{producto}` | Todos | **Solo el equipo** | Precio, disponibilidad y nota |
+| `solicitudes/{usuario}` | Equipo y el propio usuario | El propio usuario | Sus pedidos, hasta 20 (con contacto) |
+| `confirmaciones/{usuario}` | Equipo y el propio usuario | **Solo el equipo** | Estado y respuesta de cada folio |
+| `proveedores`, `nombres` | Todos los que abren la página | Equipo | Panel de proveedores y marca |
+| `interes/{usuario}` | Todos los que abren la página | El propio usuario | Lista de interés anterior; ya no se piden datos nuevos |
+
+Sin base de datos la tienda avisa que el pedido **no se envió** y deja copiarlo. El carrito se guarda en el navegador; el contacto, no.
 
 ## Pendiente y siguiente
 - Probar la consola USB con una placa real (el protocolo línea a línea y los tiempos de `TEST`).

@@ -13,6 +13,7 @@
 |---|---|
 | Saber **en qué va** cada placa | [ESTADO.md](ESTADO.md) (se calcula solo) |
 | Saber **qué sigue** y quién lo hace | [PROCESO.md](PROCESO.md) |
+| **Revisar** el primer Home (persona con experiencia) | [REVISION_HOME.md](REVISION_HOME.md): 20 preguntas |
 | **Pedir y probar** el primer Home | [BANCO_HOME.md](BANCO_HOME.md) y `banco/AP_HOME_BANCO.zip` |
 | Probar el 7R Tour | [PUESTA_EN_MARCHA.md](PUESTA_EN_MARCHA.md) |
 | Las cajas 3D | [accesorios/](accesorios/LEEME.md) |
