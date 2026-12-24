@@ -1,0 +1,2 @@
+/* Las pruebas que no son de la portada entran directo: la animación dura 8 s y taparía los clics. La portada se prueba en entrada.js y marcas.js */
+const pw=require('playwright'),B=pw.chromium,l=B.launch.bind(B);B.launch=async o=>{const b=await l(o),n=b.newContext.bind(b),p=c=>c.addInitScript(()=>{try{sessionStorage.setItem('dsap-intro','1')}catch(e){}}).then(()=>c);b.newContext=async o=>p(await n(o));const q=b.newPage.bind(b);b.newPage=async o=>{const g=await q(o);await p(g.context());return g};return b};

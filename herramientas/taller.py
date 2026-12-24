@@ -79,7 +79,7 @@ def prueba(cuales=()):
     T = {k: v for k, v in T.items() if not cuales or k in cuales}; prepara(); S = [sirve(DS, 8123), sirve(SAL + "/sitio", 8124), sirve(CAU, 8131)]
     def una(k):
         t = time.time()
-        try: r = subprocess.run(T[k], cwd=RAIZ if k == "visor" else DS, capture_output=True, text=True, timeout=150); o, c = r.stdout + r.stderr, r.returncode
+        try: r = subprocess.run([*T[k][:1], *(["-r", os.path.join(PRU, "sin-portada.cjs")] if k not in ("entrada", "marcas", "lenguaje", "arduino") else []), *T[k][1:]], cwd=RAIZ if k == "visor" else DS, capture_output=True, text=True, timeout=150); o, c = r.stdout + r.stderr, r.returncode
         except subprocess.TimeoutExpired as e: o, c = "tardó demasiado\n" + ((e.stdout or b"").decode() if isinstance(e.stdout, bytes) else e.stdout or ""), 1
         open(os.path.join(SAL, k + ".txt"), "w").write(o); return k, c, time.time() - t, o
     mal = 0

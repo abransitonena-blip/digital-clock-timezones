@@ -15,7 +15,7 @@ await p.fill('#q','');
 await p.click('#btnTecnico');await p.waitForTimeout(400);const T=p.getByLabel('Qué le pasa al equipo');console.log('tec',await T.count(),await T.isVisible().catch(()=>0));
 await p.goto(U);await p.waitForTimeout(700);
 // orden
-await p.click('#btnDictar');await p.waitForTimeout(600);const D=p.locator('textarea.dicta').first();const vis=()=>D.evaluate(e=>Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').get.call(e));
+await p.click('#btnMas');await p.click('#btnDictar');await p.waitForTimeout(600);const D=p.locator('textarea.dicta').first();const vis=()=>D.evaluate(e=>Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').get.call(e));
 if(!await p.locator('.mic.oye').count())await p.locator('.dpanel .mic').click();
 await p.evaluate(()=>__v.p('daño no'));ok(/daño no/.test(await vis()),'parcial en campo: '+await vis());ok(await D.evaluate(e=>e.value)==='','firme vacío');await p.evaluate(()=>__v.p('daño no prende medí veinticuatro volts'));ok(/24 V/.test(await vis()),'corrige '+await vis());await p.screenshot({path:S+'/entrada-v3.png'});
 await p.evaluate(()=>{__v.f('Daño no prende.');__v.p('cambié el')});await p.waitForTimeout(300);ok(await vis()==='Daño no prende. cambié el','mezcla '+await vis());

@@ -321,10 +321,14 @@ def cautin():
 def paquete():
     """Catálogo e índice para el Artifact, y los archivos que necesita."""
     c, *_ = lee(); env = json.load(open(ENVIADO)) if os.path.exists(ENVIADO) else {}
+    fotos = [{}]  # la foto original de las que tienen portada con fondo blanco: se pide al abrir la ficha
     minis = [{}]  # fotos de portada aparte, en el orden de la lista: el catálogo abre sin esperarlas
     orden = lambda e: (e.get("categoria") == "Equipo", [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", e["parte"].lower())])
     for e in sorted(c, key=orden):
         if e.get("traduccion") and e.get("archivo") != e["traduccion"]: e["archivo"] = None  # el original queda en el repositorio
+        if e.get("limpia") and e.get("foto"):
+            if len(fotos[-1]) >= 24: fotos.append({})
+            fotos[-1][e["id"]] = "data:image/jpeg;base64," + base64.b64encode(open(ruta(e["foto"]), "rb").read()).decode(); e["foto"] = None; e["mf"] = len(fotos)
         p = e.get("imagen")
         if p and e.get("credito") and p not in env:
             if len(minis[-1]) >= MINIS[min(len(minis), len(MINIS)) - 1]: minis.append({})
@@ -341,7 +345,7 @@ def paquete():
         html = html.replace("window.CATALOGO = window.CATALOGO || [];", "window.CATALOGO = window.CATALOGO || []; window.NUBE = " + json.dumps({p: v["id"] for p, v in nb.items()}, separators=(",", ":")) + ";", 1)
         if "window.NUBE = {" not in html: sys.exit("no encontré dónde poner window.NUBE en index.html")
         usa -= {p for p, v in nb.items() if v.get("solo")}
-    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"minis-{n}.json": json.dumps(m) for n, m in enumerate(minis, 1) if m}
+    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"{k}-{n}.json": json.dumps(m) for k, g in (("minis", minis), ("fotos", fotos)) for n, m in enumerate(g, 1) if m}
 
 def armar(sal):
     import pymupdf

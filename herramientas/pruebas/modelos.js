@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const S=process.argv[2];let mal=0;const ok=(c,n)=>{if(!c)mal=1;console.log(c?'ok  ':'MAL ',n)};
 (async()=>{const b=await chromium.launch(),er=[];const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(8000);await p.goto('http://localhost:8123/');await p.waitForTimeout(1000);
 const h=p.locator('#hojaDetalle'),B=n=>h.getByRole('button',{name:n,exact:true}),t=()=>h.innerText(),ancho=()=>p.evaluate(()=>{const d=document.querySelector('#hojaDetalle');return d.scrollWidth-d.clientWidth}),foto=n=>p.screenshot({path:S+'/md-'+n+'.png'});
-await p.evaluate(()=>[...document.querySelectorAll('#modos button')].find(b=>/Herramientas/.test(b.textContent)).click());await p.waitForTimeout(200);await p.locator('.tarjeta').filter({hasText:'Modelos y canales DMX'}).first().click();await p.waitForTimeout(300);
+await p.evaluate(()=>[...document.querySelectorAll('#modos button')].find(b=>/Herramientas/.test(b.textContent)).click());await p.waitForTimeout(200);await p.locator('#rejilla .tarjeta').filter({hasText:'Modelos y canales DMX'}).first().click();await p.waitForTimeout(300);
 const tar=n=>h.locator('.prmod').filter({has:p.getByRole('button',{name:n,exact:true})});
 ok(/12 metálicos \+ 2 dicroicos/.test(await tar('2R-SM-GOLD').innerText())&&/girar prisma/.test(await tar('2R-SM-GOLD').innerText()),'2R-SM-GOLD');await foto('discos');
 await B('Comparar en tabla').click();ok(await h.locator('.mdt tbody tr').count()>=13&&await ancho()<=0,'tabla sin desbordar');await foto('tabla');await B('Ver uno por uno').click();
