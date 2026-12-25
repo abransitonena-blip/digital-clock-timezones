@@ -648,6 +648,81 @@
    ],
    "volumen_cm3": 100.34,
    "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-044",
+   "archivo": "stl/caja_plc_cerebro.stl",
+   "nombre": "caja_plc_cerebro",
+   "funcion": "Caja del PLC Cerebro",
+   "material": "PETG o ABS",
+   "nota": "ventanas tomadas de la placa en KiCad; no es un gabinete certificado",
+   "dimensiones_mm": [
+    216.4,
+    106.4,
+    33.6
+   ],
+   "volumen_cm3": 105.88,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-045",
+   "archivo": "stl/tapa_plc_cerebro.stl",
+   "nombre": "tapa_plc_cerebro",
+   "funcion": "Tapa del PLC Cerebro con ventana para la pantalla de 2.8 pulgadas",
+   "material": "PETG o ABS",
+   "nota": "se imprime con el marco hacia arriba (voltear); medir la pantalla comprada antes de imprimir",
+   "dimensiones_mm": [
+    216.4,
+    106.4,
+    8.2
+   ],
+   "volumen_cm3": 44.53,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-046",
+   "archivo": "stl/caja_plc_fuerza.stl",
+   "nombre": "caja_plc_fuerza",
+   "funcion": "Caja del PLC Fuerza con paso para la barra de aluminio",
+   "material": "ABS o PETG",
+   "nota": "con el disipador AP-REF-009 y dos patas AP-ACC-048; no es un gabinete certificado",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    40.6
+   ],
+   "volumen_cm3": 88.95,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-047",
+   "archivo": "stl/tapa_plc_fuerza.stl",
+   "nombre": "tapa_plc_fuerza",
+   "funcion": "Tapa ventilada del PLC Fuerza",
+   "material": "ABS o PETG",
+   "nota": "no usar donde caiga rebaba o agua",
+   "dimensiones_mm": [
+    192.4,
+    106.4,
+    2.4
+   ],
+   "volumen_cm3": 42.08,
+   "solido_valido": true
+  },
+  {
+   "sku": "AP-ACC-048",
+   "archivo": "stl/pata_plc_fuerza.stl",
+   "nombre": "pata_plc_fuerza",
+   "funcion": "Pata del PLC Fuerza (van dos): deja respirar al disipador y lleva los clips DIN",
+   "material": "ABS o PETG",
+   "nota": "se imprimen dos",
+   "dimensiones_mm": [
+    13.0,
+    106.4,
+    24.0
+   ],
+   "volumen_cm3": 24.77,
+   "solido_valido": true
   }
  ],
  "referencias": [
@@ -705,6 +780,13 @@
    "archivo": "ref/ref_disipador_rack16.glb",
    "nombre": "ref_disipador_rack16",
    "funcion": "Disipador de la Rack 16 rev B: placa de 3 mm, barra de 1/4 de pulgada y almohadilla aislante (se maquina, no se imprime)",
+   "imprimible": false
+  },
+  {
+   "sku": "AP-REF-009",
+   "archivo": "ref/ref_disipador_fuerza.glb",
+   "nombre": "ref_disipador_fuerza",
+   "funcion": "Disipador del PLC Fuerza: aletas de 152 x 84 mm, barra de 5/16 x 1-1/4 de pulgada y lámina aislante (se maquina, no se imprime)",
    "imprimible": false
   }
  ]

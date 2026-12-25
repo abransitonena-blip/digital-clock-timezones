@@ -4,7 +4,7 @@ Cada placa es un módulo de datos ("spec") con sus piezas, posiciones, planos de
 placa.main(spec). Flujo completo (lo maneja tools/rutear.sh):
 
     python3 gen/make.py               esquema + placa sin rutear + <PROYECTO>.dsn para Freerouting
-    python3 gen/make.py --import k    importa la pasada k del ruteador y exporta la pasada k+1
+    python3 gen/make.py --k    importa la pasada k del ruteador y exporta la pasada k+1
     python3 gen/make.py --final k     importa la última pasada, quita las áreas de ruteo, rellena planos y serigrafía
 
 Atributos del spec (los opcionales tienen valor por omisión en _defaults):
@@ -18,7 +18,7 @@ Atributos del spec (los opcionales tienen valor por omisión en _defaults):
   5 mm al rutear), DESCONECTAR [(ref, pata)] (patas con red solo para el ruteador), RADIO_ESQUINA,
   RANURAS [(x0, y0, x1, y1)]: ranuras fresadas dentro de la placa (aislamiento entre la red y la baja tensión).
 """
-import os, shutil, sys, json, uuid
+import math, os, shutil, sys, json, uuid
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fuente-os-127v", "gen"))
 import comun  # noqa: E402
@@ -100,6 +100,9 @@ def build_board(S):
                 nm = "" if nm in ("", "~") else nm.replace("/", "{slash}") + "-"
                 ni = pcbnew.NETINFO_ITEM(b, "unconnected-(%s-%sPad%s)" % (ref, nm, num))
                 b.Add(ni); pad.SetNet(ni)
+        if ref in getattr(S, "SOLIDAS", ()):       # bornas de mucha corriente: unidas al plano con todo el contorno, sin rayos térmicos (se sueldan con más calor)
+            for pad in fp.Pads():
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         if ref in getattr(S, "OCULTAR_REF", ()):   # bornes con etiquetas propias en la serigrafía
             fp.Reference().SetVisible(False)
         if ref.startswith("JP"):                 # puente de soldadura: igual que el símbolo (salidas.py no lo manda a la BOM)
@@ -153,6 +156,66 @@ def _planos(S, b):
         add_zone(b, net, capa[nom], pts, prio=0, clearance=0.3, solid=False)
 
 
+def _abanico(S, b):
+    """4 capas con ABANICO: cada pata SMD de una red de plano baja al plano con su propia vía, antes de rutear (Freerouting da esas patas por unidas y no pone vías).
+    Prueba posiciones de cerca a lejos y respeta holguras a patas, pistas, vías, zonas de potencia y orillas; si hay una vía de la misma red al alcance, la comparte."""
+    redes = {"/" + p[0] for p in S.PLANOS[:len(_internas(S))]}
+    pads = [p for f in b.GetFootprints() for p in f.Pads()]
+    forma = {id(p): p.GetEffectiveShape(pcbnew.F_Cu) for p in pads}
+    reglas = [z for z in b.Zones() if z.GetIsRuleArea()]
+    zonas = [z for z in b.Zones() if not z.GetIsRuleArea() and (z.IsOnLayer(pcbnew.F_Cu) or z.IsOnLayer(pcbnew.B_Cu))]
+    puestas, faltan, HOLG = 0, [], mm(0.21)
+    pistas = list(b.GetTracks())
+    dirs = [(math.cos(k * math.pi / 12), math.sin(k * math.pi / 12)) for k in range(24)]
+    orden = sorted((p for p in pads if p.GetNetname() in redes and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD), key=lambda p: p.GetSize().x * p.GetSize().y)
+    for p in orden:
+        red, c = p.GetNetname(), p.GetPosition()
+        if any(z.GetNetname() == red and z.IsOnLayer(pcbnew.F_Cu) and z.Outline().Contains(c) for z in zonas):
+            continue                                   # ya va en su zona de cobre
+        cerca = [q for q in pads if q is not p and (q.GetPosition() - c).EuclideanNorm() < mm(5) + max(q.GetSize().x, q.GetSize().y)]
+        tcerca = [t for t in pistas if t.GetEffectiveShape().Collide(c, mm(4.5))]
+
+        def recto(pt, w):                              # ¿cabe el tramo de la pata a la vía?
+            seg = pcbnew.SHAPE_SEGMENT(c, pt, w)
+            return all(q.GetNetname() == red or not q.IsOnLayer(pcbnew.F_Cu) or not forma[id(q)].Collide(seg, HOLG) for q in cerca) and \
+                all(t.GetNetname() == red or (t.Type() != pcbnew.PCB_VIA_T and not t.IsOnLayer(pcbnew.F_Cu)) or not t.GetEffectiveShape().Collide(seg, HOLG) for t in tcerca) and \
+                not any(z.IsOnLayer(pcbnew.F_Cu) and z.Outline().Collide(pt, mm(0.3)) for z in reglas)
+
+        def cabe(pt):
+            x, y = pt.x / 1e6 - 100, pt.y / 1e6 - 100
+            if not (0.9 < x < S.W - 0.9 and 0.9 < y < S.H - 0.9):
+                return False
+            for q in [p] + cerca:
+                if q.GetDrillSize().x and (q.GetPosition() - pt).EuclideanNorm() < max(q.GetDrillSize().x, q.GetDrillSize().y) / 2 + mm(0.45):
+                    return False
+                if forma[id(q)].Collide(pt, mm(0.3) + (mm(0.05) if q.GetNetname() == red else HOLG)):
+                    return False
+            for t in tcerca:
+                if t.Type() == pcbnew.PCB_VIA_T and (t.GetPosition() - pt).EuclideanNorm() < mm(0.85):
+                    return False
+                if t.GetNetname() != red and t.GetEffectiveShape().Collide(pt, mm(0.3) + HOLG):
+                    return False
+            return not any(z.Outline().Collide(pt, mm(0.32)) for z in reglas) and \
+                not any(z.GetNetname() != red and z.Outline().Collide(pt, mm(0.62)) for z in zonas)
+        w = int(min(mm(0.3), 0.8 * p.GetSize().x, 0.8 * p.GetSize().y))
+        fin = next((t.GetPosition() for t in tcerca if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == red and
+                    (t.GetPosition() - c).EuclideanNorm() < mm(1.6) and recto(t.GetPosition(), w)), None)
+        if fin is None:
+            for r in [0.8 + 0.15 * k for k in range(22)]:
+                fin = next((pt for pt in (pcbnew.VECTOR2I(int(c.x + mm(r) * a), int(c.y + mm(r) * d)) for a, d in dirs) if cabe(pt) and recto(pt, w)), None)
+                if fin is not None:
+                    v = pcbnew.PCB_VIA(b)
+                    v.SetPosition(fin); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(p.GetNet()); v.SetLocked(True)
+                    b.Add(v); pistas.append(v); puestas += 1
+                    break
+        if fin is None:
+            faltan.append("%s.%s" % (p.GetParentFootprint().GetReference(), p.GetNumber())); continue
+        t = pcbnew.PCB_TRACK(b)
+        t.SetStart(c); t.SetEnd(fin); t.SetWidth(w); t.SetLayer(pcbnew.F_Cu); t.SetNet(p.GetNet()); t.SetLocked(True)
+        b.Add(t); pistas.append(t)
+    print("abanico: %d vías; sin lugar: %s" % (puestas, ", ".join(faltan) or "ninguna"))
+
+
 def _costura(S, b, red="GND"):
     """Vías de costura GND: cada isla de GND de F.Cu baja a los planos (y una rejilla de COSTURA mm en toda la placa).
     Solo se colocan donde hay GND rellenado en F.Cu y B.Cu con holgura, lejos de agujeros y otras vías."""
@@ -188,6 +251,11 @@ def _costura(S, b, red="GND"):
                 pt = P(x / 10, y / 10)
                 if ok(pt):
                     poner(pt)
+    if S.CAPAS > 2 and getattr(S, "COSTURA_AL_PLANO", False):      # 4 capas: basta llegar al plano interno, aunque abajo haya cobre de otra red (las zonas se apartan solas)
+        ajenas = [t for t in b.GetTracks() if t.GetNetname() != "/" + red]
+        lejos = lambda pt: all(not t.HitTest(pt, mm(0.52)) for t in ajenas) and \
+            all(not p.HitTest(pt, mm(0.52)) for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() != "/" + red or not p.GetDrillSize().x)
+        ok = lambda pt: dentro(pcbnew.F_Cu, pt) and libre(pt) and lejos(pt)
     for ps in llenos.get(pcbnew.F_Cu, []):           # islas de F.Cu que quedaron sin vía
         for i in range(ps.OutlineCount()):
             o = ps.Outline(i)
@@ -452,6 +520,8 @@ def main(S):
     b = pcbnew.LoadBoard(path)
     add_power(S, b)
     _planos(S, b)
+    if S.CAPAS > 2 and getattr(S, "ABANICO", False):
+        _abanico(S, b)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     b.Save(path)
     _clase_hv(S, b)

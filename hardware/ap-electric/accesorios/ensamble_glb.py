@@ -2,6 +2,7 @@
 """Ensambles para ver en 3D (web/modelos3d/), con las mismas piezas y posiciones que comprueba ensamble.py:
   AP_HOME_DOS_PIEZAS.glb  cerebro y POTENCIA MINI con su caja y la tapa levantada
   AP_PLC_EN_CAJA.glb      AP PLC C24 rev B en su caja, tapa levantada
+  AP_CEREBRO_EN_CAJA.glb y AP_FUERZA_EN_CAJA.glb  los dos PLC en su caja (el Fuerza con disipador y patas)
   AP_CAJA_RACK.glb        caja, tapa y unión del AP Rack 16"""
 import os
 import numpy as np
@@ -56,6 +57,11 @@ def main():
     montaje(s, "home_cerebro", [0, 0, 0], crema, crema, 26, "cerebro_"); montaje(s, "home_potencia_mini", [80, 0, 0], grafito, naranja, 26, "mini_")
     guardar(s, "AP_HOME_DOS_PIEZAS")
     s = trimesh.Scene(); montaje(s, "plcb", [0, 0, 0], grafito, naranja, 60, "plc_"); guardar(s, "AP_PLC_EN_CAJA")
+    s = trimesh.Scene(); montaje(s, "plc_cerebro", [0, 0, 0], grafito, naranja, 60, "cerebro_"); guardar(s, "AP_CEREBRO_EN_CAJA")
+    s = trimesh.Scene(); montaje(s, "plc_fuerza", [0, 0, 0], grafito, naranja, 60, "fuerza_")
+    for n, m in A.disipador_fuerza().items(): poner(s, pintar(A.a_trimesh(m), (0.10, 0.33, 0.55) if n.startswith("lamina") else (0.75, 0.76, 0.78), nombre=n), [0, 0, 0], n)
+    poner(s, pintar(A.a_trimesh(A.patas_montadas()), grafito, nombre="patas"), [0, 0, 0], "patas")
+    guardar(s, "AP_FUERZA_EN_CAJA")
     s = trimesh.Scene(); poner(s, pintar(A.a_trimesh(A.caja_rack()), grafito, nombre="caja"), [0, 0, 0], "caja")
     poner(s, pintar(A.a_trimesh(A.tapa_caja_rack()), naranja, nombre="tapa"), [0, 0, 78], "tapa"); poner(s, pintar(A.a_trimesh(A.union_cajas_rack()), naranja, nombre="union"), [215, 50, 0], "union")
     guardar(s, "AP_CAJA_RACK")

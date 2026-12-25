@@ -15,7 +15,7 @@ const stub = `(function(){const st=window.__inicial||{},subs=[];
 (async () => {
   let b; try { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); } catch (e) { b = await chromium.launch(); }
   const errs = [], abiertas = [];
-  const nueva = async (init, vp) => { const c = await b.newContext({ viewport: vp || { width: 1200, height: 900 } }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(String(e))); if (init) await p.addInitScript(init); abiertas.push(c); return p; };
+  const nueva = async (init, vp, vitrina) => { const c = await b.newContext({ viewport: vp || { width: 1200, height: 900 } }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(String(e))); if (!vitrina) await p.addInitScript("window.AP_MOSTRAR_TODO=true;"); if (init) await p.addInitScript(init); abiertas.push(c); return p; };
   const ir = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(120); };
   const llena = async (p) => { await p.fill('#pNombre', 'Ana'); await p.fill('#pContacto', 'x@y.mx'); await p.check('#pAcepto'); };
 
@@ -51,6 +51,23 @@ const stub = `(function(){const st=window.__inicial||{},subs=[];
     await p.click('#lineas .quitar'); ok(await p.$$eval('#lineas .lin', e => e.length) === 1, 'quitar del carrito');
     for (const [a, d] of [['solicitud', 'carrito'], ['catalogo', 'inicio']]) { await ir(p, a); ok(await p.isVisible('#v-' + d), 'enlace anterior #' + a); }
     await p.goto(base + 'index.html#materiales'); await p.waitForTimeout(400); ok(p.url().includes('ingenieria.html#materiales'), 'los enlaces técnicos anteriores llevan a ingeniería');
+  };
+
+  // lo que ve el público: solo los dos PLC; lo archivado no se lista, no se abre ni se busca, pero conserva su nombre en pedidos viejos
+  const vitrina = async () => {
+    const p = await nueva('window.__inicial={"solicitudes/u1":{pedidos:[{folio:"AP-V",fecha:"2026-01-01",items:[{id:"home",cant:1}]}]}};try{localStorage.setItem("apCarrito",JSON.stringify({home:2,"plc-fuerza":1}))}catch(e){}' + stub, null, true); await p.goto(base + 'index.html'); await p.waitForTimeout(400);
+    const ids = () => p.$$eval('#lista .prod', e => e.map(x => x.dataset.id).join());
+    ok(await ids() === 'plc-cerebro,plc-fuerza' && !(await p.isVisible('#filtros')), 'vitrina: solo Cerebro y Fuerza, sin filtros'); ok(await p.innerText('#nCarro') === '1', 'vitrina: el carrito suelta lo archivado');
+    ok(!/AP Home|Rack|LED8/.test(await p.innerText('#v-inicio')), 'vitrina: la portada no nombra lo archivado');
+    ok(await p.$$eval('#v-inicio img', es => Promise.all(es.map(i => { i.loading = 'eager'; return i.complete ? i.naturalWidth > 0 : new Promise(r => { i.onload = () => r(true); i.onerror = () => r(false); }); }))).then(a => a.every(Boolean)), 'vitrina: todas las fotos cargan');
+    ok((await p.innerText('#pantalla')).includes('datos simulados'), 'vitrina: las pantallas avisan que son simuladas');
+    await p.fill('#busca', 'disipador'); await p.waitForTimeout(80); ok(await ids() === 'plc-fuerza', 'vitrina: buscar'); await p.fill('#busca', 'letrero'); await p.waitForTimeout(80); ok(await ids() === '', 'vitrina: buscar no enseña lo archivado');
+    await ir(p, 'p-home'); ok(await p.isVisible('#v-inicio'), 'vitrina: una liga vieja lleva al inicio'); await ir(p, 'p-a-medida'); ok(await p.isVisible('#v-producto'), 'vitrina: se puede contar un caso');
+    for (const [i, t] of [['plc-cerebro', '10 a 30 V'], ['plc-fuerza', 'contactor']]) { await ir(p, 'p-' + i); const x = await p.innerText('#ficha'); ok(x.includes(t) && x.includes('SIGUE') && await p.getAttribute('#ficha .cadena', 'src') === 'img/cerebro_fuerza.svg', 'vitrina: ficha ' + i); }
+    await ir(p, 'pedidos'); ok((await p.innerText('#mios')).includes('AP Home'), 'vitrina: un pedido viejo conserva el nombre');
+    for (const w of [390, 320]) for (const h of ['', 'p-plc-fuerza']) { await p.setViewportSize({ width: w, height: 844 }); await ir(p, h); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'vitrina: sin desplazamiento horizontal ' + h + ' ' + w); }
+    await p.setViewportSize({ width: 390, height: 844 }); await ir(p, ''); const alto = await p.evaluate(() => document.documentElement.scrollHeight); ok(alto < 12000, 'la portada en teléfono es corta: ' + alto + ' px');
+    ok(await p.evaluate(() => [...document.querySelectorAll('a[href^="#p-"]')].every(a => __tienda.catalogo.some(c => '#p-' + c.id === a.getAttribute('href')))), 'vitrina: ninguna liga lleva a algo archivado');
   };
 
   const conBase = async () => {
@@ -105,10 +122,9 @@ const stub = `(function(){const st=window.__inicial||{},subs=[];
         const mal = []; for (const t of ['light', 'dark']) { document.documentElement.setAttribute('data-theme', t); document.querySelectorAll('main p, main span, main a, main button, main b, main h1, main h2, main h3, main h4, main td, main th, main label').forEach(e => { if (!e.offsetParent || !e.textContent.trim() || e.disabled || e.closest('.hero')) return; let f = e, bg; while (f && /rgba\(0, 0, 0, 0\)|transparent/.test(bg = getComputedStyle(f).backgroundColor)) f = f.parentElement; const a = L(getComputedStyle(e).color), z = L(bg), r = (Math.max(a, z) + .05) / (Math.min(a, z) + .05); if (r < 4.5) mal.push(t + ' ' + r.toFixed(1) + ' ' + e.textContent.trim().slice(0, 30)); }); } document.documentElement.removeAttribute('data-theme'); return mal; });
       ok(!cb.length, 'contraste en #' + h + ': ' + cb.slice(0, 3).join(' | '));
     }
-    await p.setViewportSize({ width: 390, height: 844 }); await ir(p, ''); const alto = await p.evaluate(() => document.documentElement.scrollHeight); ok(alto < 12000, 'la portada en teléfono es corta: ' + alto + ' px');
   };
 
-  await Promise.all([sinBase, conBase, falla, equipo, movil].map(f => f().catch(e => { ok(false, f.name + ' se detuvo: ' + String(e).split('\n')[0]); })));
+  await Promise.all([sinBase, vitrina, conBase, falla, equipo, movil].map(f => f().catch(e => { ok(false, f.name + ' se detuvo: ' + String(e).split('\n')[0]); })));
   ok(errs.length === 0, 'errores de página: ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fallas ? 'Tienda: ' + fallas + ' fallas' : 'Tienda: todo bien'); process.exit(fallas ? 1 : 0);
 })();

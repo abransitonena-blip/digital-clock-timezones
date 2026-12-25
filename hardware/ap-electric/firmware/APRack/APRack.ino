@@ -20,6 +20,8 @@
 #include "ap_rack.h"
 #include "modbus_tcp.h"
 #include "rtc_pcf8563.h"
+#include "fuerza.h"
+#include "proceso.h"
 
 #define VERSION "AP Rack 1.1"
 // Pines (ver rack16/gen/make.py)
@@ -40,8 +42,12 @@ const uint8_t ADS_A = 0x48, ADS_B = 0x49;                                       
 const uint8_t PCA_LED = 0x40;                                                    // AP Rack LED8: PCA9685 (salidas 1-8 con brillo; entradas 1-8 en el TCA 0x22)
 const uint8_t PCA_AO = 0x41;                                                     // AP Rack AO4: PCA9685 con A0 a 3.3 V (salidas 0-10 V); el LED8 usa 0x40
 uint8_t pcaDir = PCA_LED, pcaPre = 5;                                           // dirección y prescaler del PCA9685 (5 = 1 kHz, 3 = 1.5 kHz)
-enum Tipo : uint8_t { T_RACK16 = 1, T_IN16 = 2, T_AI8 = 3, T_LED8 = 4, T_RL4 = 5, T_AO4 = 6, T_PLC24 = 7 };   // T_RL4: 4 relés de 24 V (solo el expansor 0x20)
+enum Tipo : uint8_t { T_RACK16 = 1, T_IN16 = 2, T_AI8 = 3, T_LED8 = 4, T_RL4 = 5, T_AO4 = 6, T_PLC24 = 7, T_FUERZA = 8, T_CEREBRO = 9 };   // T_RL4: 4 relés de 24 V (solo el expansor 0x20)
 uint8_t tipoMod = T_RACK16;
+inline bool esPlc() { return tipoMod == T_PLC24 || tipoMod == T_CEREBRO; }        // los dos llevan red, reloj, Modbus RTU y botón RUN/STOP
+const uint8_t TMP_A = 0x4A, TMP_B = 0x4B;                                         // PLC Fuerza: TMP1075 junto a las salidas 2-3 y 6-7
+fuerza::Fusible fusible; uint16_t mAcanal[8] = {}; uint8_t topeCanal = 0, vistosAds = 0; float tempC = 0; bool hayTemp = false; uint32_t tFus = 0, tTemp = 0;
+proceso::Proceso* proc = nullptr;                                                 // PLC Cerebro: puntos, alarmas y tendencias
 uint16_t anaVal[8] = {}; uint8_t anaMascara = 0;      // anaMascara: bit i = el canal i tiene el puente de 4-20 mA (se informa mA)
 uint8_t adsCanal = 0; uint32_t tAds = 0; bool adsEsperando = false;
 const uint32_t BAUDIOS_LINK = 250000;
@@ -82,6 +88,9 @@ struct HalEsp : aplink::HAL {
 aplink::Enlace* enlace = nullptr;
 aprack::PlcRack plc;
 
+int16_t husoMin = -360;
+uint32_t horaLocal() { time_t a = time(nullptr); return a > 1735689600 ? (uint32_t)(a + husoMin * 60L) : segundos; }
+
 // ---------------- clave del equipo (igual que AP Control) ----------------
 String claveNueva() {
   uint32_t r[2]; bootloader_random_enable(); esp_fill_random(r, sizeof(r)); bootloader_random_disable();
@@ -112,7 +121,17 @@ void hacerFabrica() { String ck = claveAP(); pref.clear(); pref.putString("ckey"
 bool ejecutar(String s, bool local) {
   s.trim(); if (!s.length()) return false;
   if (s.startsWith("GUARDAR")) { pref.putUShort("seg", seguraLocal); pref.putUChar("am", anaMascara); return true; }
-  if (s.startsWith("AM ")) { if (tipoMod != T_AI8) return false; long m = s.substring(3).toInt(); if (m < 0 || m > 255) return false; anaMascara = (uint8_t)m; return true; }       // AM máscara: canales con puente de 4-20 mA
+  if (s.startsWith("AM ")) { if (tipoMod != T_AI8 && tipoMod != T_CEREBRO) return false; long m = s.substring(3).toInt(); if (m < 0 || m > 255) return false; anaMascara = (uint8_t)m; return true; }       // AM máscara: canales con puente de 4-20 mA
+  if (s.startsWith("FU ")) {                                             // FU canal mA: límite del fusible electrónico, en el propio PLC Fuerza (500 a 9000)
+    if (tipoMod != T_FUERZA) return false; int e = s.indexOf(' ', 3); if (e < 0 || !fusible.ponerLimite(s.substring(3, e).toInt(), s.substring(e + 1).toInt())) return false;
+    pref.putBytes("fu", fusible.limite, sizeof fusible.limite); return true;
+  }
+  if (s.startsWith("PT ")) {                                             // PT k nombre|unidad|en 0 %|en 100 %|bajo|alto  (PT k - lo borra)
+    if (!proc || !proc->configurar(s.c_str() + 3)) return false;
+    pref.putString((String("pt") + s.substring(3).toInt()).c_str(), s.substring(3)); return true;
+  }
+  if (s.startsWith("HUSO ")) { long m = s.substring(5).toInt(); if (m < -720 || m > 840) return false; husoMin = (int16_t)m; pref.putShort("huso", husoMin); return true; }     // minutos respecto a UTC (centro de México: -360)
+  if (s.startsWith("AL")) { if (!proc) return false; proc->reconocer(); return true; }                                                     // reconocer las alarmas
   if (s.startsWith("CLAVE")) { if (!local) return false; Serial.printf("Clave del equipo: %s\n", (s.indexOf("NUEVA") > 0 ? claveNueva() : claveAP()).c_str()); return true; }
   if (s.startsWith("FABRICA")) { if (!local) return false; hacerFabrica(); }
   bool ok = aprack::orden(*enlace, s.c_str(), &seguraLocal, &plc);
@@ -171,20 +190,36 @@ bool existe(uint8_t dir) { Wire.beginTransmission(dir); return Wire.endTransmiss
 void adsPaso(uint32_t t) {
   uint8_t chip = adsCanal >> 2 ? ADS_B : ADS_A, mux = adsCanal & 3;
   if (!adsEsperando) {
-    uint16_t cfg = 0x8000 | ((4 + mux) << 12) | 0x0200 | 0x0100 | 0x0080 | 0x0003;     // ±4.096 V, un disparo, 128 SPS
+    uint16_t cfg = 0x8000 | ((4 + mux) << 12) | 0x0200 | 0x0100 | (tipoMod == T_FUERZA ? 0x00E0 : 0x0080) | 0x0003;     // ±4.096 V, un disparo, 128 SPS (PLC Fuerza: 860 SPS, los 8 canales en ~25 ms)
     Wire.beginTransmission(chip); Wire.write(1); Wire.write(cfg >> 8); Wire.write(cfg & 0xFF);
-    if (Wire.endTransmission() != 0) { fallasHw |= F_I2C; adsCanal = (adsCanal + 4) & 7; return; }
+    if (Wire.endTransmission() != 0) { fallasHw |= F_I2C; adsCanal = tipoMod == T_CEREBRO ? adsCanal : (adsCanal + 4) & 7; return; }
     adsEsperando = true; tAds = t; return;
   }
-  if (t - tAds < 10) return;
+  if (t - tAds < (tipoMod == T_FUERZA ? 3u : 10u)) return;
   Wire.beginTransmission(chip); Wire.write(0);
-  if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)chip, 2) != 2) { fallasHw |= F_I2C; adsEsperando = false; adsCanal = (adsCanal + 1) & 7; return; }
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)chip, 2) != 2) { fallasHw |= F_I2C; adsEsperando = false; adsCanal = (adsCanal + 1) & (tipoMod == T_CEREBRO ? 3 : 7); return; }
   int16_t raw = (int16_t)((Wire.read() << 8) | Wire.read());
-  anaVal[adsCanal] = aprack::analogica(raw, (anaMascara >> adsCanal) & 1);
-  adsEsperando = false; adsCanal = (adsCanal + 1) & 7;
+  if (tipoMod == T_FUERZA) {
+    bool tope = fuerza::aCorriente(raw, &mAcanal[adsCanal]); anaVal[adsCanal] = mAcanal[adsCanal];
+    if (tope) topeCanal |= (uint8_t)(1u << adsCanal); else topeCanal &= (uint8_t)~(1u << adsCanal);
+    vistosAds |= (uint8_t)(1u << adsCanal);
+  } else anaVal[adsCanal] = aprack::analogica(raw, (anaMascara >> adsCanal) & 1);
+  adsEsperando = false; adsCanal = (adsCanal + 1) & (tipoMod == T_CEREBRO ? 3 : 7);
+}
+// PLC Fuerza: temperatura del cobre cada 250 ms (la mayor de los dos sensores) y fusible electrónico cada 25 ms
+bool tmpLeer(uint8_t dir, float* c) {
+  Wire.beginTransmission(dir); Wire.write(0); if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)dir, 2) != 2) return false;
+  uint8_t a = Wire.read(), b = Wire.read(); *c = fuerza::aGrados(a, b); return *c > -40 && *c < 150;
+}
+uint8_t fuerzaPaso(uint32_t t, uint8_t pedidas) {
+  static uint8_t permitidas = 0;
+  if (t - tTemp >= 250) { tTemp = t; float a, b; bool x = tmpLeer(TMP_A, &a), y = tmpLeer(TMP_B, &b); hayTemp = x || y; if (hayTemp) tempC = !y ? a : !x ? b : a > b ? a : b; }
+  if (vistosAds != 0xFF) return 0;                                      // hasta no haber medido los 8 canales no se enciende nada
+  if (t - tFus >= 25) { permitidas = fusible.paso(t, t - tFus > 1000 ? 25 : t - tFus, pedidas, mAcanal, topeCanal, tempC, hayTemp); tFus = t; }
+  return pedidas & permitidas;                                          // apagar es inmediato; encender espera al siguiente paso
 }
 void aplicarSalidas(uint16_t s) {
-  bool a = tcaEscribir(TCA_S1, 1, s & 0xFF), b = tipoMod == T_RL4 ? true : tcaEscribir(TCA_S2, 1, tipoMod == T_PLC24 ? (s >> 8) & 0x0F : s >> 8);
+  bool a = tcaEscribir(TCA_S1, 1, s & 0xFF), b = (tipoMod == T_RL4 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? true : tcaEscribir(TCA_S2, 1, tipoMod == T_PLC24 ? (s >> 8) & 0x0F : s >> 8);
   if (a && b) { salidasEscritas = s; fallasHw &= ~F_I2C; enlace->aplicadas(s); } else fallasHw |= F_I2C;
 }
 // PCA9685 a 1 kHz (prescaler 5 con el reloj de 25 MHz). Cada canal: apagado = «todo apagado» (bit 4 de OFF_H), pleno = «todo encendido» (bit 4 de ON_H),
@@ -209,7 +244,7 @@ void aplicarPwm(uint16_t s, const uint8_t* d) {
 }
 void ponerLeds(uint32_t t) {
   uint8_t pos = enlace->pos();
-  if (tipoMod == T_PLC24) {                                  // P0 RUN, P1 FALLA, P2 COM, P3 NET, P4-P7 = M1-M4 del programa del PLC
+  if (esPlc()) {                                  // P0 RUN, P1 FALLA, P2 COM, P3 NET, P4-P7 = M1-M4 del programa del PLC
     uint8_t w = 0;
     if (plc.run) w |= 0x01; else if ((t / 500) & 1) w |= 0x01;   // RUN fijo si el programa corre; parpadea en STOP
     if (fallasHw || (plc.run && plc.hayFallaModulos())) w |= 0x02;
@@ -300,21 +335,30 @@ void leerEntradas() {
   int raw;
   if (tipoMod == T_IN16) { int a = tcaLeer(TCA_E1), b = tcaLeer(TCA_E2); raw = (a < 0 || b < 0) ? -1 : (a | (b << 8)); }
   else if (tipoMod == T_AI8) raw = 0;
-  else if (tipoMod == T_PLC24) { int a = tcaLeer(TCA_ENT), b = tcaLeer(TCA_ENT2); raw = (a < 0 || b < 0) ? -1 : (a | ((b & 0x0F) << 8)); botonRunStop(b < 0 ? 0x10 : b, millis()); }
+  else if (esPlc()) { int a = tcaLeer(TCA_ENT), b = tcaLeer(TCA_ENT2); raw = (a < 0 || b < 0) ? -1 : (a | ((b & 0x0F) << 8)); botonRunStop(b < 0 ? 0x10 : b, millis()); }
   else raw = tcaLeer(TCA_ENT);
-  uint16_t vin = (tipoMod == T_PLC24 && !PLC_REV_B) ? 0 : (uint16_t)(analogReadMilliVolts(P_VSENSE) * 11UL);   // divisor 100 k / 10 k; el AP PLC C24 no lo mide (IO0 es el CS del W5500)
+  uint16_t vin = (esPlc() && !PLC_REV_B) ? 0 : (uint16_t)(analogReadMilliVolts(P_VSENSE) * 11UL);   // divisor 100 k / 10 k; el AP PLC C24 no lo mide (IO0 es el CS del W5500)
   if (raw < 0) fallasHw |= F_I2C; else if (!(fallasHw & F_I2C)) fallasHw &= ~F_I2C;
   fallasHw &= ~(F_SUBTENSION | F_SOBRETENSION);
-  if (tipoMod != T_PLC24 || PLC_REV_B) { if (vin < VIN_MIN_MV) fallasHw |= F_SUBTENSION; else if (vin > VIN_MAX_MV) fallasHw |= F_SOBRETENSION; }
-  uint16_t mascaraEnt = tipoMod == T_IN16 ? 0xFFFF : tipoMod == T_AI8 ? 0 : tipoMod == T_PLC24 ? 0x0FFF : 0x00FF;
+  if (!esPlc() || PLC_REV_B) { if (vin < VIN_MIN_MV) fallasHw |= F_SUBTENSION; else if (vin > VIN_MAX_MV) fallasHw |= F_SOBRETENSION; }
+  uint16_t mascaraEnt = tipoMod == T_IN16 ? 0xFFFF : tipoMod == T_AI8 ? 0 : esPlc() ? 0x0FFF : 0x00FF;
+  if (tipoMod == T_FUERZA) fallasHw = (uint16_t)((fallasHw & 7) | ((fusible.avisoTemp || fusible.corteTemp || !hayTemp) ? 8 : 0) | (fusible.disparos ? 16 : 0) | fusible.disparos << 8);
   enlace->ponerLocales(raw < 0 ? 0 : (uint16_t)(~raw & mascaraEnt), fallasHw, vin);
   if (tipoMod == T_AI8) enlace->ponerAnalogicas(anaVal, 8, anaMascara);
+  if (tipoMod == T_CEREBRO) enlace->ponerAnalogicas(anaVal, 4, anaMascara & 15);
+  if (tipoMod == T_FUERZA) enlace->ponerAnalogicas(anaVal, 8, hayTemp && tempC > 1 ? (uint8_t)tempC : 0);        // en el PLC Fuerza el byte de modo lleva la temperatura en °C (0 = sin dato)
 }
+
+#if PLC_REV_B
+#include "pantalla_hw.h"
+#endif
 
 void setup() {
   Serial.begin(115200); Serial.setTimeout(20);
   pref.begin("aprack", false);
   seguraLocal = pref.getUShort("seg", 0);
+  husoMin = pref.getShort("huso", -360);
+  if (pref.getBytesLength("fu") == sizeof fusible.limite) { uint16_t q[8]; pref.getBytes("fu", q, sizeof q); for (int i = 0; i < 8; i++) fusible.ponerLimite(i + 1, q[i]); }
   pinMode(P_DE, OUTPUT); digitalWrite(P_DE, LOW);
   pinMode(P_SENSE_I, INPUT); pinMode(P_SENSE_O, OUTPUT); digitalWrite(P_SENSE_O, LOW);
 #if !PLC_REV_B
@@ -324,24 +368,25 @@ void setup() {
   Wire.begin(P_SDA, P_SCL, 400000);
   // las salidas arrancan apagadas: primero el valor, después la dirección (los pull-down de 10 k ya las mantienen apagadas)
   // el tipo de módulo se reconoce por los chips que contestan: ADS1115 = AI8, expansor 0x24 = IN16, si no AP Rack 16
-  tipoMod = existe(ADS_A) ? T_AI8 : (existe(TCA_E1) && existe(TCA_S1)) ? T_PLC24 : existe(TCA_E1) ? T_IN16 : existe(PCA_AO) ? T_AO4 : existe(PCA_LED) ? T_LED8 : !existe(TCA_S2) ? T_RL4 : T_RACK16;   // RL4: tiene el 0x20 pero no el 0x21
-  if (tipoMod == T_RL4) { VIN_MIN_MV = 20000; VIN_MAX_MV = 27500; }       // bobinas de 24 V: 21.6 a 26.4 V
-  if (tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_PLC24) {
-    tcaEscribir(TCA_S1, 1, 0); tcaEscribir(TCA_S1, 3, 0x00); if (tipoMod != T_RL4) { tcaEscribir(TCA_S2, 1, 0); tcaEscribir(TCA_S2, 3, tipoMod == T_PLC24 ? 0xF0 : 0x00); }
+  tipoMod = (existe(TCA_S1) && existe(TCA_ENT2) && existe(ADS_A)) ? T_CEREBRO : (existe(TCA_S1) && existe(ADS_A)) ? T_FUERZA : existe(ADS_A) ? T_AI8 : (existe(TCA_E1) && existe(TCA_S1)) ? T_PLC24 : existe(TCA_E1) ? T_IN16 : existe(PCA_AO) ? T_AO4 : existe(PCA_LED) ? T_LED8 : !existe(TCA_S2) ? T_RL4 : T_RACK16;   // RL4: tiene el 0x20 pero no el 0x21
+  if (tipoMod == T_RL4 || tipoMod == T_FUERZA) { VIN_MIN_MV = 20000; VIN_MAX_MV = tipoMod == T_FUERZA ? 30000 : 27500; }
+  if (tipoMod == T_CEREBRO) { VIN_MIN_MV = 9500; VIN_MAX_MV = 31000; }     // fuente de 10 a 30 V       // bobinas de 24 V: 21.6 a 26.4 V
+  if (tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_FUERZA || esPlc()) {
+    tcaEscribir(TCA_S1, 1, 0); tcaEscribir(TCA_S1, 3, 0x00); if (tipoMod == T_RACK16 || tipoMod == T_PLC24) { tcaEscribir(TCA_S2, 1, 0); tcaEscribir(TCA_S2, 3, tipoMod == T_PLC24 ? 0xF0 : 0x00); }
     tcaEscribir(TCA_ENT, 3, 0xFF);
   } else if (tipoMod == T_LED8 || tipoMod == T_AO4) { if (tipoMod == T_AO4) { pcaDir = PCA_AO; pcaPre = 3; } pcaIniciar(); aplicarPwm(0, dutyEscrito); tcaEscribir(TCA_ENT, 3, 0xFF);
   } else if (tipoMod == T_IN16) { tcaEscribir(TCA_E1, 3, 0xFF); tcaEscribir(TCA_E2, 3, 0xFF); }
-  if (tipoMod == T_PLC24) tcaEscribir(TCA_ENT2, 3, 0xFF);
+  if (esPlc()) tcaEscribir(TCA_ENT2, 3, 0xFF);
   anaMascara = pref.getUChar("am", 0);
   tcaEscribir(TCA_LED, 1, 0); tcaEscribir(TCA_LED, 3, 0x00);
   Serial1.begin(BAUDIOS_LINK, SERIAL_8N1, P_RX, P_TX);
-  aplink::Caps c; c.tipo = tipoMod; c.nSal = tipoMod == T_RACK16 ? 16 : tipoMod == T_PLC24 ? 12 : tipoMod == T_LED8 ? 8 : (tipoMod == T_RL4 || tipoMod == T_AO4) ? 4 : 0; c.nEnt = tipoMod == T_PLC24 ? 12 : (tipoMod == T_RACK16 || tipoMod == T_LED8 || tipoMod == T_RL4 || tipoMod == T_AO4) ? 8 : tipoMod == T_IN16 ? 16 : 0; c.nAna = tipoMod == T_AI8 ? 8 : 0; c.nPwm = tipoMod == T_LED8 ? 8 : tipoMod == T_AO4 ? 4 : 0;
+  aplink::Caps c; c.tipo = tipoMod; c.nSal = tipoMod == T_RACK16 ? 16 : tipoMod == T_PLC24 ? 12 : (tipoMod == T_LED8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? 8 : (tipoMod == T_RL4 || tipoMod == T_AO4) ? 4 : 0; c.nEnt = esPlc() ? 12 : (tipoMod == T_FUERZA || tipoMod == T_RACK16 || tipoMod == T_LED8 || tipoMod == T_RL4 || tipoMod == T_AO4) ? 8 : tipoMod == T_IN16 ? 16 : 0; c.nAna = (tipoMod == T_AI8 || tipoMod == T_FUERZA) ? 8 : tipoMod == T_CEREBRO ? 4 : 0; c.nPwm = tipoMod == T_LED8 ? 8 : tipoMod == T_AO4 ? 4 : 0;
   enlace = new aplink::Enlace(hal, uidModulo(), c, true);
   enlace->maskSegura(seguraLocal);
   plc.e = enlace;
-  if (tipoMod == T_PLC24) ethIniciar();
+  if (esPlc()) ethIniciar();
 #if PLC_REV_B
-  if (tipoMod == T_PLC24) {
+  if (esPlc()) {
     rtcHay = existe(PCF_RTC);
     uint8_t b[7]; uint32_t e = 0;
     if (rtcHay && rtcLeerRegs(b) && rtc::deRegistros(b, &e) && e > 1735689600UL) { struct timeval tv = {(time_t)e, 0}; settimeofday(&tv, nullptr); }
@@ -351,30 +396,41 @@ void setup() {
   }
 #endif
   { String prg = pref.getString("plc", ""); if (prg.length() && plc.cargar(prg.c_str()) && pref.getBool("plcrun", false)) plc.modo(true); }
+#if PLC_REV_B
+  if (tipoMod == T_CEREBRO) {
+    proc = new proceso::Proceso();
+    for (int k = 1; k <= proceso::N_PUNTOS; k++) { String c = pref.getString((String("pt") + k).c_str(), ""); if (c.length()) proc->configurar(c.c_str()); }
+    pantallaIniciar();
+  }
+#endif
   esp_task_wdt_config_t w = {8000, 0, true};
   if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
   esp_task_wdt_add(nullptr);
-  Serial.printf("%s · %s · id %s · escuchando la cadena…\n", VERSION, tipoMod == T_PLC24 ? "AP PLC C24" : tipoMod == T_AO4 ? "AP Rack AO4" : tipoMod == T_RL4 ? "AP Rack RL4" : tipoMod == T_LED8 ? "AP Rack LED8" : tipoMod == T_AI8 ? "AP Rack AI8" : tipoMod == T_IN16 ? "AP Rack IN16" : "AP Rack 16", mac6().c_str());
+  Serial.printf("%s · %s · id %s · escuchando la cadena…\n", VERSION, tipoMod == T_CEREBRO ? "PLC Cerebro" : tipoMod == T_FUERZA ? "PLC Fuerza" : tipoMod == T_PLC24 ? "AP PLC C24" : tipoMod == T_AO4 ? "AP Rack AO4" : tipoMod == T_RL4 ? "AP Rack RL4" : tipoMod == T_LED8 ? "AP Rack LED8" : tipoMod == T_AI8 ? "AP Rack AI8" : tipoMod == T_IN16 ? "AP Rack IN16" : "AP Rack 16", mac6().c_str());
 }
 
 void loop() {
   uint32_t t = millis();
   while (Serial1.available()) enlace->recibir((uint8_t)Serial1.read());
   enlace->tick();
-  if (tipoMod == T_AI8) adsPaso(t);
+  if (tipoMod == T_AI8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) adsPaso(t);
   if (t - tEnt >= 5) { tEnt = t; leerEntradas(); }
   plc.paso(t);
-  if (tipoMod == T_PLC24) { modbusPaso(t); rtuPaso(t); rtcPaso(t); }
+  if (esPlc()) { modbusPaso(t); rtuPaso(t); rtcPaso(t); }
   uint16_t s = enlace->salidas();
-  if ((tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_PLC24) && (s != salidasEscritas || (fallasHw & F_I2C))) aplicarSalidas(s);
+  if (tipoMod == T_FUERZA) s = fuerzaPaso(t, s & 0xFF);
+  if ((tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_FUERZA || esPlc()) && (s != salidasEscritas || (fallasHw & F_I2C))) aplicarSalidas(s);
   if ((tipoMod == T_LED8 || tipoMod == T_AO4) && (!pwmValido || (s & 0xFF) != salidasEscritas || memcmp(dutyEscrito, enlace->dutyLocal(), 8) || (fallasHw & F_I2C))) aplicarPwm(s & 0xFF, enlace->dutyLocal());
   if (t - tLed >= 50) { tLed = t; ponerLeds(t); }
-  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); }
+  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); if (proc && enlace->rol() == aplink::Rol::CABEZA) proc->segundo(*enlace, horaLocal()); }
+#if PLC_REV_B
+  if (tipoMod == T_CEREBRO) pantallaPaso(t);
+#endif
   if (wifiActivo) web.handleClient();
   while (Serial.available()) {
     char ch = Serial.read();
     if (ch == '\n' || ch == '\r') { if (linea.length()) { bool ok = ejecutar(linea, true); Serial.println(ok ? estadoJSON() : "?"); linea = ""; } }
-    else if (linea.length() < 80) linea += ch;
+    else if (linea.length() < 120) linea += ch;
   }
   esp_task_wdt_reset();
 }

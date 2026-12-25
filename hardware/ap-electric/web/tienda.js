@@ -2,7 +2,7 @@
    No cobra. Si la base no está disponible NO dice que el pedido se envió. */
 (function () {
   "use strict";
-  var $ = function (id) { return document.getElementById(id); }, C = window.AP_CATALOGO, T = window.AP_TIENDA, NS = "http://www.w3.org/2000/svg";
+  var $ = function (id) { return document.getElementById(id); }, T = window.AP_TIENDA, C = T.abiertos(), TODOS = window.AP_CATALOGO, NS = "http://www.w3.org/2000/svg";
   var LINEAS = [["", "Todo"], ["casa", "Casa"], ["industria", "Industria"], ["luz", "Luz"], ["servicios", "Servicios"]];
   var VENTA = { preventa: "Preventa", venta: "Disponible", agotado: "Agotado", pausa: "En pausa" };
   var linea = "", q = "", vivos = {}, db = null, miId = null, mios = [], estados = {}, enviando = false, cargando = !!(window.claude && window.claude.use);
@@ -12,7 +12,7 @@
   function liga(href, t, cls) { var a = el("a", t, cls); a.href = href; return a; }
   function foto(p, i, alt) { var m = el("img"); m.src = p.foto || "img/tienda/" + p.fotos[i || 0] + ".jpg"; m.alt = alt || ""; m.width = 1200; m.height = 900; return m; }
   function por(id) { return C.filter(function (p) { return p.id === id; })[0]; }
-  function nombre(id) { var p = por(id); return p ? p.nombre : (window.AP_NOMBRES_ANTES[id] || String(id)); }
+  function nombre(id) { var p = TODOS.filter(function (x) { return x.id === id; })[0]; return p ? p.nombre : (window.AP_NOMBRES_ANTES[id] || String(id)); }
   function plano(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function estado(p) { return T.estado(p, vivos[p.id]); }
   function precio(p) { return T.precio(vivos[p.id]); }
@@ -43,8 +43,9 @@
   }
   function pintaLista() {
     var f = $("filtros"), l = $("lista"), ps = plano(q).split(/\s+/).filter(Boolean); f.textContent = ""; l.textContent = "";
-    LINEAS.forEach(function (x) { var b = el("button", x[1]); b.type = "button"; b.dataset.l = x[0]; b.setAttribute("aria-pressed", String(linea === x[0])); b.addEventListener("click", function () { linea = x[0]; q = ""; $("busca").value = ""; pintaLista(); }); f.appendChild(b); });
-    var r = C.filter(function (p) { if (ps.length) { var t = plano([p.nombre, p.corto, p.texto, p.claves, p.sirve.join(" ")].join(" ")); return ps.every(function (w) { return t.indexOf(w) >= 0; }); } return !linea || p.linea === linea; });
+    var hay = LINEAS.filter(function (x) { return !x[0] || C.some(function (p) { return T.enLista(p) && p.linea === x[0]; }); }); f.hidden = hay.length < 3;
+    if (!f.hidden) hay.forEach(function (x) { var b = el("button", x[1]); b.type = "button"; b.dataset.l = x[0]; b.setAttribute("aria-pressed", String(linea === x[0])); b.addEventListener("click", function () { linea = x[0]; q = ""; $("busca").value = ""; pintaLista(); }); f.appendChild(b); });
+    var r = C.filter(function (p) { if (!T.enLista(p)) return false; if (ps.length) { var t = plano([p.nombre, p.corto, p.texto, p.claves, p.sirve.join(" ")].join(" ")); return ps.every(function (w) { return t.indexOf(w) >= 0; }); } return f.hidden || !linea || p.linea === linea; });
     $("cuantos").textContent = ps.length ? (r.length ? r.length + (r.length === 1 ? " resultado" : " resultados") + " para «" + q + "»" : "") : "";
     if (!r.length) { mete(l, mete(el("div", null, "vacio"), el("h3", "No encontramos «" + q + "»"), el("p", "Prueba con otra palabra o cuéntanos qué quieres controlar.", "gris"), liga("#p-a-medida", "Contar mi caso", "btn p"))); return; }
     var gs = []; r.forEach(function (p) { if (gs.indexOf(p.grupo) < 0) gs.push(p.grupo); });
@@ -58,7 +59,7 @@
   function bloque(t, xs, no) { if (!xs || !xs.length) return null; var u = el("ul", null, "lista" + (no ? " no" : "")); xs.forEach(function (x) { u.appendChild(mete(el("li"), ico(no ? "i-no" : "i-si"), el("span", x))); }); return mete(el("div", null, "bloque"), el("h2", t), u); }
   function filas(xs) { var tb = el("table", null, "datos"); xs.forEach(function (x) { var th = el("th", x[0]); th.scope = "row"; tb.appendChild(mete(el("tr"), th, el("td", x[1]))); }); return tb; }
   function conecta(p) {
-    if (!p.con) return null; var im = el("img", null, "cadena"); im.src = "img/cadena.svg"; im.loading = "lazy"; im.width = 1200; im.height = 600; im.alt = "Tres módulos en cadena: cada uno recibe 24 V de la fuente y el cable AP LINK va de SIGUE a ENTRA del siguiente";
+    if (!p.con) return null; var im = el("img", null, "cadena"); im.src = "img/cadena.svg"; im.loading = "lazy"; im.width = 1200; im.height = 600; im.alt = "Tres módulos en cadena: cada uno recibe 24 V de la fuente y el cable AP LINK va de SIGUE a ENTRA del siguiente"; if (/^plc_/.test(p.placas[0])) { im.src = "img/cerebro_fuerza.svg"; im.height = 560; im.alt = "La fuente de 24 V alimenta al PLC Cerebro y, pasando por un interruptor de 40 A, al PLC Fuerza. Un cable AP LINK los une. El Cerebro recibe sensores y el Fuerza mueve las cargas"; }
     return mete(el("div", null, "bloque"), el("h2", "Cómo se conecta"), filas(p.con), im);
   }
   function pintaFicha(p) {

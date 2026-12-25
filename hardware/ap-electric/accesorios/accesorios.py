@@ -239,10 +239,13 @@ CAJA_PARED = 2.4
 CAJA_HOLG = 0.8                      # holgura alrededor de la placa por lado [H]
 CAJA_POSTE = 6.0                     # altura de los postes bajo la placa
 CAJA_PISO = 3.0
+CAJA_ALTO_DE = {"plc_cerebro": 23.0}  # caja baja: la pantalla enchufada queda a ~16.6 mm de la placa y debe verse de cerca
 CAJA_ALTO_INT = 30.0                 # espacio sobre la placa: bornas KF128 (≈11 mm), relé G2RL (≈16 mm) [H: medir con las piezas]
 GRUESO_PLACA = 1.6
 CAJA_Z0 = CAJA_PISO + CAJA_POSTE + GRUESO_PLACA      # cara superior de la placa
 DIN_X, DIN_Y = 60.0, 25.0            # tornillos de los dos clips DIN: el riel corre a lo largo de la caja
+
+def alto_int(carpeta): return CAJA_ALTO_DE.get(carpeta, CAJA_ALTO_INT)
 
 def _dims(carpeta):
     W, H = PLACAS[carpeta]["ancho"], PLACAS[carpeta]["alto"]
@@ -283,11 +286,12 @@ def caja_modulo(carpeta, disipador=False):
     fuera de las paredes cortas y agujeros para dos clips de riel DIN (avellanados por dentro). Los letreros de cada
     borne van grabados arriba de su ventana (rotulos.py). Con disipador=True el piso lleva la ventana de la barra de aluminio (ver disipador)."""
     W, H, e, OW, OH = _dims(carpeta)
-    alto = CAJA_Z0 + CAJA_ALTO_INT
+    alto = CAJA_Z0 + alto_int(carpeta); fz = carpeta == "plc_fuerza"
+    postes = [(x, y) for x, y in PLACAS[carpeta]["agujeros"] if not (fz and _en_barra_fuerza(x, H - y))]      # los 3 tornillos de en medio aprietan contra la barra
     P = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0) + _orejas(carpeta, alto) - rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, CAJA_PISO)
-    for (hx, hy) in PLACAS[carpeta]["agujeros"]:
+    for (hx, hy) in postes:
         P = P + cyl(3.4, CAJA_POSTE + 0.5, hx, H - hy, CAJA_PISO - 0.5)
-    for (hx, hy) in PLACAS[carpeta]["agujeros"]:
+    for (hx, hy) in postes:
         P = P - cyl(1.35, 12.0, hx, H - hy, 1.0)
     for (bx, by) in _tornillos_tapa(carpeta):
         P = P - cyl(1.3, 12.0, bx, by, alto - 12.0)
@@ -296,7 +300,11 @@ def caja_modulo(carpeta, disipador=False):
             P = P - bb(W + CAJA_HOLG - 0.5, W + e + 1, v["a"], v["b"], v["z0"], v["z1"]) - bb(W + CAJA_HOLG - 0.5, W + CAJA_HOLG + 1.2, v["a"], v["b"], v["z0"], alto + 1)
         elif v["pared"] == "y1": P = P - bb(v["a"], v["b"], H + CAJA_HOLG - 0.5, H + e + 1, v["z0"], v["z1"])
         else: P = P - bb(v["a"], v["b"], -e - 1, -CAJA_HOLG + 0.5, v["z0"], v["z1"])
-    if disipador:                                                          # los clips DIN van en la placa de aluminio, no en el piso
+    if fz:                                                                 # barra por el piso, disipador de aletas por debajo y dos patas que llevan los clips DIN
+        x0, x1, y0, y1 = FZ_BARRA
+        P = P - bb(x0 - 0.6, x1 + 0.6, y0 - 0.6, y1 + 0.6, -1, CAJA_PISO + 1)
+        for x, y in FZ_TORN + FZ_PATAS: P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
+    elif disipador:                                                        # los clips DIN van en la placa de aluminio, no en el piso
         x0, x1, y0, y1 = DIS_BARRA
         P = P - bb(x0 - 0.6, x1 + 0.6, y0 - 0.6, y1 + 0.6, -1, CAJA_PISO + 1)
         for x, y in DIS_TORN: P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, x, y)
@@ -323,6 +331,64 @@ def disipador():
     for x in (x0 + 8, (x0 + x1) / 2, x1 - 8):
         placa = placa - cyl(1.7, 9.0, x, (y0 + y1) / 2, T - 1); barra = barra - cyl(1.25, 5.0, x, (y0 + y1) / 2, -0.01)
     return {"placa_aluminio": placa, "barra_aluminio": barra, "almohadilla": bb(x0, x1, y0, y1, DIS_BARRA_Z, CAJA_PISO + CAJA_POSTE - 0.05)}
+
+# PLC Fuerza: las aletas metálicas (+V) de los 8 interruptores bajan por vías a la cara de abajo, en y 66-73 de la caja.
+FZ_BARRA = (2.0, 172.0, 46.6, 78.35)      # solera de aluminio de 5/16 x 1-1/4 de pulgada (7.94 x 31.75 mm), 170 mm de largo
+FZ_BARRA_Z = 7.94                         # queda a 1.06 mm de la placa: lámina térmica AISLANTE de 1.5 mm comprimida (la barra va aislada de +V)
+FZ_SINK = (12.0, 164.0, 8.0, 92.0)        # disipador extruido de 152 x 84 mm, base de 4 mm y aletas de 16 mm, por fuera de la caja
+FZ_BASE, FZ_ALETA, FZ_PASO = 4.0, 16.0, 8.0
+FZ_TORN = [(20.0, 16.0), (156.0, 16.0), (20.0, 88.0), (156.0, 88.0)]      # piso contra disipador, roscar M3 en el aluminio
+FZ_PATAS = [(9.0 if y < 40 else 7.5, y) for y in (18.0, 88.0)] + [(167.0 if y < 40 else 168.5, y) for y in (18.0, 88.0)]
+FZ_PATA_H = FZ_BASE + FZ_ALETA + 4.0      # 4 mm de aire entre las aletas y el riel o el tablero
+
+def _en_barra_fuerza(x, y):
+    x0, x1, y0, y1 = FZ_BARRA
+    return x0 < x < x1 and y0 < y < y1
+
+def disipador_fuerza():
+    """Barra, lámina aislante y disipador de aletas del PLC Fuerza en su lugar (coordenadas de la caja). No se imprimen.
+    Las aletas corren a lo alto (eje y de la caja), con el riel DIN horizontal el aire sube entre ellas."""
+    x0, x1, y0, y1 = FZ_BARRA; sx0, sx1, sy0, sy1 = FZ_SINK
+    sink = bb(sx0, sx1, sy0, sy1, -FZ_BASE, 0.0); n = int((sx1 - sx0) // FZ_PASO)
+    for i in range(n + 1): sink = sink + bb(sx0 + i * FZ_PASO, sx0 + i * FZ_PASO + 1.6, sy0, sy1, -FZ_BASE - FZ_ALETA, -FZ_BASE + 0.1) if sx0 + i * FZ_PASO + 1.6 <= sx1 else sink
+    for x, y in FZ_TORN: sink = sink - cyl(1.25, 9.0, x, y, -8.0)
+    barra = bb(x0, x1, y0, y1, 0.0, FZ_BARRA_Z)
+    for hx, hy in PLACAS["plc_fuerza"]["agujeros"]:
+        if _en_barra_fuerza(hx, 100.0 - hy): barra = barra - cyl(1.25, 7.0, hx, 100.0 - hy, 1.5)
+    for x in (30.0, 146.0): barra = barra - cyl(1.25, 5.0, x, 52.0, -0.01); sink = sink - cyl(1.7, 30.0, x, 52.0, -25.0)
+    return {"disipador_aletas": sink, "barra_aluminio": barra, "lamina_aislante": bb(x0, x1, y0, y1, FZ_BARRA_Z, CAJA_PISO + CAJA_POSTE - 0.05)}
+
+def pata_fuerza():
+    """Pata del PLC Fuerza (se imprimen dos): separa la caja del riel para que respire el disipador y lleva los tornillos de un clip DIN por lado."""
+    _, H, _, _, OH = _dims("plc_fuerza"); w = 13.0
+    P = rbox(w, OH, FZ_PATA_H, 3.0, w / 2, H / 2, 0)
+    P = P - bb(2.4, w - 2.4, 26.0, 80.0, 3.0, FZ_PATA_H - 3.0)                                             # hueco: aligera y deja pasar aire de lado
+    for x, y in FZ_PATAS[:2]: P = P - cyl(1.3, 14.0, x + 3.2, y, FZ_PATA_H - 13.0)
+    for y in (H / 2 - 41.0, H / 2 - 9.0, H / 2 + 9.0, H / 2 + 41.0): P = P - cyl(1.3, 2.4 if 26 < y < 80 else 10.0, w / 2, y, -0.01)
+    return P
+
+def patas_montadas():
+    """Las dos patas en su sitio, para revisar choques y para las fotos."""
+    W, _, e, _, _ = _dims("plc_fuerza"); p = pata_fuerza().translate([-e, 0, -FZ_PATA_H])
+    return p + p.mirror([1, 0, 0]).translate([W, 0, 0])
+
+def tapa_plc_fuerza():
+    """Tapa del PLC Fuerza: los 8 LED del panel y dos filas de ranuras sobre los interruptores y la entrada."""
+    P = tapa_modulo("plc_fuerza", LED_RACK)
+    for y in (50.0, 70.0):
+        for i in range(25): P = P - bb(16.0 + 6.0 * i - 1.25, 16.0 + 6.0 * i + 1.25, y - 7.0, y + 7.0, -1, 5)
+    return P
+
+# Pantalla del Cerebro: módulo SPI de 2.8" (86 x 50 mm) enchufado en J17; el conector queda a la derecha de la pantalla
+PANTALLA_MODULO = (47.5, 133.5, 26.5, 76.5)
+PANTALLA_VISTA = (59.0, 120.0, 28.5, 74.5)      # ventana de 61 x 46 mm para un área activa de 57.6 x 43.2 mm [H: medir el módulo comprado]
+PANTALLA_ALTO = 16.6                            # cara de la pantalla sobre la placa: zócalo 8.5 + peine 2.5 + tarjeta 1.6 + vidrio 4 [H]
+
+def tapa_plc_cerebro():
+    """Tapa del PLC Cerebro: ventana de la pantalla con marco hundido hasta el vidrio, LED del panel y agujero del botón RUN/STOP."""
+    P = tapa_modulo("plc_cerebro", LED_PLC, ("SW3",)); x0, x1, y0, y1 = PANTALLA_VISTA; f = alto_int("plc_cerebro") - PANTALLA_ALTO - 0.6
+    cono = lambda m, za, zb, k: M.hull(bb(x0 - m, x1 + m, y0 - m, y1 + m, za, za + 0.05) + bb(x0 - m - k, x1 + m + k, y0 - m - k, y1 + m + k, zb - 0.05, zb))      # paredes inclinadas: la pantalla se ve y se toca de lado
+    return P + cono(1.8, -f, 0.2, 5.5) - cono(0.0, -f - 0.01, 2.41, 7.0)
 
 def tapa_modulo(carpeta, leds, botones=()):
     """Tapa con 4 agujeros avellanados M3, una ventana sobre los LED indicados y un agujero de 6.4 mm sobre cada botón indicado."""
@@ -583,6 +649,11 @@ IMPRIMIBLES = [
     ("AP-ACC-041", "boton_home_cerebro", "Botón suelto de la tapa del CEREBRO", boton_home_cerebro, "PETG", "se pone antes de cerrar la tapa"),
     ("AP-ACC-042", "tapa_rack_ventilada", "Tapa ventilada para cualquier caja AP Rack: ranuras sobre relés y transistores", tapa_rack_ventilada, "PETG o ABS", "para RL4, Rack 16 y LED8; no usar donde caiga rebaba o agua"),
     ("AP-ACC-043", "caja_rack_disipador", "Caja de la Rack 16 rev B con ventana en el piso para la barra de aluminio", lambda: caja_modulo("rack16", True), "PETG o ABS", "con la placa y la barra AP-REF-008; la almohadilla térmica debe ser aislante"),
+    ("AP-ACC-044", "caja_plc_cerebro", "Caja del PLC Cerebro", lambda: caja_modulo("plc_cerebro"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-045", "tapa_plc_cerebro", "Tapa del PLC Cerebro con ventana para la pantalla de 2.8 pulgadas", tapa_plc_cerebro, "PETG o ABS", "se imprime con el marco hacia arriba (voltear); medir la pantalla comprada antes de imprimir"),
+    ("AP-ACC-046", "caja_plc_fuerza", "Caja del PLC Fuerza con paso para la barra de aluminio", lambda: caja_modulo("plc_fuerza"), "ABS o PETG", "con el disipador AP-REF-009 y dos patas AP-ACC-048; no es un gabinete certificado"),
+    ("AP-ACC-047", "tapa_plc_fuerza", "Tapa ventilada del PLC Fuerza", tapa_plc_fuerza, "ABS o PETG", "no usar donde caiga rebaba o agua"),
+    ("AP-ACC-048", "pata_plc_fuerza", "Pata del PLC Fuerza (van dos): deja respirar al disipador y lleva los clips DIN", pata_fuerza, "ABS o PETG", "se imprimen dos"),
     ("AP-ACC-020", "riel_demo_60", "Tramo de riel DIN TS35 de 60 mm para pruebas de ajuste", riel_demo, "PLA o PETG", "no soporta carga: solo para probar el ajuste"),
 ]
 REFERENCIAS = [
@@ -593,6 +664,7 @@ REFERENCIAS = [
     ("AP-REF-004", "ref_borne_3p", "Borne enchufable de 3 polos, paso 5.08 (modelo visual)", lambda: ref_borne_enchufable(3)),
     ("AP-REF-005", "ref_borne_2p", "Borne enchufable de 2 polos, paso 5.08 (modelo visual)", lambda: ref_borne_enchufable(2)),
     ("AP-REF-008", "ref_disipador_rack16", "Disipador de la Rack 16 rev B: placa de 3 mm, barra de 1/4 de pulgada y almohadilla aislante (se maquina, no se imprime)", disipador),
+    ("AP-REF-009", "ref_disipador_fuerza", "Disipador del PLC Fuerza: aletas de 152 x 84 mm, barra de 5/16 x 1-1/4 de pulgada y lámina aislante (se maquina, no se imprime)", disipador_fuerza),
     ("AP-REF-006", "ref_pila_cr2032", "Pila CR2032 (modelo visual)", ref_bateria_cr2032),
 ]
 IMPRIMIBLES.sort(key=lambda x: x[0])

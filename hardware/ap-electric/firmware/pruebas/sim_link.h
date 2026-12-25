@@ -15,6 +15,7 @@ struct Nodo : HAL {
   uint16_t ent = 0;
   uint16_t ana[8] = {};
   uint8_t anaModo = 0;
+  uint16_t fallas = 0, vin = 24000;
   Nodo(Sim* s_, int i) : s(s_), idx(i) {}
   void enviar(const uint8_t* p, size_t n) override;
   bool senseEntra() override;
@@ -68,7 +69,7 @@ struct Sim {
         if ((int)j != t.de && n[j]->e && mismoTramo(t.de, (int)j))
           for (uint8_t b : t.b) n[j]->e->recibir(b);
     }
-    for (auto& nd : n) if (nd->e) { nd->e->ponerLocales(nd->ent, 0, 24000); nd->e->ponerAnalogicas(nd->ana, 8, nd->anaModo); nd->e->aplicadas(nd->e->salidas()); nd->e->tick(); }
+    for (auto& nd : n) if (nd->e) { nd->e->ponerLocales(nd->ent, nd->fallas, nd->vin); nd->e->ponerAnalogicas(nd->ana, 8, nd->anaModo); nd->e->aplicadas(nd->e->salidas()); nd->e->tick(); }
   }
   void correr(uint32_t ms) { for (uint32_t i = 0; i < ms; i++) paso(); }
   Enlace* cabeza() {

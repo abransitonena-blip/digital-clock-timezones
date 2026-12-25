@@ -66,6 +66,11 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-ACC-041 | `stl/boton_home_cerebro.stl` | Botón suelto de la tapa del CEREBRO | PETG | 8.8 × 8.8 × 14.7 | se pone antes de cerrar la tapa |
 | AP-ACC-042 | `stl/tapa_rack_ventilada.stl` | Tapa ventilada para cualquier caja AP Rack: ranuras sobre relés y transistores | PETG o ABS | 192.4 × 106.4 × 2.4 | para RL4, Rack 16 y LED8; no usar donde caiga rebaba o agua |
 | AP-ACC-043 | `stl/caja_rack_disipador.stl` | Caja de la Rack 16 rev B con ventana en el piso para la barra de aluminio | PETG o ABS | 192.4 × 106.4 × 40.6 | con la placa y la barra AP-REF-008; la almohadilla térmica debe ser aislante |
+| AP-ACC-044 | `stl/caja_plc_cerebro.stl` | Caja del PLC Cerebro | PETG o ABS | 216.4 × 106.4 × 33.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-045 | `stl/tapa_plc_cerebro.stl` | Tapa del PLC Cerebro con ventana para la pantalla de 2.8 pulgadas | PETG o ABS | 216.4 × 106.4 × 8.2 | se imprime con el marco hacia arriba (voltear); medir la pantalla comprada antes de imprimir |
+| AP-ACC-046 | `stl/caja_plc_fuerza.stl` | Caja del PLC Fuerza con paso para la barra de aluminio | ABS o PETG | 192.4 × 106.4 × 40.6 | con el disipador AP-REF-009 y dos patas AP-ACC-048; no es un gabinete certificado |
+| AP-ACC-047 | `stl/tapa_plc_fuerza.stl` | Tapa ventilada del PLC Fuerza | ABS o PETG | 192.4 × 106.4 × 2.4 | no usar donde caiga rebaba o agua |
+| AP-ACC-048 | `stl/pata_plc_fuerza.stl` | Pata del PLC Fuerza (van dos): deja respirar al disipador y lleva los clips DIN | ABS o PETG | 13.0 × 106.4 × 24.0 | se imprimen dos |
 
 ## Modelos de referencia (`ref/`, solo visuales; .glb con color y .stl)
 
@@ -79,6 +84,7 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-REF-006 | `ref/ref_pila_cr2032.glb` | Pila CR2032 (modelo visual) |
 | AP-REF-007 | `ref/ref_cable_aplink.glb` | Cable AP LINK de 4 hilos con conectores JST XH (modelo visual) |
 | AP-REF-008 | `ref/ref_disipador_rack16.glb` | Disipador de la Rack 16 rev B: placa de 3 mm, barra de 1/4 de pulgada y almohadilla aislante (se maquina, no se imprime) |
+| AP-REF-009 | `ref/ref_disipador_fuerza.glb` | Disipador del PLC Fuerza: aletas de 152 x 84 mm, barra de 5/16 x 1-1/4 de pulgada y lámina aislante (se maquina, no se imprime) |
 
 ## Lo que falta
 

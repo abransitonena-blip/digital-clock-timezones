@@ -15,41 +15,41 @@ from letreros import nombre                                                # el 
 
 FUENTE = FontProperties(family="DejaVu Sans", weight="bold")               # viene con matplotlib: mismo resultado en cualquier equipo
 HONDO = 0.6
-ALIM = {"rl4": "24 V CC"}                                                  # las bobinas de la RL4 son de 24 V; los demás módulos, 12-30 V
-MODELOS = {"rack16": "AP RACK 16", "in16": "AP RACK IN16", "ai8": "AP RACK AI8", "led8": "AP RACK LED8", "rl4": "AP RACK RL4", "ao4": "AP RACK AO4", "plcb": "AP PLC C24"}
+ALIM = {"rl4": "24 V CC", "plc_cerebro": "10-30 V CC", "plc_fuerza": "24 V CC"}                                                  # las bobinas de la RL4 son de 24 V; los demás módulos, 12-30 V
+MODELOS = {"rack16": "AP RACK 16", "in16": "AP RACK IN16", "ai8": "AP RACK AI8", "led8": "AP RACK LED8", "rl4": "AP RACK RL4", "ao4": "AP RACK AO4", "plcb": "AP PLC C24", "plc_cerebro": "AP PLC CEREBRO", "plc_fuerza": "AP PLC FUERZA"}
 
 
 def _titulo(redes, carpeta):
     """Nombre del grupo de una borna según las redes que lleva."""
     r = " ".join(redes)
-    if "VIN_RAW" in r: return ALIM.get(carpeta, "12-30 V CC")
+    if "VIN_RAW" in r or (carpeta == "plc_fuerza" and "V24" in r): return ALIM.get(carpeta, "12-30 V CC")
     if re.search(r"\bNA\d", r): return "RELÉ " + re.search(r"\bNA(\d)", r).group(1)
     if "MB_A" in r: return "RS-485"
     if re.search(r"\bAO\d", r): return "0-10 V"
     if re.search(r"\bQ\d", r): return "SALIDAS"
-    if re.search(r"\bIN\d+\b", r): return "ANALÓGICAS"
+    if re.search(r"\b(IN|AI)\d+\b", r): return "ANALÓGICAS"
     return "ENTRADAS"
 
 
 def rotulos(carpeta):
     """[(pared, centro, z de la base, texto, altura, ancho máximo)] en coordenadas de la caja."""
-    P = A.PLACAS[carpeta]; sal, grupos, juntas = [], [], []
+    P = A.PLACAS[carpeta]; sal, grupos, juntas = [], [], []; b1, b2 = (2.0, 3.2) if A.alto_int(carpeta) < 30 else (0.0, 0.0)      # caja baja: renglones más abajo
     pared = {v["ref"]: v for v in A.ventanas(carpeta)}
     for c in P["conectores"]:
         v = pared.get(c["ref"])
         if not v: continue
         cen = (v["a"] + v["b"]) / 2
-        if c["huella"].startswith("RJ45"): sal.append((v["pared"], cen, 28.5, "RED", 4.0, 16)); continue
+        if c["huella"].startswith("RJ45"): sal.append((v["pared"], cen, 28.5 - b1, "RED", 4.0, 16)); continue
         if c["huella"].startswith("USB_C"): sal.append((v["pared"], cen, 19.5, "USB", 3.0, 12)); continue
         if c["ref"] in ("JL1", "JL2"):
-            sal += [(v["pared"], cen, 31.8, "ENTRA" if c["ref"] == "JL1" else "SIGUE", 3.6, 13.0), (v["pared"], cen, 27.0, "AP LINK", 2.4, 12.5)]; continue
+            sal += [(v["pared"], cen, 31.8 - b2, "ENTRA" if c["ref"] == "JL1" else "SIGUE", 3.6, 13.0), (v["pared"], cen, 27.0 - b1, "AP LINK", 2.4, 12.5)]; continue
         paso = min(abs(a[0] - b[0]) for a in c["patas"] for b in c["patas"] if a is not b)
-        sal += [(v["pared"], x, 26.8, nombre(red), 2.6, paso - 1.1) for x, red in c["patas"]]
+        sal += [(v["pared"], x, 26.8 - b1, nombre(red), 2.6, paso - 1.1) for x, red in c["patas"]]
         grupos.append((v["pared"], v["a"], v["b"], _titulo([red for _, red in c["patas"]], carpeta)))
     for g in sorted(grupos):                                               # bornas vecinas del mismo tipo: un solo título
         if juntas and juntas[-1][0] == g[0] and juntas[-1][3] == g[3]: juntas[-1][2] = g[2]
         else: juntas.append(list(g))
-    sal += [(p, (a + b) / 2, 31.8, t, 3.6, 21.0 if t.endswith("V CC") else b - a - 1.0) for p, a, b, t in juntas]
+    sal += [(p, (a + b) / 2, 31.8 - b2, t, 3.6, 21.0 if t.endswith("V CC") else b - a - 1.0) for p, a, b, t in juntas]
     return sal
 
 

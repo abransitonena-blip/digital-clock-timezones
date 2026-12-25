@@ -11,6 +11,9 @@ PROPIOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modelos_prop
 GRUESO = 1.6          # mm: cara superior de la placa en el GLB
 # cuerpo sencillo: cajas (x0, y0, x1, y1, z0, z1, color) en mm, ejes de la huella (Y hacia ABAJO), alturas de dibujo [H]
 SUPLENTES = {
+    "L_Changjiang_FXL0630": [(-3.5, -3.3, 3.5, 3.3, 0, 2.8, (0.22, 0.22, 0.24))],
+    "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm": [(-1.95, -2.45, 1.95, 2.45, 0.1, 1.6, (0.1, 0.1, 0.11))] +
+        [(x * 2.45 - 0.55, y - 0.2, x * 2.45 + 0.55, y + 0.2, 0, 0.25, (0.78, 0.80, 0.84)) for x in (-1, 1) for y in (-1.905, -0.635, 0.635, 1.905)],
     "SW_Push_1P1T_XKB_TS-1187A": [(-2.55, -2.55, 2.55, 2.55, 0, 1.0, (0.75, 0.76, 0.78)), (-1.2, -1.2, 1.2, 1.2, 1.0, 1.5, (0.1, 0.1, 0.11))],
     "JST_VH_B2P-VH_1x02_P3.96mm_Vertical": [(-1.95, -2.0, 5.91, 6.5, 0, 8.2, (0.90, 0.88, 0.80))],
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": [(-4.47, -3.65, 4.47, 3.65, 0, 3.2, (0.78, 0.80, 0.84))],

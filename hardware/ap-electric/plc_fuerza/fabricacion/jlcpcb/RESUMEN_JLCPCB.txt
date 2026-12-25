@@ -1,0 +1,62 @@
+AP_PLC_FUERZA: 51 tipos de pieza, 256 piezas por placa.
+Basic y Preferred no pagan montaje por tipo; cada tipo Extended paga ~3 USD por pedido (no por placa).
+
+Pedido completo (BOM/CPL normales):      20 tipos Extended  -> ~60 USD de cargo
+Pedido económico (BOM/CPL _solo_SMD):    16 tipos Extended  -> ~48 USD de cargo;
+   se sueldan a mano 14 piezas de patas: J1, J3,J4,J5, J6,J7,J8,J9,J10,J11,J12,J13, JL1, JL2
+Piezas Basic/Preferred: ~1.22 USD por placa (precio de catálogo, sin las Extended).
+
+Basic (26):
+  10uF 50V               C13585         C1,C2,C4,C7
+  100nF                  C14663         C3,C6,C11,C13,C14,C15,C17,C18,C40,C41,C42,C43,CF1,CF2,CF3,CF4,CF5,CF6,CF7,CF8
+  22uF 25V               C12891         C5
+  22uF                   C45783         C8,C9
+  10uF                   C15850         C10
+  1uF                    C15849         C12
+  10nF                   C57112         CO1,CO2,CO3,CO4,CO5,CO6,CO7,CO8
+  SS210                  C14996         D2
+  1N4148W                C81598         DG1,DG2,DG3,DG4,DG5,DG6,DG7,DG8,DI1,DI2,DI3,DI4,DI5,DI6,DI7,DI8
+  VERDE                  C72043         DL1,DL2,DL3,DL4,DL5,DL6,DL7,DL8,DP1,DP2,DP3,DP4,DP5,DP8,LI1,LI2,LI3,LI4,LI5,LI6,LI7,LI8
+  ROJO                   C2286          DP6
+  LTV-217-B              C115450        OK1,OK2,OK3,OK4,OK5,OK6,OK7,OK8
+  10k                    C25804         R1,R2,R5,R7,R10,R14,R17,RB2,RD1,RD2,RD3,RD4,RD5,RD6,RD7,RD8,RF1,RF2,RF3,RF4,RF5,RF6,RF7,RF8,RQ1,RQ2,RQ3,RQ4,RQ5,RQ6,RQ7,RQ8
+  4.7k                   C23162         R3,R4,RE1,RE2,RE3,RE4,RE5,RE6,RE7,RE8,RI1,RI2,RI3,RI4,RI5,RI6,RI7,RI8
+  100k                   C25803         R6,R15
+  5.1k                   C23186         R8,R9
+  120                    C17909         R11
+  680                    C23228         R12,R13
+  1k                     C21190         R16,RP1,RP2,RP3,RP4,RP5,RP6,RP7,RP8,RS1I,RS2I,RS3I,RS4I,RS5I,RS6I,RS7I,RS8I
+  3.3k                   C26010         RA1,RA2,RA3,RA4,RA5,RA6,RA7,RA8,RC1,RC2,RC3,RC4,RC5,RC6,RC7,RC8
+  56k                    C23206         RB1
+  15k                    C22809         RL1,RL2,RL3,RL4,RL5,RL6,RL7,RL8
+  2.2k                   C4190          RS1,RS2,RS3,RS4,RS5,RS6,RS7,RS8
+  MODO                   C318884        SW1
+  RESET                  C318884        SW2
+  SP3485EN               C8963          U5
+Preferred (4):
+  B5819W                 C64885         D3
+  SM712                  C7420375       D4
+  SMBJ33A                C19077586      D8
+  AMARILLO               C89811         DP7
+Extended (21):
+  330uF 50V              C2687701       CE1,CE2
+  SMCJ33A                C42371548      D1
+  SS510                  C18199171      D7,DQ1,DQ2,DQ3,DQ4,DQ5,DQ6,DQ7,DQ8
+  3A                     C355685        F1
+  MX1016B-10.16-02P      C5188532       J1  [THT]
+  USB-C                  C165948        J2
+  KF128-5.08-3P          C474953        J3,J4,J5  [THT]
+  KF7620-7.62-2P         C475104        J6,J7,J8,J9,J10,J11,J12,J13  [THT]
+  AP LINK ENTRA          C144395        JL1  [THT]
+  AP LINK SIGUE          C144395        JL2  [THT]
+  47uH                   C167888        L1
+  4.7uH                  C167874        L2
+  BTT6010-1ERA           C534858        QH1,QH2,QH3,QH4,QH5,QH6,QH7,QH8
+  27                     C25190         RG1,RG2,RG3,RG4,RG5,RG6,RG7,RG8
+  LMR16006XDDC           C87080         U1
+  AP63203WU              C780769        U2
+  ESP32-C3-WROOM-02      C2934560       U3
+  USBLC6-2SC6            C7519          U4
+  TCA9554PWR             C477924        U6,U8,U9
+  ADS1115IDGSR           C37593         U14,U15
+  TMP1075D               C2878381       U16,U17

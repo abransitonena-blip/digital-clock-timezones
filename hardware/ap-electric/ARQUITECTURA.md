@@ -14,6 +14,8 @@
 >
 > Hoy no existe ningún valor [M] ni [A]. «Por determinar» significa que falta evidencia.
 
+> **Actualización:** la línea industrial que se muestra al público es el PLC en dos piezas, [Cerebro y Fuerza](PLC_DOS_PIEZAS.md). Lo demás de este documento se conserva como archivo.
+
 ## 1. Corrección del alcance
 
 - Las cargas residenciales son **focos y luminarias convencionales de 127 V CA**. Llevan su propio driver o balastro y se conectan como indica su fabricante, normalmente en paralelo a la red.

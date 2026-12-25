@@ -2,11 +2,13 @@
 
 > Generado por `python3 tools/estado.py` con la evidencia del repositorio. **No se edita a mano.** Qué pide cada etapa: [PROCESO.md](PROCESO.md).
 
-**13 placas · 13 verificadas por software · 0 probadas en banco · 0 certificadas.**
+**15 placas · 15 verificadas por software · 0 probadas en banco · 0 certificadas.**
 
 | Placa | Línea | Etapa cumplida | Sigue | ERC / DRC / sin unir | Pedido | Caja | Guía de banco |
 |---|---|---|---|---|---|---|---|
 | [7R Tour](7r-tour/LEEME.md) ⚡ | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | aparte | [sí](PUESTA_EN_MARCHA.md) |
+| [AP PLC Cerebro](plc_cerebro/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP PLC Fuerza](plc_fuerza/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP PLC C24 rev A](plc/LEEME.md) (relevada por AP PLC C24 rev B) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP PLC C24 rev B](plcb/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP Rack 16](rack16/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |

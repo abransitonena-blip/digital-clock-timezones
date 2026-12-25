@@ -26,7 +26,7 @@
   }
   function pintaPrecios() {
     var c = $("preciosL"); if (c.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; c.textContent = "";
-    C.forEach(function (p) {
+    T.abiertos().forEach(function (p) {
       var v = tienda[p.id] || {}, d = el("article", null, "ped"), h = el("h3", p.nombre), pr = el("input"), s = el("select"), n = el("input"), b = el("button", "Guardar", "btn p c"), m = el("span", "", "gris chica"), puede = T.puedeVenderse(p); d.dataset.id = p.id;
       pr.type = "number"; pr.min = 0; pr.step = 1; pr.inputMode = "numeric"; pr.placeholder = "Por definir"; pr.value = T.precio(v) || ""; n.maxLength = 200; n.value = typeof v.nota === "string" ? v.nota : ""; b.type = "button"; m.setAttribute("role", "status");
       VENTA.forEach(function (e) { var o = new Option(e[1], e[0]); if (e[0] === "venta" && !puede) o.disabled = true; s.add(o); }); s.value = T.estado(p, v);

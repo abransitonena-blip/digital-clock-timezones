@@ -16,7 +16,7 @@ def nombre(red):
     """Nombre corto de una red para el letrero de su borne."""
     fijos = {"COMI": "COM", "V24": "+V", "VIN_RAW": "+V", "GND": "0V", "MB_A": "A", "MB_B": "B"}
     if red in fijos: return fijos[red]
-    for patron, sale in ((r"IN(\d+)X", r"I\1"), (r"IN(\d+)", r"A\1"), (r"(Q\d+)", r"\1"), (r"(AO\d+)", r"\1"), (r"(NA|NC|C)\d", r"\1")):
+    for patron, sale in ((r"IN(\d+)X", r"I\1"), (r"IN(\d+)", r"A\1"), (r"AI(\d+)", r"A\1"), (r"(Q\d+)", r"\1"), (r"(AO\d+)", r"\1"), (r"(NA|NC|C)\d", r"\1")):
         if re.fullmatch(patron, red): return re.sub(patron, sale, red)
     raise SystemExit("letreros.py: no sé cómo llamar a la red " + red)
 

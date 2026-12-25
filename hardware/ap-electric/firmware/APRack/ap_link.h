@@ -109,7 +109,7 @@ struct Receptor {
 };
 
 struct Caps {
-  uint8_t tipo = 0;     // 1 = AP Rack 16, 2 = AP Rack IN16, 3 = AP Rack AI8, 4 = AP Rack LED8, 5 = RL4, 6 = AO4, 7 = AP PLC C24 (ver AP_LINK.md)
+  uint8_t tipo = 0;     // 1 = AP Rack 16, 2 = AP Rack IN16, 3 = AP Rack AI8, 4 = AP Rack LED8, 5 = RL4, 6 = AO4, 7 = AP PLC C24, 8 = PLC Fuerza, 9 = PLC Cerebro (ver AP_LINK.md)
   uint8_t nSal = 0, nEnt = 0;
   uint8_t ver = VERSION;
   uint8_t nAna = 0;     // entradas analógicas (hasta MAX_ANA)
@@ -125,8 +125,8 @@ struct InfoMod {
   uint32_t visto = 0;
   uint8_t fallos = 0;
   uint16_t deseadas = 0;             // lo que el cabeza pide
-  uint16_t ana[MAX_ANA] = {};        // analógicas en milésimas (mV o µA, según anaModo)
-  uint8_t anaModo = 0;               // bit i = el canal i mide corriente (µA); 0 = tensión (mV)
+  uint16_t ana[MAX_ANA] = {};        // analógicas en milésimas (mV o µA, según anaModo; en el PLC Fuerza, mA de cada salida)
+  uint8_t anaModo = 0;               // bit i = el canal i mide corriente (µA); 0 = tensión (mV). En el PLC Fuerza: temperatura en °C (0 = sin dato)
   uint8_t duty[MAX_PWM] = {255, 255, 255, 255, 255, 255, 255, 255};   // brillo que pide el cabeza (255 = pleno)
 };
 

@@ -363,7 +363,7 @@ function pintarMods(){
     if(m.seg)t.appendChild(chip("perdió el enlace (salidas seguras)","warn"));
     if(m.f)t.appendChild(chip("falla "+m.f,"bad"));
     c.appendChild(t);
-    const tn={1:"AP Rack 16",2:"AP Rack IN16",3:"AP Rack AI8",4:"AP Rack LED8",5:"AP Rack RL4",6:"AP Rack AO4",7:"AP PLC C24"}[m.tp]||"módulo tipo "+m.tp;t.appendChild(chip(tn,""));
+    const tn={1:"AP Rack 16",2:"AP Rack IN16",3:"AP Rack AI8",4:"AP Rack LED8",5:"AP Rack RL4",6:"AP Rack AO4",7:"AP PLC C24",8:"PLC Fuerza",9:"PLC Cerebro"}[m.tp]||"módulo tipo "+m.tp;t.appendChild(chip(tn,""));
     const g=txt("div",null,"salgrid");g.style.margin="8px 0";
     for(let i=0;i<m.ns;i++){const on=(m.s>>i)&1,ch=bs+i+1,b=txt("button",ch+(on?" ●":""),"sal"+(on?" on":""));b.title="Canal "+ch+" (salida "+(i+1)+" del módulo "+m.p+")";b.dataset.ch=ch;
       b.disabled=!m.ok;b.onclick=()=>orden("C "+ch+" 2");g.appendChild(b)}

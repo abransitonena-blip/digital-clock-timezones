@@ -22,7 +22,7 @@
 <div class="franja" role="note"><div class="w" id="franja">Preventa: aparta sin pagar. Aún no hay equipos fabricados ni certificados.</div></div>
 <header class="t"><div class="w">
   <a class="logo" href="#inicio" aria-label="AP Electric, inicio"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e2600f"/><text x="20" y="27" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">AP</text></svg>AP Electric</a>
-  <nav class="cat" aria-label="Categorías"><a href="#casa">Casa</a><a href="#industria">Industria</a><a href="#luz">Luz</a><a href="#servicios">Servicios</a></nav>
+  <nav class="cat" aria-label="Secciones"><a href="#p-plc-cerebro">Cerebro</a><a href="#p-plc-fuerza">Fuerza</a><a href="#pantalla">Pantalla</a><a href="#juntos">Cómo se une</a></nav>
   <form class="busca" id="fBusca" role="search"><svg aria-hidden="true"><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar productos" autocomplete="off"></form>
   <a class="ico" href="#pedidos" aria-label="Mis pedidos"><svg aria-hidden="true"><use href="#i-caja"/></svg><span class="txt">Mis pedidos</span></a>
   <a class="ico carro" href="#carrito" id="aCarro" aria-label="Carrito, 0 productos"><svg aria-hidden="true"><use href="#i-carro"/></svg><b id="nCarro">0</b></a>
@@ -31,30 +31,43 @@
 <main>
 <div id="v-inicio">
   <section class="hero" id="inicio"><div class="w">
-    <h1>Controla la luz de tu casa y las máquinas de tu taller</h1>
-    <p>Equipos chicos para la casa y modulares para la industria. Funcionan sin internet.</p>
-    <div class="fila"><a class="btn p" href="#productos">Ver productos</a><a class="btn" href="#ayuda">Ayúdame a elegir</a></div>
-  </div><img src="img/tienda/portada.jpg" alt="Dos equipos AP Electric para tablero y las dos piezas chicas de AP Home" width="1800" height="1100"></section>
-
-  <section class="s" id="ayuda"><div class="w">
-    <div class="cab"><h2>¿Qué quieres controlar?</h2></div>
-    <div class="quiero">
-      <a href="#p-home"><svg aria-hidden="true"><use href="#i-foco"/></svg><b>Una luz de mi casa</b><span>AP Home</span></a>
-      <a href="#p-plc-c24"><svg aria-hidden="true"><use href="#i-maq"/></svg><b>Una máquina o un tablero</b><span>AP PLC C24</span></a>
-      <a href="#p-7r-tour"><svg aria-hidden="true"><use href="#i-dato"/></svg><b>Contar piezas y paros</b><span>AP Monitor 24</span></a>
-      <a href="#p-led8"><svg aria-hidden="true"><use href="#i-tira"/></svg><b>Tiras o letreros LED</b><span>Módulo LED8</span></a>
-      <a href="#p-a-medida"><svg aria-hidden="true"><use href="#i-duda"/></svg><b>Otra cosa, o no sé</b><span>Cuéntanos tu caso</span></a>
-    </div>
-  </div></section>
+    <h1>Un PLC que piensa y otro que mueve</h1>
+    <p>El Cerebro mide, decide y te muestra el proceso. El Fuerza maneja la corriente. Los une un cable.</p>
+    <div class="fila"><a class="btn p" href="#productos">Ver los dos equipos</a><a class="btn" href="#juntos">Cómo trabajan juntos</a></div>
+  </div><img src="img/tienda/portada_plc.jpg" alt="PLC Cerebro con su pantalla encendida junto al PLC Fuerza con sus aletas de aluminio" width="1800" height="1100"></section>
 
   <section class="s b" id="productos"><div class="w">
-    <div class="cab"><h2>Productos</h2></div>
+    <div class="cab"><h2>Los dos equipos</h2></div>
     <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
     <p class="gris" id="cuantos" role="status"></p>
     <div id="lista"></div>
   </div></section>
 
-  <section class="s" id="como-comprar"><div class="w">
+  <section class="s" id="pantalla"><div class="w">
+    <div class="cab"><h2>El color solo aparece cuando algo anda mal</h2><p>La pantalla del Cerebro se queda en grises mientras todo va bien. Así una alarma se nota de lejos.</p></div>
+    <div class="pantallas">
+      <figure><img src="img/pantallas/general.png" alt="Pantalla general: tres medidas del proceso dentro de su intervalo normal, sin alarmas" width="960" height="720" loading="lazy"><figcaption><b>Todo normal.</b> Cada medida se ve contra sus límites.</figcaption></figure>
+      <figure><img src="img/pantallas/general_alarma.png" alt="La misma pantalla con una alarma marcada en color, con su número de prioridad" width="960" height="720" loading="lazy"><figcaption><b>Con alarma.</b> Color, forma y número de prioridad.</figcaption></figure>
+      <figure><img src="img/pantallas/tendencia.png" alt="Gráfica de tendencia de una medida, con su intervalo normal sombreado" width="960" height="720" loading="lazy"><figcaption><b>Tendencia.</b> Los últimos 8 minutos o la última hora.</figcaption></figure>
+      <figure><img src="img/pantallas/fuerza_corte.png" alt="Corriente de cada una de las ocho salidas del PLC Fuerza; una está cortada por exceso" width="960" height="720" loading="lazy"><figcaption><b>Corriente por salida.</b> Aquí el Fuerza cortó una que se pasó.</figcaption></figure>
+    </div>
+    <p class="gris chica" style="margin-top:16px">Dibujadas por el programa del equipo con datos simulados.</p>
+  </div></section>
+
+  <section class="s b" id="juntos"><div class="w">
+    <div class="cab"><h2>Cómo trabajan juntos</h2><p>El Cerebro recibe los sensores y manda. El Fuerza enciende las cargas y le contesta cuánta corriente toma cada una.</p></div>
+    <div class="ancha" tabindex="0" role="region" aria-label="Diagrama de conexión"><img src="img/cerebro_fuerza.svg" alt="La fuente de 24 V alimenta al PLC Cerebro y, pasando por un interruptor de 40 A, al PLC Fuerza. Un cable AP LINK los une. El Cerebro recibe sensores y el Fuerza mueve las cargas" width="1200" height="560" loading="lazy"></div>
+  </div></section>
+
+  <section class="s" id="calor"><div class="w dos">
+    <img src="img/tienda/plc-fuerza_disipador.jpg" alt="PLC Fuerza desarmado: tapa, caja con la placa, barra de aluminio, patas y disipador con aletas" width="1200" height="900" loading="lazy">
+    <div class="tx"><h2>El calor sale de la caja</h2>
+      <p>Los transistores pasan su calor a una barra de aluminio, y la barra a unas aletas que quedan afuera, donde corre el aire.</p>
+      <p>Según nuestro cálculo, con 40 A y aire a 50 °C los transistores llegan a 61 °C. Su fabricante permite hasta 150 °C. Falta comprobarlo con una placa real.</p>
+      <a class="btn c" href="#p-plc-fuerza">Ver el PLC Fuerza</a></div>
+  </div></section>
+
+  <section class="s b" id="como-comprar"><div class="w">
     <div class="cab"><h2>Cómo apartar</h2></div>
     <ol class="pasos">
       <li><b>Arma tu pedido</b><span class="gris">Agrega lo que te interesa y las cantidades.</span></li>
@@ -63,22 +76,24 @@
     </ol>
   </div></section>
 
-  <section class="s b" id="nosotros"><div class="w dos">
-    <img src="img/casa_ambiente.jpg" alt="Una lámpara de mesa conectada a un módulo AP Home sobre un piso de madera" width="1200" height="750" loading="lazy">
-    <div class="tx"><h2>Entre una lámpara y una máquina</h2>
-      <p>En una casa, alguien se levanta a apagar la luz cada noche. En un taller, una máquina se detiene y nadie sabe por qué. Los dos problemas se resuelven igual: un equipo que abre y cierra un circuito, y avisa.</p>
-      <p>Para la casa lo hacemos chico y discreto. Para la industria, modular y fácil de programar. Y si algo no lo hemos medido, lo decimos.</p>
-      <a class="btn c" href="ingenieria.html">Ver la ingeniería</a></div>
+  <section class="s" id="nosotros"><div class="w dos">
+    <div class="tx"><h2>Una máquina se detiene y nadie sabe por qué</h2>
+      <p>De ahí salió AP Electric. Un equipo que controla también debería explicarse: qué está pasando, qué se salió de lo normal y qué hacer.</p>
+      <p>Y si algo no lo hemos medido, lo decimos.</p>
+      <a class="btn c" href="#p-a-medida">Cuéntanos tu caso</a></div>
+    <img src="img/tienda/plc-cerebro_abierto.jpg" alt="PLC Cerebro con la tapa levantada: se ven la placa y la pantalla" width="1200" height="900" loading="lazy">
   </div></section>
 
-  <section class="s" id="preguntas"><div class="w">
+  <section class="s b" id="preguntas"><div class="w">
     <div class="cab"><h2>Preguntas frecuentes</h2></div>
     <div class="faq">
       <details><summary>¿Me cobran al enviar el pedido?</summary><p>No. La página no pide tarjeta ni datos bancarios. Solo guarda tu pedido para responderte.</p></details>
-      <details><summary>¿Cuándo me entregan?</summary><p>Todavía no hay fecha. Los equipos están diseñados y revisados por computadora; falta fabricarlos, probarlos y, los de 127 V, certificarlos.</p></details>
+      <details><summary>¿Cuándo me entregan?</summary><p>Todavía no hay fecha. Los equipos están diseñados y revisados por computadora; falta fabricarlos y probarlos.</p></details>
       <details><summary>¿Por qué no veo precios?</summary><p>Porque aún no están definidos. Cuando lo estén aparecerán en cada producto. Mientras, te los damos en la respuesta a tu pedido.</p></details>
-      <details><summary>¿Necesito internet?</summary><p>No para que funcionen. AP Home trabaja con su botón y tu apagador, y los equipos industriales por cable. El celular se conecta en tu propia red.</p></details>
-      <details><summary>¿Puedo instalarlo yo?</summary><p>Lo que toca 127 V debe instalarlo una persona competente, con el circuito apagado. Los módulos industriales van en un gabinete cerrado.</p></details>
+      <details><summary>¿Puedo comprar solo uno?</summary><p>El Cerebro sí trabaja solo, con cargas de hasta medio ampere por salida. El Fuerza necesita un Cerebro que le dé órdenes.</p></details>
+      <details><summary>¿Puede manejar motores de 220 o 440 V?</summary><p>Sí, por medio de un contactor. El Fuerza enciende la bobina de 24 V CC del contactor y el contactor abre y cierra el motor. Nunca conectes esos voltajes directo al equipo.</p></details>
+      <details><summary>¿Necesito internet?</summary><p>No. Todo funciona por cable y en tu propia red.</p></details>
+      <details><summary>¿Puedo instalarlo yo?</summary><p>Debe instalarlo una persona competente, en un gabinete cerrado y con la energía cortada.</p></details>
       <details><summary>¿Sirven como paro de emergencia?</summary><p>No. Ningún equipo AP Electric es un dispositivo de seguridad ni sustituye un paro de emergencia.</p></details>
     </div>
   </div></section>
@@ -98,7 +113,7 @@
       <label class="campo" for="pNombre">Nombre<input id="pNombre" maxlength="80" autocomplete="name"><span class="err" id="eNombre" hidden>Escribe tu nombre.</span></label>
       <label class="campo" for="pContacto">Correo o teléfono<input id="pContacto" maxlength="120" autocomplete="email"><span class="err" id="eContacto" hidden>Escribe un correo o un teléfono de 10 dígitos.</span></label>
       <label class="campo" for="pCiudad"><span>Ciudad <small>(opcional)</small></span><input id="pCiudad" maxlength="80" autocomplete="address-level2"></label>
-      <label class="campo" for="pMsg"><span>¿Qué quieres controlar? <small>(opcional)</small></span><textarea id="pMsg" rows="3" maxlength="1000" placeholder="Ej.: las luces del patio, o una bomba con sensor de nivel"></textarea></label>
+      <label class="campo" for="pMsg"><span>¿Qué quieres controlar? <small>(opcional)</small></span><textarea id="pMsg" rows="3" maxlength="1000" placeholder="Ej.: dos bombas de 24 V con sensor de nivel"></textarea></label>
       <label class="marca-ok" for="pAcepto"><input type="checkbox" id="pAcepto"><span>Entiendo que es una preventa: no pago nada y todavía no hay precio ni fecha de entrega.</span></label><span class="err" id="eAcepto" hidden>Marca esta casilla para continuar.</span>
       <button class="btn p" type="submit" id="bEnviar">Enviar pedido sin pagar</button>
       <div id="pEstado" role="status"></div>
@@ -113,10 +128,10 @@
 <div class="aviso-f" id="avisoF" role="status" hidden><span id="avisoT"></span><a href="#carrito">Ver carrito</a></div>
 
 <footer><div class="w">
-  <div><b>AP Electric</b><p>Control de luz para la casa y de máquinas para la industria.</p></div>
-  <div><b>Comprar</b><a href="#casa">Casa</a><a href="#industria">Industria</a><a href="#luz">Luz</a><a href="#servicios">Servicios</a><a href="#pedidos">Mis pedidos</a></div>
+  <div><b>AP Electric</b><p>PLC en dos piezas para procesos industriales.</p></div>
+  <div><b>Comprar</b><a href="#p-plc-cerebro">PLC Cerebro</a><a href="#p-plc-fuerza">PLC Fuerza</a><a href="#pedidos">Mis pedidos</a></div>
   <div><b>Ayuda</b><a href="#como-comprar">Cómo apartar</a><a href="#preguntas">Preguntas frecuentes</a><a href="#p-a-medida">Cuéntanos tu caso</a></div>
-  <div><b>Más</b><a href="ingenieria.html">Ingeniería</a><a href="panel.html">Probar el panel</a><a href="consola.html">Probar la consola</a><a href="equipo.html" id="aEquipo" hidden>Administrar la tienda</a></div>
+  <div><b>Más</b><a href="panel.html">Probar el panel</a><a href="consola.html">Probar la consola</a><a href="equipo.html" id="aEquipo" hidden>Administrar la tienda</a></div>
   <p class="leg">Las imágenes son renders del diseño. Ningún equipo está fabricado, medido ni certificado (NOM, IFT, UL, CE).</p>
 </div></footer>
 

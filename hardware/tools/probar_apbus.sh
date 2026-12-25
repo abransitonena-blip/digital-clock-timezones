@@ -21,6 +21,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_rack prueba_rack.cpp
 /tmp/prueba_rack
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_plc_rack prueba_plc_rack.cpp
 /tmp/prueba_plc_rack
+g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_cerebro prueba_cerebro.cpp      # PLC Cerebro y PLC Fuerza: medidas, alarmas, tendencias, pantalla y fusible electrónico
+/tmp/prueba_cerebro
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_modbus_tcp prueba_modbus_tcp.cpp
 /tmp/prueba_modbus_tcp
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_ejemplos_plc prueba_ejemplos_plc.cpp

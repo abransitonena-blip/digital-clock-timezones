@@ -3,6 +3,26 @@
    placas: carpetas de productos.json; su etapa llega de estado.js (lo escribe tools/estado.py).
    red: toca 127 V, así que solo se puede poner en venta al llegar a la etapa 7 (certificado). El resto del equipo, en la 6 (piloto). Los servicios no esperan etapa. */
 window.AP_CATALOGO = [
+  { id: "plc-cerebro", nombre: "PLC Cerebro", linea: "industria", grupo: "El PLC en dos piezas", placas: ["plc_cerebro"], destacado: 1,
+    corto: "Piensa, mide y te muestra el proceso en su pantalla.", fotos: ["plc-cerebro", "plc-cerebro_abierto", "plc-cerebro_atras"],
+    texto: "Lee tus sensores, corre tu programa en escalera y dibuja lo que pasa: valores, tendencias y alarmas. Su fuente se ajusta sola a lo que le des entre 10 y 30 V. Maneja cargas chicas; las grandes se las pide al PLC Fuerza por un cable.",
+    sirve: ["Bombeo, tanques, bandas y secuencias de máquina", "Ver nivel, presión o temperatura con sus límites", "Conectar con pantallas y SCADA por Modbus TCP o RS-485"],
+    necesitas: ["Fuente de 10 a 30 V CC", "El PLC Fuerza, si tus cargas pasan de medio ampere", "Un gabinete cerrado"],
+    no: ["Paro de emergencia ni funciones de seguridad", "Conectar 127 o 220 V a sus bornes"],
+    incluye: ["PLC con pantalla táctil y caja", "AP Lógica: programación en escalera", "Panel AP en el navegador"],
+    con: [["Frente: I1 a I12 y COM", "Botones y sensores de 12 a 30 V. COM es su cable de regreso."], ["Frente: SIGUE", "Cable AP LINK al conector ENTRA del PLC Fuerza."], ["Frente: USB", "Para cargar el programa y probar."], ["Atrás: Q1 a Q8", "Relevadores, pilotos y bobinas de contactor. La carga va entre +V y su Q."], ["Atrás: A1 a A4", "Sensores de 0 a 10 V. Para 4 a 20 mA se cierra un puente en la placa."], ["Atrás: RS-485", "Modbus con variadores y medidores."], ["Atrás: +V y 0V", "Alimentación de 10 a 30 V."], ["Costado: RED", "Cable Ethernet."]],
+    datos: [["Entradas digitales", "12, de 12 a 30 V"], ["Entradas analógicas", "4, de 0 a 10 V o 4 a 20 mA"], ["Salidas", "8 a transistor, meta de 0.5 A cada una"], ["Pantalla", "2.8 pulgadas táctil, 320 × 240"], ["Alimentación", "10 a 30 V CC, se regula sola"], ["Red", "Ethernet, Modbus TCP y RS-485"], ["Medidas con caja", "216 × 106 × 36 mm"]], van: ["plc-fuerza"], claves: "plc automata maquina ethernet modbus escalera ladder control pantalla hmi grafica tendencia alarma presion nivel temperatura analogica bomba" },
+
+  { id: "plc-fuerza", nombre: "PLC Fuerza", linea: "industria", grupo: "El PLC en dos piezas", placas: ["plc_fuerza"], destacado: 2,
+    corto: "Mueve la corriente fuerte, con disipador de aluminio y cable grueso.", fotos: ["plc-fuerza", "plc-fuerza_disipador", "plc-fuerza_abierto", "plc-fuerza_atras"],
+    texto: "Abre y cierra ocho cargas de 24 V CC. Mide la corriente de cada una y su temperatura, y corta sola la que se pase del límite que le pongas. Una barra de aluminio lleva el calor de la placa a las aletas, fuera de la caja.",
+    sirve: ["Motores, válvulas y calefactores de 24 V CC", "Bobinas de contactores que mandan motores de 127, 220 o 440 V", "Saber cuánta corriente toma cada carga"],
+    necesitas: ["Un PLC Cerebro que le dé órdenes", "Fuente de 24 V CC con la corriente de tus cargas", "Un fusible o interruptor de CC de 40 A antes de su borna", "Espacio libre para que el aire pase entre las aletas"],
+    no: ["Conectar 127, 220 o 440 V directo: se usa un contactor", "Paro de emergencia ni funciones de seguridad", "Medir consumo para facturar"],
+    incluye: ["Placa de potencia con su caja", "Barra, lámina térmica y disipador de aluminio", "Patas para tablero"],
+    con: [["Atrás: 24 V CC, +V y 0V", "Entrada de potencia. Acepta cable de hasta 6 AWG."], ["Atrás: Q1 a Q8", "Cada carga va entre su Q y el 0V de al lado. Cable de hasta 10 AWG."], ["Frente: ENTRA", "Cable AP LINK que viene del Cerebro."], ["Frente: SIGUE", "A otro PLC Fuerza, si necesitas más salidas."], ["Frente: I1 a I8 y COM", "Ocho entradas más, cerca de la máquina."], ["Frente: USB", "Para cargar el programa y probar."]],
+    datos: [["Salidas", "8, conmutan el positivo"], ["Corriente por salida", "Hasta 9 A, límite ajustable desde 0.5 A (diseño, sin medir)"], ["Corriente total", "40 A (diseño, sin medir)"], ["Alimentación", "24 V CC"], ["Entradas", "8 digitales"], ["Mide", "Corriente por salida, voltaje y temperatura en dos puntos"], ["Calor calculado", "5.2 W a 40 A en el peor caso"], ["Medidas con caja y disipador", "192 × 106 × 67 mm"]], van: ["plc-cerebro"], claves: "potencia corriente disipador calor motor valvula calefactor contactor amperes 24 v proceso industrial salida cable" },
+
   { id: "home", nombre: "AP Home", linea: "casa", grupo: "Para tu casa", placas: ["home_cerebro", "home_potencia_mini"], red: true, destacado: 1,
     corto: "Prende y apaga una luz desde el botón, tu apagador o el celular.", fotos: ["home", "home_abierto"],
     texto: "Son dos piezas chicas. El cerebro queda a la mano y trabaja solo en baja tensión. La pieza de potencia abre y cierra los 127 V dentro de su propia caja de registro. Las une un cable de cuatro hilos.",
@@ -71,9 +91,16 @@ window.AP_CATALOGO = [
   { id: "piloto", nombre: "Prueba piloto de 30 días", linea: "servicios", grupo: "Servicios", servicio: true, corto: "Prueba el AP Monitor 24 en una máquina real, acompañado.", foto: "img/rustico/tablero_fuente.jpg",
     texto: "Buscamos de 3 a 5 plantas o integradores. Empieza cuando las primeras placas pasen sus pruebas de banco.", sirve: ["Plantas con máquinas sin datos", "Integradores"], necesitas: ["Una máquina con sensores de 24 V", "Permiso por escrito de la planta"], no: [], incluye: ["Instalación guiada", "Revisión de resultados al final"], datos: [["Duración", "30 días"], ["Inicio", "Sin fecha todavía"]], van: ["7r-tour"], claves: "piloto prueba planta" }
 ];
+/* VITRINA: lo único que se ve en la tienda. Los demás productos siguen completos arriba, archivados: para volver a mostrar uno, agrega su id aquí;
+   para mostrarlos todos, pon null. «a-medida» no sale en la lista, pero su página sigue abierta para quien quiera contar su caso. */
+window.AP_VITRINA = ["plc-cerebro", "plc-fuerza"];
+window.AP_SIN_LISTAR = ["a-medida"];
 /* nombres de solicitudes anteriores a la tienda */
 window.AP_NOMBRES_ANTES = { "ap-monitor-24": "AP Monitor 24", "7r-tour-ca": "7R Tour CA", "ap-gate": "AP GATE", "ap-io": "AP PRO DO8 · DI8 · AI4", "ap-uno": "AP UNO", "ap-rack-16": "AP Rack 16", "ap-rack-modulos": "Módulos AP Rack", "ap-panel": "Panel AP", "ap-accesorios": "Complementos 3D", "ap-energia": "AP Energía", "home-plug": "Home Plug", "home-switch": "Home Switch", "linea-luz": "Línea Luz", "consola": "Consola AP Base", "ap-studio": "AP Studio" };
 window.AP_TIENDA = {
+  todo: function () { return !window.AP_VITRINA || !!window.AP_MOSTRAR_TODO; },
+  enLista: function (p) { return this.todo() || window.AP_VITRINA.indexOf(p.id) >= 0; },
+  abiertos: function () { var t = this; return window.AP_CATALOGO.filter(function (p) { return t.enLista(p) || window.AP_SIN_LISTAR.indexOf(p.id) >= 0; }); },
   etapa: function (p) { var e = window.AP_ETAPAS || {}; return (p.placas || []).length ? Math.min.apply(null, p.placas.map(function (c) { return e[c] || 0; })) : 0; },
   minimo: function (p) { return p.servicio ? 0 : p.red ? 7 : (p.min || 6); },
   puedeVenderse: function (p) { return p.servicio || (!!(p.placas || []).length && this.etapa(p) >= this.minimo(p)); },

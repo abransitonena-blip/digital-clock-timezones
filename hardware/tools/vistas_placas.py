@@ -5,7 +5,7 @@ import os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 AP = "ap-electric"; TMP = "/tmp/vistas_placas"
-P = {"rack16": ("AP_RACK16", "rack16"), "in16": ("AP_IN16", "in16"), "ai8": ("AP_AI8", "ai8"), "led8": ("AP_LED8", "led8"), "rl4": ("AP_RL4", "rl4"), "ao4": ("AP_RACKAO4", "ao4"), "plc": ("AP_PLC_C24", "plc_c24"), "plcb": ("AP_PLC_C24B", None)}
+P = {"rack16": ("AP_RACK16", "rack16"), "in16": ("AP_IN16", "in16"), "ai8": ("AP_AI8", "ai8"), "led8": ("AP_LED8", "led8"), "rl4": ("AP_RL4", "rl4"), "ao4": ("AP_RACKAO4", "ao4"), "plc": ("AP_PLC_C24", "plc_c24"), "plcb": ("AP_PLC_C24B", None), "plc_cerebro": ("AP_PLC_CEREBRO", None), "plc_fuerza": ("AP_PLC_FUERZA", None)}
 CARAS = {"cara_superior": "F.Cu,F.Mask,F.SilkS,Edge.Cuts", "cara_inferior": "B.Cu,B.Mask,B.SilkS,Edge.Cuts", "pistas": "B.Cu,F.Cu,Edge.Cuts"}
 
 

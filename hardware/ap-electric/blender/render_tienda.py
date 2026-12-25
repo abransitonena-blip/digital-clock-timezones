@@ -83,6 +83,44 @@ def disipador():
     return m + [p, b, a]
 
 
+def bloque(x0, x1, y0, y1, z0, z1):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); o = bpy.context.active_object; o.scale = (x1 - x0, y1 - y0, z1 - z0); return o
+
+
+def pantalla(x0, x1, y0, y1, z, imagen):
+    """Cara de la pantalla encendida con una imagen que dibujó el programa (firmware/APRack/pantalla.h con datos simulados)."""
+    m = bpy.data.materials.new("pantalla"); m.use_nodes = True; n = m.node_tree; t = n.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(RAIZ, "web", "img", "pantallas", imagen + ".png")); e = n.nodes.new("ShaderNodeEmission"); e.inputs[1].default_value = 0.92
+    n.links.new(t.outputs[0], e.inputs[0]); n.links.new(e.outputs[0], n.nodes["Material Output"].inputs[0])
+    me = bpy.data.meshes.new("p"); me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
+    for l, c in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))): l.uv = c
+    o = bpy.data.objects.new("p", me); bpy.context.collection.objects.link(o); me.materials.append(m); return o
+
+
+def plc2(cual, abierto, mov=(0, 0), imagen="general", despiece=0.0):
+    """PLC Cerebro y PLC Fuerza. Marco: el de la caja (accesorios.py), en metros."""
+    placa = "AP_PLC_" + cual.upper(); ant = set(bpy.data.objects); imp = lambda f: R.importar_stl(os.path.join(RAIZ, "accesorios", f))
+    c = imp("stl/caja_plc_%s.stl" % cual); pintar(c, GRAFITO); t = imp("stl/tapa_plc_%s.stl" % cual); pintar(t, NARANJA); l = imp("letras/plc_%s.stl" % cual); l.data.materials.clear(); l.data.materials.append(R.material("letras", (0.93, 0.92, 0.88), 0.5, 0.0))
+    objs = R.importar_glb(os.path.join(GLB, placa + ".glb")); m = [x for x in objs if x.type == "MESH"]; W = 0.200 if cual == "cerebro" else 0.176; alto = 0.0336 if cual == "cerebro" else 0.0406
+    for x in objs:
+        if x.parent is None: x.location += Vector((-0.100, 0.200, 0.009))
+    z = alto + (0.045 if abierto else 0.0); t.location.z = z; zt = z + 0.0024
+    if cual == "cerebro":
+        zp = 0.0106 + 0.0166 + (0.012 if abierto else 0.0); b = bloque(0.0475, 0.1335, 0.0265, 0.0765, zp - 0.0056, zp - 0.0040); pintar(b, (0.02, 0.10, 0.22), 0.5); v = bloque(0.0555, 0.1235, 0.0270, 0.0760, zp - 0.0040, zp); pintar(v, (0.012, 0.012, 0.014), 0.2)
+        pantalla(0.0607, 0.1183, 0.0299, 0.0731, zp + 0.0002, imagen); letrero("AP", 0.006, 0.064, zt, 0.020); letrero("ELECTRIC", 0.006, 0.056, zt, 0.0055); letrero("CEREBRO", 0.006, 0.028, zt, 0.0088)
+    else:
+        letrero("AP", 0.012, 0.021, zt, 0.018); letrero("ELECTRIC", 0.012, 0.013, zt, 0.0046); letrero("FUERZA", 0.050, 0.0165, zt, 0.0150); d = despiece
+        for x0, x1, y0, y1, z0, z1, dz in [(0.002, 0.172, 0.0466, 0.07835, 0.0, 0.00794, -0.95 * d), (0.012, 0.164, 0.008, 0.092, -0.004, 0.0, -2.1 * d)] + [(0.012 + i * 0.008, 0.0136 + i * 0.008, 0.008, 0.092, -0.020, -0.0039, -2.1 * d) for i in range(19)]:
+            aluminio(bloque(x0, x1, y0, y1, z0 + dz, z1 + dz))
+        if d: a = bloque(0.002, 0.172, 0.0466, 0.07835, 0.009 - 0.0011 - 0.60 * d, 0.009 - 0.60 * d); pintar(a, (0.10, 0.33, 0.55), 0.7)
+        for izq in (True, False):
+            p = imp("stl/pata_plc_fuerza.stl"); pintar(p, GRAFITO); p.location += Vector((-0.0032 if izq else W + 0.0032, 0, -0.024 - 1.15 * d))
+            if not izq: p.scale.x = -p.scale.x
+    nuevos = [x for x in bpy.data.objects if x not in ant]
+    for x in nuevos:
+        if x.parent is None: x.location += Vector((*mov, 0)[:3])
+    return [x for x in nuevos if x.type == "MESH"]
+
+
 def piezas():
     x = y = 0.0; alto = 0.0; sal = []
     for i, n in enumerate(("clip_riel_3cables", "peine_cables_8", "cubierta_bornera_3p", "clip_cable_8mm", "tope_riel_din", "soporte_sensor_m12", "base_brida", "clip_din_atornillable", "etiquetero_riel")):
@@ -103,6 +141,13 @@ if __name__ == "__main__":
     if q("atras"):
         for m, n in ((MOD[5], "rl4_atras"), (MOD[1], "rack-16_atras")): estudio(mu); foto(montar(*m[1:], False), n, azim=-28 + 180, elev=24, dist=4.0)
     if q("disipador"): estudio(mu); foto(disipador(), "rack-16_disipador", azim=-28, elev=19, dist=5.4)
+    if q("cerebro"):
+        for n, a, k in (("plc-cerebro", (False,), {}), ("plc-cerebro_abierto", (True,), {}), ("plc-cerebro_atras", (False,), {"azim": 152, "elev": 24})): estudio(mu); foto(plc2("cerebro", *a), n, dist=4.35, **(k or {"elev": 44}))
+    if q("fuerza"):
+        estudio(mu); foto(plc2("fuerza", False), "plc-fuerza", dist=4.6); estudio(mu); foto(plc2("fuerza", False), "plc-fuerza_atras", azim=152, elev=23, dist=4.5)
+        estudio(mu); foto(plc2("fuerza", True), "plc-fuerza_abierto", dist=4.8); estudio(mu); foto(plc2("fuerza", True, despiece=0.050), "plc-fuerza_disipador", azim=-28, elev=21, dist=6.6)
+    if q("portada2"):
+        estudio(mu, "1800x1100"); foto(plc2("cerebro", False, (0, 0, -0.024)) + plc2("fuerza", False, (0.225, 0.02), despiece=0.0), "portada_plc", azim=-14, elev=30, dist=4.25)
     if q("home"):
         for ab in (False, True): estudio(mu); foto(home(ab), "home" + ("_abierto" if ab else ""), dist=4.6)
     if q("piezas"): estudio(mu); foto(piezas(), "piezas", azim=-20, elev=42, dist=4.6)

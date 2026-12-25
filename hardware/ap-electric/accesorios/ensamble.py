@@ -18,6 +18,8 @@ import accesorios as A
 M3D = os.path.join(A.HERE, "..", "web", "modelos3d")
 # carpeta: (GLB, caja, tapa, cara superior de la placa, alto de la caja)
 MONTAJES = {
+    "plc_cerebro": ("AP_PLC_CEREBRO", "caja_plc_cerebro", "tapa_plc_cerebro", A.CAJA_Z0, A.CAJA_Z0 + A.alto_int("plc_cerebro")),
+    "plc_fuerza": ("AP_PLC_FUERZA", "caja_plc_fuerza", "tapa_plc_fuerza", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "plc": ("AP_PLC_C24", "caja_plc", "tapa_caja_plc", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "plcb": ("AP_PLC_C24B", "caja_plc", "tapa_caja_plc", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "rack16": ("AP_RACK16", "caja_rack", "tapa_caja_rack", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
@@ -68,6 +70,29 @@ def revisar_disipador(c, pts, z0):
     return mal
 
 
+def revisar_fuerza(c, pts, z0):
+    """PLC Fuerza: disipador, barra, lámina y patas contra la caja y contra la placa; los 8 interruptores sobre la barra."""
+    mal = []; caja = A.M(A.manifold_malla(c)); D = A.disipador_fuerza(); patas = A.patas_montadas(); x0, x1, y0, y1 = A.FZ_BARRA; bajo = z0 - A.GRUESO_PLACA
+    for n, m in list(D.items()) + [("patas", patas)]:
+        if (caja ^ m).volume() > 0.5: mal.append("%s choca con la caja" % n)
+    if (D["disipador_aletas"] ^ patas).volume() > 0.5: mal.append("las patas chocan con el disipador")
+    en = pts[(pts[:, 0] > x0 - 1) & (pts[:, 0] < x1 + 1) & (pts[:, 1] > y0 - 1) & (pts[:, 1] < y1 + 1)]
+    if (en[:, 2] < bajo - 0.15).any(): mal.append("hay patas o piezas bajo la placa encima de la barra")
+    if min(p[2] for p in [patas.bounding_box()]) >= D["disipador_aletas"].bounding_box()[2]: mal.append("las aletas tocan el riel")
+    if not (y0 < 66.0 and y1 > 73.0): mal.append("los interruptores no quedan sobre la barra")
+    return mal
+
+
+def revisar_pantalla(c, t, pts, z0):
+    """PLC Cerebro: el módulo de pantalla (86 x 50) cabe entre la placa y la tapa, y su cara queda al fondo de la ventana."""
+    mal = []; x0, x1, y0, y1 = A.PANTALLA_MODULO; m = A.bb(x0, x1, y0, y1, z0 + 11.0, z0 + A.PANTALLA_ALTO)
+    if (A.M(A.manifold_malla(t)) ^ m).volume() > 0.5: mal.append("la pantalla choca con la tapa")
+    if (A.M(A.manifold_malla(c)) ^ m).volume() > 0.5: mal.append("la pantalla choca con la caja")
+    en = pts[(pts[:, 0] > x0) & (pts[:, 0] < x1 - 5) & (pts[:, 1] > y0) & (pts[:, 1] < y1)]
+    if en[:, 2].max() > z0 + 10.5: mal.append("una pieza de %.1f mm queda debajo de la pantalla" % (en[:, 2].max() - z0))
+    return mal
+
+
 def revisar(carpeta):
     glb, caja, tapa, z0, alto = MONTAJES[carpeta]; pedido, carpeta = carpeta, carpeta.split("+")[0]; P = A.PLACAS[carpeta]; W, H = P["ancho"], P["alto"]; mal = []
     c, t = A.a_trimesh(F[caja]()), tapa_montada(carpeta, tapa, alto)
@@ -77,6 +102,7 @@ def revisar(carpeta):
     if alta > alto: mal.append("la pieza más alta no cabe bajo la tapa")
     # postes
     for (x, y) in P["agujeros"]:
+        if carpeta == "plc_fuerza" and A._en_barra_fuerza(x, H - y): continue          # ese tornillo va a la barra, no a un poste
         d = c.contains([[x, H - y, z0 - 3.0], [x + 2.0, H - y, z0 - 3.0], [x - 2.0, H - y, z0 - 3.0]])
         if d[0] or not (d[1] or d[2]): mal.append("poste mal puesto en (%.1f, %.1f)" % (x, y))
     # interferencias: puntos de la placa dentro del plástico (se quita la piel de 0.05 mm del apoyo en los postes)
@@ -87,13 +113,15 @@ def revisar(carpeta):
     # la placa entra por arriba, en línea recta, sin chocar con nada (con todo y las piezas que asoman del borde)
     s = pts[::9]
     if any(c.contains(s + [0, 0, k]).any() for k in np.linspace(0.3, alto - z0 + 2.0, 14)): mal.append("la placa no puede entrar por arriba")
+    if pedido == "plc_fuerza": mal += revisar_fuerza(c, pts, z0)
+    if pedido == "plc_cerebro": mal += revisar_pantalla(c, t, pts, z0)
     if pedido.endswith("+disipador"): mal += revisar_disipador(c, pts, z0)
     # caja contra tapa
     if (F[caja]() ^ A.M(A.manifold_malla(t))).volume() > 1.0: mal.append("la tapa se encima con la caja")
     # salida de los conectores del borde
     libres = 0
     for v in P["conectores"]:
-        if v["huella"].startswith(("SolderJumper", "PinHeader")): continue
+        if v["huella"].startswith(("SolderJumper", "PinHeader", "PinSocket")): continue
         x0, y0, x1, y1 = v["caja"]; vert = v["huella"].startswith("JST")
         zz = z0 + (9.0 if vert else 3.0)                      # altura por donde sale el cable
         if v["huella"].startswith("RJ45"): o = [[x1, H - (y0 + (y1 - y0) * f), zz] for f in (0.15, 0.5, 0.85)]; d = [1.0, 0, 0]

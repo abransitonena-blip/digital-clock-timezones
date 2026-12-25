@@ -77,6 +77,19 @@ CONOCIDOS = {
     ("25MHz", "Crystal_SMD_3225-4Pin_3.2x2.5mm"): ("C331600", "Extended"),        # TXC 7V25000025, 18 pF
     ("PCF8563T/5,518", "SOIC-8_3.9x4.9mm_P1.27mm"): ("C7440", "Extended"),               # NXP, RTC I2C
     ("32.768kHz 12.5pF", "Crystal_SMD_3215-2Pin_3.2x1.5mm"): ("C32346", "Extended"),     # Epson Q13FC13500004, 12.5 pF
+    # PLC Cerebro y PLC Fuerza (diciembre 2026): códigos vistos en lcsc.com; revisar existencias al pedir
+    ("BTT6010-1ERA", "Infineon_PG-TDSO-14_3.9x8.65mm_P1.27mm_EP2.65x6.4mm"): ("C534858", "Extended"),      # Infineon PROFET, 9 A nominales
+    ("MX1016B-10.16-02P", "TerminalBlock_Maixu_MX1016B_1x02_P10.16mm"): ("C5188532", "Extended"),          # borna de entrada, existencia baja (352)
+    ("KF7620-7.62-2P", "TerminalBlock_KEFA_KF7620_1x02_P7.62mm"): ("C475104", "Extended"),
+    ("TPS54360DDA", "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias"): ("C44377", "Extended"),
+    ("8.2uH", "L_Changjiang_FXL0630"): ("C167222", "Extended"),
+    ("SS510", "D_SMA"): ("C18199171", "Extended"),
+    ("SMCJ33A", "D_SMC"): ("C42371548", "Extended"),
+    ("AO3401A", "SOT-23"): ("C15127", "Basic Component"),
+    ("6.8nF", "C_0603_1608Metric"): ("C1631", "Extended"), ("47pF", "C_0603_1608Metric"): ("C1671", "Extended"),
+    ("13k", "R_0603_1608Metric"): ("C22797", "Extended"), ("160k", "R_0603_1608Metric"): ("C22813", "Extended"), ("510k", "R_0603_1608Metric"): ("C23192", "Extended"),
+    ("82k", "R_0603_1608Metric"): ("C23254", "Extended"), ("68k", "R_0603_1608Metric"): ("C23231", "Extended"), ("27", "R_0603_1608Metric"): ("C25190", "Extended"),
+    ("22k", "R_0603_1608Metric"): ("C31850", "Extended"), ("150", "R_0805_2012Metric"): ("C17471", "Extended"),
     ("BAT54C", "SOT-23"): ("C181200", "Extended"),                                       # Hottech, 2 Schottky cátodo común
 }
 
@@ -85,6 +98,7 @@ POR_HUELLA = {
     "SW_Push_1P1T_XKB_TS-1187A": ("C318884", "Basic Component"),     # botón 5.1 x 5.1 mm, 160 gf
     "PinSocket_2x08_P2.54mm_Vertical": ("C30734", "Extended"),          # zócalo 2x8, 8.5 mm de alto
     "PinHeader_2x08_P2.54mm_Vertical": ("C68234", "Extended"),
+    "PinSocket_1x14_P2.54mm_Vertical": ("C2905420", "Extended"),        # zócalo de la pantalla, 8.5 mm de alto
     "PinHeader_1x04_P2.54mm_Vertical": ("C5116483", "Extended"),
     "PinHeader_1x02_P2.54mm_Vertical": ("C5116481", "Extended"),        # ZHOURI 2.54-1*2
     "JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal": ("C160404", "Extended"),

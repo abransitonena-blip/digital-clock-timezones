@@ -102,6 +102,23 @@ for red, g in rb.items():
 if rb.get("USB_DN") != 19 or rb.get("USB_DP") != 20: errores.append("PLC rev B: el USB debe ir a IO19/IO20")
 bad = [g for g in rb.values() if g in (3, 45, 46) or (isinstance(g, int) and 26 <= g <= 37)]
 if bad: errores.append("PLC rev B: usa pines de arranque o de memoria: %s" % bad)
+# ---- PLC Cerebro (ESP32-S3) y PLC Fuerza (ESP32-C3): se leen las redes de la placa terminada, no del generador ----
+def _patas(carpeta, proy, ref):
+    t = open(os.path.join(R, carpeta, "kicad", proy + ".kicad_pcb"), encoding="utf-8").read()
+    for f in t.split("\n\t(footprint ")[1:]:
+        if '(property "Reference" "%s"' % ref in f:
+            return {n: red.lstrip("/") for n, red in re.findall(r'\(pad "(\w+)"(?:(?!\(pad ).)*?\(net \d+ "([^"]*)"\)', f, re.S)}
+    return {}
+ph = open(os.path.join(R, "firmware/APRack/pantalla_hw.h"), encoding="utf-8").read(); cp = {a: int(n) for a, n in re.findall(r"(P_\w+) = (\d+)", ph)}
+CER = dict(ESP_B, LCD_CS="P_LCD_CS", LCD_DC="P_LCD_DC", LCD_MOSI="P_LCD_MOSI", LCD_SCK="P_LCD_SCK", LCD_MISO="P_LCD_MISO", T_CS="P_T_CS", T_IRQ="P_T_IRQ", BLK="P_BLK")
+rc_ = {red: S3[p] for p, red in _patas("plc_cerebro", "AP_PLC_CEREBRO", "U3").items() if red not in ("3V3", "GND", "EN") and not red.startswith("unconnected")}
+for red, cte in CER.items():
+    v = cp.get(cte, c3.get(cte))
+    if rc_.get(red) != v: errores.append("PLC Cerebro %s: la placa usa IO%s y el programa IO%s (%s)" % (red, rc_.get(red), v, cte))
+for red in rc_:
+    if red not in CER and red not in ("USB_DN", "USB_DP"): errores.append("PLC Cerebro: red %s (IO%s) sin constante del programa" % (red, rc_[red]))
+r16, fz = _patas("rack16", "AP_RACK16", "U3"), _patas("plc_fuerza", "AP_PLC_FUERZA", "U3")
+if len(fz) < 15 or r16 != fz: errores.append("PLC Fuerza: las patas del ESP32-C3 no son las del Rack 16: %s" % {k: (r16.get(k), fz.get(k)) for k in set(r16) | set(fz) if r16.get(k) != fz.get(k)})
 # ---- AP Home en dos piezas: el cable de baja tensión (JST XH4 1 a 1) y el módulo ESP32 contra la placa AP Home original ----
 hc = open(os.path.join(R, "home_cerebro/gen/make.py"), encoding="utf-8").read()
 hp = open(os.path.join(R, "home_potencia/gen/make.py"), encoding="utf-8").read()

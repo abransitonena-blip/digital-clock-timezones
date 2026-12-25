@@ -9,7 +9,7 @@ import json, os
 import pcbnew
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "ap-electric"))
-PLACAS = {"plc": "AP_PLC_C24", "plcb": "AP_PLC_C24B", "rack16": "AP_RACK16", "in16": "AP_IN16", "ai8": "AP_AI8", "led8": "AP_LED8", "rl4": "AP_RL4", "ao4": "AP_RACKAO4",
+PLACAS = {"plc_cerebro": "AP_PLC_CEREBRO", "plc_fuerza": "AP_PLC_FUERZA", "plc": "AP_PLC_C24", "plcb": "AP_PLC_C24B", "rack16": "AP_RACK16", "in16": "AP_IN16", "ai8": "AP_AI8", "led8": "AP_LED8", "rl4": "AP_RL4", "ao4": "AP_RACKAO4",
           "home_cerebro": "AP_HOME_CEREBRO", "home_potencia": "AP_HOME_POTENCIA", "home_potencia_mini": "AP_HOME_POT_MINI"}
 mm = pcbnew.ToMM
 sal = {}
