@@ -4,14 +4,14 @@ let M; try { M = await Motor(); } catch (e) { $("cargando").textContent = "No se
 const N = "number", S = "string", C = (n, r, t = [], a = []) => M.ccall("lab_" + n, r, t, a);
 const poner = (q, v) => C("poner", null, [N, N], [q, +v]), orden = o => C("orden", N, [S], [o]);
 const ESC = JSON.parse(C("escenas", S)), NF = ["Normal", "Sobrecarga", "Corto", "Desconectada"];
-let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, previo = {};
+let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, suelto = 0, previo = {};
 const fmt = (v, d = 1) => v.toFixed(d), hora = t => { t = Math.floor(t / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 const guardar = (k, v) => { try { localStorage.setItem("aplab_" + k, v); } catch (e) {} }, leer = k => { try { return localStorage.getItem("aplab_" + k); } catch (e) { return null; } };
 const nota = x => { const li = el("li"); li.append(el("time", hora(j ? j.t : 0)), el("span", x)); $("bit").prepend(li); while ($("bit").children.length > 40) $("bit").lastChild.remove(); };
 
 ESC.forEach((e, i) => { const b = el("button", e.n); b.onclick = () => elegir(i); $("escenas").append(b); });
 const FALLAS = [["Se va la luz", () => red = 1 - red, () => !red, () => poner(0, red)], ["Cortar cable de datos", () => cables[0] = 1 - cables[0], () => !cables[0], () => poner(10, cables[0])],
-  ["Sensor con cable roto", () => roto = 1 - roto, () => roto, () => poner(2, roto)], ["", () => atasco = 1 - atasco, () => atasco, () => poner(3, atasco)], ["Tapar el disipador", () => tapa = 1 - tapa, () => tapa, () => poner(4, tapa)]];
+  ["Sensor con cable roto", () => roto = 1 - roto, () => roto, () => poner(2, roto)], ["", () => atasco = 1 - atasco, () => atasco, () => poner(3, atasco)], ["Soltar el 0 V del Fuerza", () => suelto = 1 - suelto, () => suelto, () => poner(14, suelto)], ["Tapar el disipador", () => tapa = 1 - tapa, () => tapa, () => poner(4, tapa)]];
 FALLAS.forEach((f, i) => { const b = el("button", f[0]); b.setAttribute("aria-pressed", "false"); b.onclick = () => { f[1](); f[3](); b.setAttribute("aria-pressed", String(!!f[2]())); nota((f[2]() ? "Falla puesta: " : "Falla quitada: ") + b.textContent); }; $("fallas").append(b); });
 
 for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
@@ -20,7 +20,7 @@ for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
   const b = el("div", null, "barra"); b.append(el("i"), el("u")); d.append(el("span", "Q" + (9 + m * 8 + c), "q"), el("span", "", "n"), b, el("span", "", "a"), s); $("fz" + m).append(d);
 }
 function elegir(i) {
-  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = 0; previo = {};
+  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = suelto = 0; previo = {}; hist = []; tH = -1;
   [...$("escenas").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); [...$("fallas").children].forEach(b => b.setAttribute("aria-pressed", "false"));
   $("fallas").children[3].textContent = e.f; $("fallas").children[2].hidden = i === 5; $("nParam").textContent = e.p; $("lParam").hidden = i === 5; $("param").value = e.p0; $("oParam").textContent = e.p0 + " %"; $("ruido").value = 0; $("oRuido").textContent = "0 %";
   $("botones").replaceChildren(); const sens = i === 2 ? [2] : [];
@@ -50,6 +50,32 @@ function cargar(callado) {
 $("cargar").onclick = () => cargar(false);
 $("volver").onclick = () => { try { localStorage.removeItem("aplab_p" + esc); } catch (e) {} elegir(esc); };
 $("fOrden").onsubmit = e => { e.preventDefault(); const o = $("orden").value.trim(); if (o) nota(o + (orden(o) ? ": aceptada" : ": rechazada")); };
+
+// ---- gráficas: una muestra por segundo simulado, diez minutos ----
+let hist = [], tH = -1; const UNI = ["Nivel, %", "Temperatura, °C", "Ritmo, piezas por minuto", "Humedad, %", "Agua, cm", ""];
+function tendencia() {
+  const s = Math.floor(j.t / 1000); if (s === tH) return; tH = s; hist.push([s, j.x[0], j.fz[0].a + j.fz[1].a]); while (hist.length && hist[0][0] < s - 600) hist.shift();
+  const una = (k, t) => { const v = hist.map(h => h[k]), a = Math.min(0, ...v), b = Math.max(1, ...v) * 1.1, X = q => 600 - (s - q), Y = q => 74 - (q - a) / (b - a) * 68;
+    return `<figure><figcaption><span>${t}</span><b>${v[v.length - 1].toFixed(1)}</b></figcaption><svg viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="${t}"><path d="M0 74H600M0 6H600" stroke="var(--lin)" vector-effect="non-scaling-stroke"/><polyline points="${hist.map(h => X(h[0]) + "," + Y(h[k]).toFixed(1)).join(" ")}" fill="none" stroke="var(--dato)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p class="chica">de ${a.toFixed(0)} a ${(b / 1.1).toFixed(0)}</p></figure>`; };
+  $("graf").innerHTML = (UNI[esc] ? una(1, UNI[esc]) : "") + una(2, "Corriente de las cargas, A");
+}
+// ---- práctica guiada: cada paso se comprueba solo con lo que pasa en el equipo ----
+let paso = -1, vio = false;
+const PASOS = [
+  ["Llena el tanque hasta 80 %.", "Usa 20× para no esperar. Mira cómo la bomba para sola.", 0, () => j.x[0] >= 80],
+  ["Baja el nivel hasta que la bomba arranque otra vez.", "Sube «Consumo de agua» al máximo.", 0, () => (vio = vio || !(j.fz[0].s & 1)) && j.fz[0].s & 1],
+  ["Corta el cable de datos y mira qué se apaga.", "Está en «Provoca una falla». Vuelve a 1× para verlo.", 0, () => !cables[0] && !j.fz[0].s && j.al.some(a => a.on && /sin respuesta/i.test(a.x))],
+  ["Conecta el cable y reconoce la alarma «sin respuesta».", "Quita la falla, espera a que regrese el Fuerza y toca «Reconocer alarmas».", 0, () => cables[0] && j.viva[0] && !j.al.some(a => /sin respuesta/i.test(a.x))],
+  ["Pon la bomba en corto.", "En PLC Fuerza, cambia Q9 de «Normal» a «Corto». Solo se corta esa salida.", 0, () => j.fz[0].d & 1],
+  ["Repara la bomba y vuelve a encenderla.", "Regresa Q9 a «Normal». La salida no vuelve sola: detén el programa unos 6 segundos y arráncalo.", 0, () => !(j.fz[0].d & 1) && j.fz[0].s & 1],
+  ["Escribe tu primer programa: que I1 encienda Q16.", "Borra todo y escribe dos renglones: LD I1 y OUT Q16. Cárgalo y enciende I1.", 5, () => j.fz[0].s === 128]];
+function verGuia() {
+  const n = PASOS.length, fin = paso >= n; $("gN").textContent = paso < 0 ? n + " pasos" : fin ? "Completa" : (paso + 1) + " de " + n;
+  $("gT").textContent = paso < 0 ? "Aprende a usar el PLC en unos minutos. Cada paso se marca solo." : fin ? "Listo: ya sabes operar, provocar fallas y programar." : PASOS[paso][0]; $("gA").textContent = paso < 0 || fin ? "" : PASOS[paso][1]; $("gIr").textContent = paso < 0 ? "Empezar" : "Empezar de nuevo";
+}
+function practica() { if (paso < 0 || paso >= PASOS.length || esc !== PASOS[paso][2]) return; if (PASOS[paso][3]()) { nota("Práctica: paso " + (paso + 1) + " listo"); vio = false; paso++; if (paso < PASOS.length && PASOS[paso][2] !== esc) { elegir(PASOS[paso][2]); } verGuia(); } }
+$("gIr").onclick = () => { paso = 0; vio = false; try { localStorage.removeItem("aplab_p0"); } catch (e) {} elegir(0); verGuia(); };
+$("gNo").onclick = () => { paso = -1; $("guia").hidden = true; guardar("g", "0"); }; $("guia").hidden = leer("g") === "0"; verGuia();
 
 let inf = "";
 $("probar").onclick = async () => {
@@ -91,9 +117,9 @@ function ver() {
   j.fz.forEach((f, m) => { const e = $("eF" + m), en = a && a.mods[m + 1] && a.mods[m + 1].ok; e.textContent = !j.viva[m + 1] ? "Sin energía" : !en ? "Sin enlace" : `${fmt(f.v)} V, ${fmt(f.a)} A, ${fmt(f.tc, 0)} °C`; e.className = "est" + (j.viva[m + 1] && en && !f.ct ? "" : " mal");
     [...$("fz" + m).children].forEach((d, c) => { const q = d.children[0], cor = f.d >> c & 1; q.className = "q" + (cor ? " cor" : f.s >> c & 1 ? " on" : ""); d.querySelector("i").style.width = Math.min(100, f.m[c] / 125) + "%"; d.querySelector("u").style.left = f.l[c] / 125 + "%"; d.children[3].textContent = cor ? "Cortada" : f.m[c] >= 12800 ? "> 12.6 A" : fmt(f.m[c] / 1000) + " A"; }); });
   const [V, fa] = $("red").value.split(",").map(Number), P = j.vf * j.if, I = P / .93 / .95 / V / (fa === 3 ? Math.sqrt(3) : 1), im = +$("imax").value, sin = im === 40 && V < 130, dl = $("datosF");
-  dl.replaceChildren(); for (const [x, y] of [["Sale de la fuente", fmt(j.vf) + " V, " + fmt(j.if) + " A"], ["Llega al Fuerza", fmt(j.fz[0].v) + " V"], ["Se pierde en el cable", fmt(Math.max(0, j.vf - j.fz[0].v), 2) + " V"], ["Potencia en 24 V", fmt(P, 0) + " W"], ["Toma de la red (estimado)", fmt(I, 2) + " A"]]) dl.append(el("dt", x), el("dd", y));
+  dl.replaceChildren(); for (const [x, y] of [["Sale de la fuente", fmt(j.vf) + " V, " + fmt(j.if) + " A"], ["Llega al Fuerza", fmt(j.fz[0].v) + " V"], ["Se pierde en el cable", j.viva[1] ? fmt(Math.max(0, j.vf - j.fz[0].v), 2) + " V" : "sin medir"], ["Potencia en 24 V", fmt(P, 0) + " W"], ["Toma de la red (estimado)", fmt(I, 2) + " A"]]) dl.append(el("dt", x), el("dd", y));
   const av = sin ? "La fuente de 40 A que elegimos no trabaja con 120 ni 127 V. Usa la de 20 A o una red de 208 V o más." : j.if > im ? "La carga pide más de lo que da la fuente: el voltaje baja." : im === 20 && fa === 3 && V > 220 ? "Para 440 y 480 V la fuente que elegimos es la de 40 A." : ""; $("avF").hidden = !av; $("avF").textContent = av;
-  mover(); pintar();
+  mover(); pintar(); tendencia(); practica();
 }
 let ult = performance.now(), debe = 0, tv = 0;
 function cuadro(t) {

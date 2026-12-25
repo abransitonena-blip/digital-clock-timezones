@@ -36,6 +36,7 @@ CONOCIDOS = {
     ("4.7uH", "L_Changjiang_FNR4030S"): ("C167874", "Extended"),          # FNR4030S4R7MT
     ("330uF 50V", "CP_Elec_10x10.5"): ("C2687701", "Extended"),           # RVT1H331M1010 (10 x 10.2 mm)
     ("3A", "Fuse_1206_3216Metric"): ("C355685", "Extended"),              # JK 12 100.3, rápido
+    ("nSMD010", "Fuse_1206_3216Metric"): ("C70065", "Extended"),          # TECHFUSE rearmable 100 mA, 60 V, 100 A máx., 1.6-15 ohm (jlcpcb.com, 25-dic-2026)
     ("1mR 2512 2W", "R_2512_Kelvin_NetTie"): ("C2924520", "Extended"),    # HoJLR2512-2W-1mR-1%-75ppm
     ("0R1", "R_1206_Kelvin_NetTie"): ("C25334", "Basic Component"),       # UNI-ROYAL 1206W4F100LT5E, 0.1 ohm 1 %
     ("TSOP38238", "Vishay_MINICAST-3Pin"): ("C141632", "Extended"),

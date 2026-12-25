@@ -67,7 +67,7 @@ Las imágenes de `web/img/pantallas/` las dibujó el programa real en la computa
 
 1. Que una persona de electrónica revise los dos esquemas.
 2. Medir el módulo de pantalla comprado y **confirmar el orden de sus 14 patas** antes de enchufarlo.
-3. Fabricar una de cada una y medir: arranque de la fuente a 10 y 30 V, corriente, temperatura a 40 A, corto en una salida y corte por sobrecarga.
+3. Fabricar una de cada una y medir: arranque de la fuente a 10 y 30 V, corriente, temperatura a 40 A, corto en una salida, corte por sobrecarga y **0 V de potencia suelto con carga** (F2 debe abrir sin que se caliente el cable de datos).
 4. Confirmar existencias: el 24 de diciembre de 2026 LCSC tenía 352 piezas de la borna MX1016B.
 5. Evaluar normas con un laboratorio. AP LINK no está aislado.
 

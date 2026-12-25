@@ -13,7 +13,7 @@
 // La cadena se parte donde se desconecta un cable: cada tramo elige su cabeza y sigue funcionando; al reconectar, la baliza de más
 // prioridad gana y el otro cabeza se vuelve ESPERA (y avisa a sus esclavos con RESET).
 //
-// Salidas: el cabeza manda a cada módulo su máscara de salidas cada POLL_MS y recibe las entradas. Si un esclavo no oye al cabeza en
+// Salidas: el cabeza manda a cada módulo su máscara de salidas cada POLL_MS y recibe las entradas. Si un esclavo no recibe su orden en
 // WDOG_MS, apaga sus salidas (o las pone en su máscara segura); a los DROP_MS vuelve a ESPERA.
 //
 // Este archivo no depende del hardware: el programa del equipo da un HAL (enviar bytes, leer/poner SENSE, reloj) y llama recibir() y tick().
@@ -220,7 +220,7 @@ class Enlace {
   uint32_t huid_ = 0;                 // cabeza que lo enumeró (o el último que oyó)
   uint8_t hprio_ = 0;
   uint32_t ultimoCabeza_ = 0;         // última vez que el cabeza le habló
-  uint32_t ultimaBaliza_ = 0;
+  uint32_t ultimoPoll_ = 0;           // última orden de salidas: el apagado por enlace perdido cuenta desde aquí, no desde la baliza
   bool oyoCabeza_ = false;
   bool seguro_ = true;
   bool hubo_ = false;                 // el enlace se perdió desde el último STATE enviado (se informa una vez)
@@ -321,7 +321,7 @@ inline void Enlace::tick() {
 
 inline void Enlace::tickEsclavo(uint32_t ahora) {
   if (rol_ == Rol::ESCLAVO) {
-    if (!seguro_ && ahora - ultimoCabeza_ >= WDOG_MS) { seguro_ = true; hubo_ = true; }
+    if (!seguro_ && ahora - ultimoPoll_ >= WDOG_MS) { seguro_ = true; hubo_ = true; }
     if (ahora - ultimoCabeza_ >= DROP_MS) { volverEspera(); ultimoCabeza_ = ahora; return; }
     // huérfano: si SENSE_IN vale 1 y nadie habla, el más cercano a donde estaba el cabeza toma el mando
     if (puedeCabeza_ && h_.senseEntra() && ahora - ultimoCabeza_ >= PROMOVER_MS + 500u * (pos_ - 1)) {
@@ -411,7 +411,9 @@ inline void Enlace::atender(const Trama& t) {
         return;
       }
       if (rol_ == Rol::ESPERA) { huid_ = huid; hprio_ = prio; total_ = tot; ultimoCabeza_ = ahora; return; }
-      if (huid == huid_) { total_ = tot; ultimoCabeza_ = ahora; }      // esclavo: solo sigue a su cabeza
+      if (huid != huid_) return;                                       // esclavo: solo sigue a su cabeza
+      if (tot < pos_) { volverEspera(); huid_ = huid; hprio_ = prio; total_ = tot; ultimoCabeza_ = ahora; return; }   // el cabeza ya lo quitó de su lista (corte de 1 a 12 s): vuelve a formarse
+      total_ = tot; ultimoCabeza_ = ahora;
       return;
     }
     case T_ENUM:
@@ -464,7 +466,7 @@ inline void Enlace::atender(const Trama& t) {
         sal_ = t.d[0] | (t.d[1] << 8);
         for (uint8_t i = 0; i < caps_.nPwm && i < MAX_PWM && t.n >= 4 + i; i++) duty_[i] = t.d[3 + i];
         seguro_ = false;
-        ultimoCabeza_ = ahora;
+        ultimoCabeza_ = ultimoPoll_ = ahora;
         uint8_t d[MAX_DATOS];
         d[0] = ent_; d[1] = ent_ >> 8; d[2] = aplicadas_; d[3] = aplicadas_ >> 8;
         d[4] = fallas_; d[5] = fallas_ >> 8; d[6] = vin_; d[7] = vin_ >> 8; d[8] = hubo_ ? 1 : 0; hubo_ = false;

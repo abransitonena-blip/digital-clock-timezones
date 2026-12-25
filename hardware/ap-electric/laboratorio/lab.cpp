@@ -184,6 +184,7 @@ static const Prueba PR[] = {
  {"Disipador tapado: corta por temperatura", P() { Lab l(5); l.imax = 40; l.amb = 50; l.tapado = true; l.botones = 255; l.ms(6000); uint32_t t = 0; while (t < 900000 && l.f[0].aplicadas) { l.ms(100); t += 100; } snprintf(o, n, "Cortó a %.0f °C, a los %.1f min (modelo)", l.f[0].tCu, t / 60000.0); return !l.f[0].aplicadas && l.f[0].fus.corteTemp && alarma(l, proceso::TEMPERATURA); }},
  {"STOP apaga todo", P() { Lab l(0); l.ms(8000); bool a = l.con(0); l.orden("PLC STOP"); l.ms(300); snprintf(o, n, "Salidas del Fuerza en %d", l.f[0].aplicadas); return a && !l.f[0].aplicadas; }},
  {"Los cinco procesos, 20 minutos cada uno", P() { static const float A[5] = {20, 0, 0, 20, 0}, B[5] = {95, 8, 80, 80, 40}; int malos = 0; for (int e = 0; e < 5; e++) { Lab l(e); if (e == 1) l.x[0] = 5; if (e == 3) l.param = 90; for (int i = 0; i < 1200; i++) { l.ms(1000); if (l.x[0] < A[e] || l.x[0] > B[e] || l.f[0].fus.disparos) { malos++; break; } } if (e == 2 && l.plc->prog.cv(2) < 60) malos++; } snprintf(o, n, "%d de 5 dentro de sus límites", 5 - malos); return !malos; }},
+ {"0 V grueso suelto: el Fuerza se apaga y avisa", P() { Lab l(0); l.ms(8000); bool a = l.con(0); l.energiaMod[1] = false; l.ms(4000); bool b = !l.f[0].viva && !l.f[0].aplicadas && alarma(l, proceso::SIN_ENLACE); l.energiaMod[1] = true; uint32_t t = 0; while (t < 20000 && !l.con(0)) { l.ms(10); t += 10; } snprintf(o, n, "Aviso: %s; al apretarlo volvió en %.1f s (supone que F2 abrió)", b ? "sí" : "no", t / 1000.0); return a && b && t < 10000; }},
  {"Un programa mal escrito no entra", P() { Lab l(0); l.ms(6000); bool a = l.orden("PLC TXT LD I1|OUT I2"), b = l.orden("PLC TXT OUT Q9"); snprintf(o, n, "Rechazados los dos; el anterior sigue en %s", l.plc->run ? "RUN" : "STOP"); return !a && !b && l.plc->run && l.plc->prog.n > 5; }},
 };
 constexpr int N_PR = sizeof PR / sizeof *PR;
@@ -191,7 +192,7 @@ constexpr int N_PR = sizeof PR / sizeof *PR;
 #ifdef PC
 int main() { int mal = 0; for (auto& p : PR) { char o[160] = ""; bool ok = p.f(o, sizeof o); mal += !ok; printf("  %s  %s: %s\n", ok ? "bien " : "FALLA", p.n, o); } 
   for (int e = 0; e < N_ESC; e++) { Lab l(e, true); l.ms(7000); std::string j = l.json(); static uint8_t px[320 * 240 * 4]; l.pintar(px); if (j.find("\"total\":3") == std::string::npos) { mal++; printf("  FALLA proceso %d\n", e); } }
-  printf(mal ? "Laboratorio: %d fallas\n" : "Laboratorio: todo bien (15 pruebas del equipo simulado)\n", mal); return mal != 0; }
+  printf(mal ? "Laboratorio: %d fallas\n" : "Laboratorio: todo bien (16 pruebas del equipo simulado)\n", mal); return mal != 0; }
 #else
 #include <emscripten.h>
 static Lab L; static uint8_t PX[320 * 240 * 4]; static char T[4096];
@@ -206,7 +207,7 @@ X const char* lab_error() { return L.plc ? L.plc->prog.error : "sin energía"; }
 X const char* lab_programa() { return L.prog.c_str(); }
 X void lab_poner(int q, float v) {
   switch (q) { case 0: L.red = v; break; case 1: L.dosF = v; break; case 2: L.roto = v; break; case 3: L.falla = v; break; case 4: L.tapado = v; break; case 5: L.imax = v; break; case 6: L.amb = v; break; case 7: L.param = v; break;
-    case 8: L.metros = v; break; case 9: L.mOhm = v; break; case 10: L.s.cable[0] = v; break; case 11: L.s.cable[1] = v; break; case 12: L.s.pPerder = L.s.pDanar = v; break; case 13: L.botones = (uint16_t)v; break; } }
+    case 8: L.metros = v; break; case 9: L.mOhm = v; break; case 10: L.s.cable[0] = v; break; case 11: L.s.cable[1] = v; break; case 12: L.s.pPerder = L.s.pDanar = v; break; case 13: L.botones = (uint16_t)v; break; case 14: L.energiaMod[1] = !v; break; } }
 X void lab_carga(int ch, int e) { if (ch >= 0 && ch < 16) L.f[ch / 8].estado[ch % 8] = (uint8_t)e; }
 X const char* lab_escenas() { std::string o = "["; for (int e = 0; e < N_ESC; e++) { const Escena& E = ESC[e]; char b[300]; snprintf(b, sizeof b, "%s{\"n\":\"%s\",\"p\":\"%s\",\"f\":\"%s\",\"cf\":%d,\"b\":%d,\"p0\":%g,\"e\":[", e ? "," : "", E.nombre, E.param, E.falla, E.chFalla, E.entradas, E.p0); o += b;
     for (int i = 0; i < 12; i++) { o += i ? ",\"" : "\""; o += E.ent[i] ? E.ent[i] : ""; o += "\""; } o += "],\"q\":["; for (int i = 0; i < 16; i++) { snprintf(b, sizeof b, "%s{\"n\":\"%s\",\"a\":%g}", i ? "," : "", E.q[i].n ? E.q[i].n : "", E.q[i].a); o += b; } o += "]}"; } o += "]"; static std::string r; r = o; return r.c_str(); }

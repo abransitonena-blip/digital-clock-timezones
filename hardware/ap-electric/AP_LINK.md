@@ -12,7 +12,7 @@ Une varios módulos en cadena: un cable de un módulo al siguiente. Los módulos
 | Conector | JST XH de 4 patas, **dos por módulo: ENTRA y SIGUE**, con A, B y 0 V unidos en la placa (como el THRU de DMX). Cable 1 a 1 |
 | Patas | **1 = SENSE · 2 = B (D−) · 3 = A (D+) · 4 = 0 V**. Adaptador a XLR de 3 patas: 1 = malla (0 V), 2 = D−, 3 = D+ |
 | SENSE | No se une entre ENTRA y SIGUE: la pata de ENTRA es la entrada (`SENSE_IN`) y la de SIGUE la salida (`SENSE_OUT`) que maneja el microcontrolador |
-| Transceptor | SP3485 a 3.3 V, **sin aislar**: todos los módulos comparten el 0 V por el cable. Diferencia de tierras máxima de diseño ±7 V; para fuentes separadas o tableros distintos hace falta una versión aislada (**pendiente**, ver abajo) |
+| Transceptor | SP3485 a 3.3 V, **sin aislar**: todos los módulos comparten el 0 V por el cable. Diferencia de tierras máxima de diseño ±7 V; para fuentes separadas o tableros distintos hace falta una versión aislada (**pendiente**, ver abajo). En el PLC Fuerza el 0 V del cable pasa por F2, rearmable de 100 mA: si se suelta el 0 V de potencia, la corriente de las cargas no regresa por el cable de datos (por cálculo, sin ensayar; A y B pueden dañarse). **Los demás módulos aún no lo llevan** |
 | Terminación | 120 Ω (puente JP1) **solo en el último módulo**. Polarización 680 Ω (JP2 y JP3) **solo en el primero** |
 | Alcance | Meta de diseño: 16 módulos y decenas de metros de par trenzado; sin medir |
 
@@ -30,7 +30,7 @@ Trama: `A5 · destino · origen · tipo · n · datos… · CRC16 (bajo, alto)` 
 
 | Tipo | Quién | Qué |
 |---|---|---|
-| 1 BALIZA | cabeza → todos, cada 500 ms | uid del cabeza, cuántos módulos hay, prioridad, versión |
+| 1 BALIZA | cabeza → todos, cada 500 ms | uid del cabeza, cuántos módulos hay, prioridad, versión. Si un módulo ve que ya no cabe en la cuenta, vuelve a formarse (así regresa tras un cable flojo) |
 | 2 ENUM | cabeza → todos | «¿quién sigue?» (cada 30 ms al formar la cadena, cada 1 s después, para detectar módulos nuevos) |
 | 3 HOLA | módulo habilitado por SENSE | su uid y capacidades (tipo, salidas, entradas, analógicas, salidas con brillo) |
 | 4 ASIGNA | cabeza | uid + dirección + uid del cabeza |

@@ -156,6 +156,27 @@ static void prueba_cable_cortado() {
   CHECK(s.n[3]->e->salidas() == 0x0F0F, "y vuelve a mandar salidas");
 }
 
+// Un cable flojo se corta y vuelve: con cualquier duración y en cualquier tramo, la cadena regresa y nadie queda encendido sin que lo manden.
+static void prueba_cable_flojo() {
+  int cortes = 0, pegadas = 0, sueltas = 0; uint32_t peor = 0;
+  for (int puede = 0; puede < 2; puede++) for (int mod = 2; mod <= 4; mod++) for (int tramo = 0; tramo < mod - 1; tramo++)
+    for (uint32_t c = 100; c <= 14000; c += c < 1500 ? 20 : 500) {
+      Sim s(mod); for (int i = 0; i < mod; i++) s.energia(i, true, i == 0 || puede);
+      s.correr(7000); Enlace* h = s.n[0]->e.get(); for (int p = 2; p <= mod; p++) h->mandar(p, 0xF);
+      s.correr(300); s.cable[tramo] = false; s.correr(c);
+      if (c >= WDOG_MS + 100) for (int i = tramo + 1; i < mod; i++) if (s.n[i]->e->rol() == Rol::ESCLAVO && !s.n[i]->e->enSeguro() && s.cuantosCabezas() == 1) sueltas++;
+      s.cable[tramo] = true; uint32_t t = 0, solo = 0; bool listo = false;
+      while (t < 20000 && !listo) {
+        s.paso(); t++; bool sinDueno = false; for (int i = 1; i < mod; i++) if (!h->modulo(i + 1) && s.n[i]->e->rol() == Rol::ESCLAVO && s.n[i]->e->salidas()) sinDueno = true;
+        solo = sinDueno ? solo + 1 : 0; if (solo > WDOG_MS) sueltas++;
+        listo = h->rol() == Rol::CABEZA && s.cuantosCabezas() == 1 && h->total() == mod; for (int i = 1; i < mod; i++) listo = listo && s.n[i]->e->pos() == i + 1;
+      }
+      cortes++; if (!listo) pegadas++; else if (t > peor) peor = t;
+    }
+  CHECK(!pegadas, "cable flojo: %d cortes de 0.1 a 14 s, la cadena siempre regresa (fallaron %d; el más lento %u ms)", cortes, pegadas, peor);
+  CHECK(!sueltas, "ninguna salida queda encendida sin orden del cabeza (%d)", sueltas);
+}
+
 static void prueba_modulo_sin_energia() {
   Sim s(4);
   s.energia(0, true); s.energia(1, true); s.energia(3, true);       // el módulo 3 (índice 2) está apagado
@@ -247,6 +268,7 @@ int main() {
   prueba_estado_seguro();
   prueba_cabeza_reinicia();
   prueba_cable_cortado();
+  prueba_cable_flojo();
   prueba_modulo_sin_energia();
   prueba_ruido();
   prueba_lleno();

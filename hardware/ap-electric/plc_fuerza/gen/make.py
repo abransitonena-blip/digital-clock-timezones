@@ -10,6 +10,8 @@ Qué hace: recibe órdenes del Cerebro por AP LINK y abre o cierra 8 cargas de 2
 - Corriente por canal: IS -> 1 kΩ -> ADS1115 (0x48 y 0x49). 9 A dan 2.3 V. El fabricante da ±9-10 % desde 4 A, ±18 % a 2 A y ±40 % a 0.5 A: es para vigilar, no para medir energía.
 - Temperatura: 2 x TMP1075 (0x4A y 0x4B) pegados al cobre de los interruptores.
 - La protección principal contra corto del cableado es EXTERNA: interruptor o fusible de CC de 40 A antes de la borna, y uno por cable de carga si el cable es más delgado.
+- 0 V de AP LINK con fusible rearmable (F2, 100 mA 60 V): si se afloja el 0 V grueso de J1, la corriente de las cargas (hasta 40 A) no puede regresar por la pata 4 del cable de datos.
+  Al abrirse, la electrónica se queda sin 0 V y las salidas se apagan. Puede dañar el SP3485: es para que no se queme el cable, no para que siga trabajando. Falta ensayarlo.
 - Electrónica aparte: fusible de 3 A y diodo en serie, así una polaridad invertida no la daña (las salidas sí conducen por el diodo interno: respetar la polaridad).
 No conmuta red de CA: motores y resistencias de 127/220/440 V se mandan con contactor, cuya bobina de 24 V CC sí maneja esta placa. No es una función de seguridad.
 
@@ -31,6 +33,8 @@ NSAL, NENT = 8, 8
 _quitar = re.compile(r"^(J(1|6|7|8|9|1[0-3])|F1|D1|C(1|2)|U(6|7|9|1[0-3])|C(16|19|20|21|22)|Q\d+|DQ\d+|RD\d+|RL\d+|DL\d+)$")
 C_ = []
 for c in B.C_:
+    if c[0] in ("JL1", "JL2"):
+        c = c[:4] + (dict(c[4], **{"4": "GNDL"}),) + c[5:]
     if _quitar.match(c[0]):
         continue
     C_.append((c[0], c[1], c[2], c[3], {p: ("VE" if n == "V24" and c[0] not in ("R6", "TP1") else n) for p, n in c[4].items()}, c[5]))
@@ -41,6 +45,7 @@ C_ += [
     ("CE1", "330uF 50V", "Device:C_Polarized", "Capacitor_SMD:CP_Elec_10x10.5", {"1": "V24", "2": "GND"}, "Reserva de la barra"),
     ("CE2", "330uF 50V", "Device:C_Polarized", "Capacitor_SMD:CP_Elec_10x10.5", {"1": "V24", "2": "GND"}, "Reserva de la barra"),
     ("F1", "3A", "Device:Fuse", "Fuse:Fuse_1206_3216Metric", {"1": "V24", "2": "VF"}, "Fusible de la electrónica (no protege las salidas)"),
+    ("F2", "nSMD010", "Device:Polyfuse", "Fuse:Fuse_1206_3216Metric", {"1": "GNDL", "2": "GND"}, "0 V de AP LINK: rearmable 100 mA 60 V. Si falla el 0 V de J1, la corriente de las cargas no vuelve por el cable de datos"),
     ("D7", "SS510", "Device:D_Schottky", SMA, {"1": "VE", "2": "VF"}, "Polaridad invertida: la electrónica no la ve"),
     ("D8", "SMBJ33A", "Device:D_TVS", B.SMB, {"1": "VE", "2": "GND"}, "Supresor de la electrónica"),
     ("C1", "10uF 50V", C, C12, {"1": "VE", "2": "GND"}, "Reserva de la electrónica"),
@@ -95,7 +100,7 @@ XP = [11.81 + 16.0 * i for i in range(4)] + [98.81 + 16.0 * i for i in range(4)]
 XC = {k: XP[k - 1] + 3.81 for k in range(1, 9)}
 POS = {k: v for k, v in B.POS.items() if k in set(_refs)}
 POS.update({"J1": (75.04, 7.0, 0), "CE1": (77.0, 28.5, 270), "CE2": (89.0, 28.5, 90), "D1": (83.0, 38.5, 0), "C2": (91.0, 38.5, 0),
-            "F1": (22.0, 50.5, 0), "D7": (28.5, 50.5, 180), "D8": (36.6, 51.0, 0), "C1": (30.0, 54.8, 0),
+            "F1": (22.0, 50.5, 0), "F2": (75.75, 89.5, 0), "D7": (28.5, 50.5, 180), "D8": (36.6, 51.0, 0), "C1": (30.0, 54.8, 0),
             "U6": (54.0, 54.0, 0), "C15": (59.0, 54.0, 90), "U14": (72.0, 52.0, 0), "C42": (76.5, 52.0, 90), "U15": (104.0, 52.0, 0), "C43": (108.5, 52.0, 90),
             "U16": (39.6, 39.3, 90), "C40": (39.6, 44.6, 0), "U17": (126.6, 39.3, 90), "C41": (126.6, 44.6, 0)})
 for k in range(1, 9):
@@ -104,7 +109,7 @@ for k in range(1, 9):
                 "RL%d" % k: (x - 6.6, 21.0, 270), "DL%d" % k: (x - 5.0, 21.2, 270),
                 "RG%d" % k: (x - 3.6, 37.6, 90), "RI%d" % k: (x - 1.6, 37.6, 90), "RE%d" % k: (x + 0.4, 37.6, 90), "RS%dI" % k: (x + 2.4, 37.6, 90), "RF%d" % k: (x + 4.4, 37.6, 90),
                 "DG%d" % k: (x - 3.0, 43.6, 0), "RD%d" % k: (x - 1.2, 41.0, 0), "CF%d" % k: (x + 2.4, 41.5, 0)})
-NETCLASS = {"Media": (0.8, 0.2, ["VF", "VE", "V5"]), "Potencia": (1.5, 0.3, ["V24"] + ["Q%d" % k for k in range(1, 9)]), "Bus": (0.25, 0.2, ["RSA", "RSB"])}
+NETCLASS = {"Media": (0.8, 0.2, ["VF", "VE", "V5", "GNDL"]), "Potencia": (1.5, 0.3, ["V24"] + ["Q%d" % k for k in range(1, 9)]), "Bus": (0.25, 0.2, ["RSA", "RSB"])}
 PRE, PREVIAS, POWER_ZONES = [], [], []
 KEEPOUT_NETS = ["V24"] + ["Q%d" % k for k in range(1, 9)]
 # +V por arriba: un peine por cada lado, con muescas para las patas; por abajo, un rectángulo liso donde apoya el disipador
@@ -146,6 +151,12 @@ ABANICO = True
 PAPER = "A2"
 SOLIDAS = ("J1",) + tuple("J%d" % k for k in range(6, 14)) + tuple("DQ%d" % k for k in range(1, 9))
 OCULTAR_REF = tuple("J%d" % k for k in range(1, 14)) + ("JL1", "JL2") + tuple("%s%d%s" % (p, k, "I" if p == "RS" else "") for p in ("RG", "RI", "RE", "RS", "RF", "RD", "RL", "DL", "DG", "CF", "CO") for k in range(1, 9))
+
+# 0 V de AP LINK (GNDL): de la pata 4 de los dos conectores al fusible F2; cruza A, B y SENSE sin moverlos. injertar_f2.py puso esto mismo en la placa ya ruteada.
+PRE += [("GNDL", 0.6, [(71.5, 95), (74.35, 92.15), (74.35, 86.5), (75.85, 85), (85.6, 85)]),
+        ("GNDL", 0.6, [(85.6, 85), (85.6, 92.5), (87.5, 94.4), (87.5, 95)], "B"),
+        ("GND", 0.6, [(77.15, 89.5), (77, 87)]), ("GND", 0.6, [(77.15, 89.5), (77, 92)])]
+PREVIAS += [("GNDL", 85.6, 85)]
 
 if __name__ == "__main__":
     if "--cajas" in sys.argv:

@@ -18,7 +18,7 @@ Señales iguales a [AP LINK](AP_LINK.md): SENSE, B, A y 0 V.
 - Límite de diseño: 20 A. El Fuerza a 40 A usa sus bornas grandes. Falta ensayo de calentamiento.
 - Caída: `2 × largo × 3.28 mΩ/m × corriente`. Con 15 A y 5 m: 0.49 V.
 - Contactos hembra del lado con energía. No se desconecta con carga.
-- Riesgo principal: si se abre P2, la corriente de retorno busca el hilo 4 y puede quemarlo junto con la placa. Mitigación: fusible en serie en el hilo 4, valor por definir y ensayar.
+- Riesgo principal: si se abre P2, la corriente de retorno busca el hilo 4 y puede quemarlo junto con la placa. Mitigación en la placa del PLC Fuerza: F2, fusible rearmable de 100 mA y 60 V (nSMD010, LCSC C70065) entre el hilo 4 y la tierra. Falta ensayarlo.
 - AP LINK no está aislado: el cable no une equipos con tierras distintas.
 
 ## Etapas

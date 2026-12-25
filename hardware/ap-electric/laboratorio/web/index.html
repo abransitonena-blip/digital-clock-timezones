@@ -10,6 +10,7 @@
 </div></header>
 <main class="w">
   <p class="nota">El PLC corre su programa real. La fuente, el cable, las cargas y los procesos son un modelo: sirve para probar la lógica, no reemplaza medir una placa.</p>
+  <section id="guia" class="t guia" aria-labelledby="hU" hidden><div><h2 id="hU">Práctica guiada <span id="gN" class="est"></span></h2><p id="gT" role="status"></p><p id="gA" class="chica"></p></div><div class="fila"><button id="gIr" class="p">Empezar</button><button id="gNo">Ocultar</button></div></section>
   <nav id="escenas" aria-label="Proceso a probar"></nav>
   <p id="cargando" role="status">Cargando el programa…</p>
   <div id="banco" hidden>
@@ -20,6 +21,7 @@
       <div class="fila"><button id="run" class="p">Detener programa</button><button id="recon">Reconocer alarmas</button></div>
       <div class="leds" id="leds"></div></section>
     <section class="t alarmas" aria-labelledby="hA"><h2 id="hA">Alarmas</h2><ul id="alarmas"></ul></section>
+    <section class="t tend" aria-labelledby="hT"><h2 id="hT">Últimos 10 minutos</h2><div id="graf"></div></section>
     <section class="t fuerza" aria-labelledby="hF"><h2 id="hF">PLC Fuerza <span id="eF0" class="est"></span></h2><div class="tabla" id="fz0"></div>
       <label class="chk"><input type="checkbox" id="dosF"> Agregar un segundo PLC Fuerza</label><div id="caja2" hidden><h3>Segundo PLC Fuerza <span id="eF1" class="est"></span></h3><div class="tabla" id="fz1"></div></div></section>
     <section class="t fuente" aria-labelledby="hE"><h2 id="hE">AP Fuente y cable</h2>
@@ -39,7 +41,7 @@
         <p>I1 a I12: entradas del Cerebro. Q1 a Q8: salidas del Cerebro. Q9 a Q16: PLC Fuerza. Q17 a Q24: el segundo. S5: hay falla.</p></div></details></section>
     <section class="t orden" aria-labelledby="hO"><h2 id="hO">Consola</h2><form id="fOrden"><label for="orden">Orden para el PLC</label><div class="fila"><input id="orden" autocomplete="off" placeholder="C 1 2"><button>Enviar</button></div></form>
       <p class="chica">C 1 2 alterna la salida 1. FU 1 5000 pone el límite de la salida 1 del Fuerza en 5 A. PT 1 Nivel|%|0|100|20|95 define una medida.</p><ul id="bit"></ul></section>
-    <section class="t bateria" aria-labelledby="hB"><h2 id="hB">Prueba completa</h2><p>Quince pruebas, cada una con un equipo simulado nuevo. No cambia lo que tienes arriba.</p>
+    <section class="t bateria" aria-labelledby="hB"><h2 id="hB">Prueba completa</h2><p>Dieciséis pruebas, cada una con un equipo simulado nuevo. No cambia lo que tienes arriba.</p>
       <div class="fila"><button id="probar" class="p">Correr las pruebas</button><button id="copiar" hidden>Copiar informe</button><span id="mBat" role="status"></span></div><ol id="res"></ol></section>
   </div>
 </main>
