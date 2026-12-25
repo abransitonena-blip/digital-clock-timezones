@@ -1,0 +1,21 @@
+/* teléfono: en varios tamaños nada se sale, se encima ni queda cortado, y el menú sube si la app de Claude tapa el pie */
+const {chromium}=require('playwright');const S=process.argv[2];let mal=0;const ok=(c,t)=>{console.log((c?'ok ':'MAL ')+t);if(!c)mal++};
+const U='http://localhost:8123/';
+/* botones y campos a la vista que se pisan entre sí, y texto de botón que se sale de su caja */
+const revisa=()=>{const D=document.querySelector('dialog[open]')||(document.querySelector('#detalle').hidden?document.body:document.querySelector('#hojaDetalle')),r=[],V=[];const fijo=e=>{for(;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky')return e}return null};
+for(const e of D.querySelectorAll('button,input,select,textarea,a,h1,h2,h3')){if(!e.checkVisibility({visibilityProperty:true,opacityProperty:true}))continue;const b=e.getBoundingClientRect();if(b.width<2||b.height<2||b.bottom<0||b.top>innerHeight||b.left>=innerWidth||b.right<=0)continue;V.push([e,b,fijo(e)])}
+for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const [a,x,f]=V[i],[c,y,g]=V[j];if(a.contains(c)||c.contains(a)||f!==g)continue;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>3&&h>3&&!c.matches('.gfav')&&!a.matches('.gfav')&&!(a.closest('label,.busca')&&a.closest('label,.busca')===c.closest('label,.busca')))r.push('encima: '+(a.textContent||a.id||a.className).trim().slice(0,24)+' / '+(c.textContent||c.id||c.className).trim().slice(0,24))}
+for(const [e] of V)if(e.matches('button:not(#btnPerfil)')&&e.scrollWidth>e.clientWidth+3&&getComputedStyle(e).overflowX==='visible')r.push('se sale: '+(e.textContent||e.id).trim().slice(0,30));
+const E=D===document.body?document.documentElement:D;if(E.scrollWidth>E.clientWidth+1)r.push('ancho '+E.scrollWidth+'>'+E.clientWidth);return [...new Set(r)]};
+(async()=>{const b=await chromium.launch(),er=[];
+await Promise.all([[320,568],[375,667],[414,800]].map(async([w,h])=>{const c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>er.push(e.message));
+const f=async n=>{await p.waitForTimeout(350);const r=await p.evaluate(revisa);ok(!r.length,w+' '+n+(r.length?' '+r.slice(0,4).join(' | '):''));await p.screenshot({path:S+'/tel-'+w+'-'+n+'.png'})};
+try{await p.goto(U);await p.waitForTimeout(900);await f('inicio');ok(await p.evaluate(()=>{const n=document.querySelector('.nav').getBoundingClientRect(),i=document.querySelector('.nav .esc > i').getBoundingClientRect();return i.top>=n.top&&n.bottom<=innerHeight+1}),w+' cámara dentro del menú');
+await p.click('#btnMas');await f('mas');await p.keyboard.press('Escape');await p.waitForTimeout(300);await p.click('#sgCat');await f('catalogo');
+for(const [n,t] of [['haz','Qué es HAZ AP'],['bitacora','Bitácora'],['dmx','Modelos DMX'],['motor','¿Qué motor'],['taller','Cómo va mi taller']]){await p.goto(U+'?'+n);await p.waitForTimeout(500);await p.click('#btnMas');await p.locator('#masTal button, #masAcc button').filter({hasText:t}).first().click();await f(n)}
+await p.goto(U+'?bot');await p.waitForTimeout(500);await p.click('#irBot');await f('bot');
+for(const n of ['a4988','eq-7rh-tour']){await p.goto(U+'?'+n+'#'+n);await p.waitForTimeout(700);await f(n)}}catch(e){ok(false,w+' '+e.message.slice(0,160))}await c.close()}));
+/* la página mide 45 puntos más que lo que se ve, como en el iPhone */
+const p=await b.newPage({viewport:{width:414,height:800}});await p.goto('http://127.0.0.1:8123/manifest.webmanifest');await p.evaluate(u=>{document.body.innerHTML='<iframe style="border:0;display:block;width:414px;height:845px" src="'+u+'"></iframe>';document.body.style.cssText='margin:0;height:800px;overflow:hidden'},U);await p.waitForTimeout(1800);const m=p.frames()[1];await m.evaluate(()=>{const i=document.querySelector('#intro');if(i)i.click()});await p.waitForTimeout(700);
+const t=await m.evaluate(()=>Math.max(...[...document.querySelectorAll('.nav button')].map(e=>e.getBoundingClientRect().bottom)));ok(t>700&&t<=800,'menú completo aunque tapen 45: '+t);await p.screenshot({path:S+'/tel-marco.png'});
+ok(!er.length,'sin errores '+er.slice(0,3));await b.close();process.exit(mal?1:0)})();
