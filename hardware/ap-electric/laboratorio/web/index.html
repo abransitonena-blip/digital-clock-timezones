@@ -1,0 +1,47 @@
+<title>AP Laboratorio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="lab.css">
+<header><div class="w">
+  <div class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e2600f"/><text x="20" y="27" text-anchor="middle" font-family="Inter, Arial" font-size="18" font-weight="700" fill="#fff">AP</text></svg><h1>AP Laboratorio</h1></div>
+  <a class="ir" href="ecosistema.html">Fuente y cable</a>
+  <div class="vel" role="group" aria-label="Velocidad de la simulación"><button data-v="0">Pausa</button><button data-v="1" aria-pressed="true">1×</button><button data-v="5">5×</button><button data-v="20">20×</button></div>
+  <output id="reloj" aria-label="Tiempo simulado">0:00</output>
+</div></header>
+<main class="w">
+  <p class="nota">El PLC corre su programa real. La fuente, el cable, las cargas y los procesos son un modelo: sirve para probar la lógica, no reemplaza medir una placa.</p>
+  <nav id="escenas" aria-label="Proceso a probar"></nav>
+  <p id="cargando" role="status">Cargando el programa…</p>
+  <div id="banco" hidden>
+    <section class="t proceso" aria-labelledby="hP"><h2 id="hP">Proceso</h2><div id="dibujo"></div><div id="botones" class="llaves"></div>
+      <label class="desl" id="lParam"><span id="nParam"></span><input type="range" id="param" min="0" max="100"><output id="oParam"></output></label></section>
+    <section class="t cerebro" aria-labelledby="hC"><h2 id="hC">PLC Cerebro <span id="eCer" class="est"></span></h2>
+      <canvas id="pantalla" width="320" height="240" tabindex="0" aria-label="Pantalla táctil del PLC Cerebro. Toca las pestañas de abajo."></canvas>
+      <div class="fila"><button id="run" class="p">Detener programa</button><button id="recon">Reconocer alarmas</button></div>
+      <div class="leds" id="leds"></div></section>
+    <section class="t alarmas" aria-labelledby="hA"><h2 id="hA">Alarmas</h2><ul id="alarmas"></ul></section>
+    <section class="t fuerza" aria-labelledby="hF"><h2 id="hF">PLC Fuerza <span id="eF0" class="est"></span></h2><div class="tabla" id="fz0"></div>
+      <label class="chk"><input type="checkbox" id="dosF"> Agregar un segundo PLC Fuerza</label><div id="caja2" hidden><h3>Segundo PLC Fuerza <span id="eF1" class="est"></span></h3><div class="tabla" id="fz1"></div></div></section>
+    <section class="t fuente" aria-labelledby="hE"><h2 id="hE">AP Fuente y cable</h2>
+      <div class="campos">
+        <label>Red eléctrica<select id="red"><optgroup label="México"><option value="127,1">127 V, 1 fase</option><option value="220,1">220 V, 2 hilos</option><option value="220,3">220 V, 3 fases</option><option value="440,3">440 V, 3 fases</option></optgroup><optgroup label="Florida"><option value="120,1">120 V, 1 fase</option><option value="240,1">240 V, 2 hilos</option><option value="208,3">208 V, 3 fases</option><option value="480,3">480 V, 3 fases</option></optgroup></select></label>
+        <label>Capacidad en 24 V<select id="imax"><option value="20">20 A (480 W)</option><option value="40">40 A (960 W)</option></select></label>
+        <label>Cable al Fuerza<select id="awg"><option value="8.29">14 AWG</option><option value="5.21">12 AWG</option><option value="3.28" selected>10 AWG</option><option value="2.06">8 AWG</option><option value="1.30">6 AWG</option></select></label>
+        <label>Largo en metros<input type="number" id="metros" min="0.3" max="60" step="0.5" value="3"></label>
+        <label>Aire del tablero, °C<input type="number" id="amb" min="0" max="70" value="35"></label>
+      </div><dl id="datosF"></dl><p id="avF" class="av" hidden></p></section>
+    <section class="t fallas" aria-labelledby="hX"><h2 id="hX">Provoca una falla</h2><div class="llaves" id="fallas"></div>
+      <label class="desl"><span>Ruido en el cable de datos</span><input type="range" id="ruido" min="0" max="20" value="0"><output id="oRuido">0 %</output></label></section>
+    <section class="t prog" aria-labelledby="hG"><h2 id="hG">Programa</h2><textarea id="prog" spellcheck="false" rows="18" aria-label="Programa del PLC"></textarea>
+      <div class="fila"><button id="cargar" class="p">Cargar al PLC</button><button id="volver">Volver al original</button><span id="mProg" role="status"></span></div>
+      <details><summary>Cómo se escribe</summary><div class="ayuda"><p>Una instrucción por renglón. Empieza con un contacto y termina con una salida.</p>
+        <dl><dt>LD, AND, OR</dt><dd>Contactos. Con N al final, negados: LDN I1.</dd><dt>LDP, LDF</dt><dd>Solo al encender o solo al apagar.</dd><dt>LD A1 &gt; 8.8</dt><dd>Compara la entrada analógica, en mA o V.</dd><dt>OUT, SET, RST</dt><dd>Encender, dejar encendido, apagar.</dd><dt>TON T1 1000</dt><dd>Temporizador en milisegundos.</dd><dt>CTU C1 10</dt><dd>Contador.</dd></dl>
+        <p>I1 a I12: entradas del Cerebro. Q1 a Q8: salidas del Cerebro. Q9 a Q16: PLC Fuerza. Q17 a Q24: el segundo. S5: hay falla.</p></div></details></section>
+    <section class="t orden" aria-labelledby="hO"><h2 id="hO">Consola</h2><form id="fOrden"><label for="orden">Orden para el PLC</label><div class="fila"><input id="orden" autocomplete="off" placeholder="C 1 2"><button>Enviar</button></div></form>
+      <p class="chica">C 1 2 alterna la salida 1. FU 1 5000 pone el límite de la salida 1 del Fuerza en 5 A. PT 1 Nivel|%|0|100|20|95 define una medida.</p><ul id="bit"></ul></section>
+    <section class="t bateria" aria-labelledby="hB"><h2 id="hB">Prueba completa</h2><p>Quince pruebas, cada una con un equipo simulado nuevo. No cambia lo que tienes arriba.</p>
+      <div class="fila"><button id="probar" class="p">Correr las pruebas</button><button id="copiar" hidden>Copiar informe</button><span id="mBat" role="status"></span></div><ol id="res"></ol></section>
+  </div>
+</main>
+<footer class="w"><p>Página privada de pruebas. Ningún equipo AP Electric está fabricado, medido ni certificado. Calor, cable y corriente de red son cálculos.</p></footer>
+<script src="motor.js"></script><script src="lab.js"></script>

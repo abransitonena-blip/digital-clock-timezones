@@ -103,7 +103,8 @@ int main(int argc, char** argv) {
   char tx[64]; pr.texto(pr.al[pr.orden(0)], tx, sizeof tx); OK(!strcmp(tx, "Módulo 2: salida 3 cortada"));
   v = pantalla::Vista(); pagina(v, d, dir.empty() ? "" : dir + "general_alarma.ppm"); v.pag = pantalla::ALARMAS; pagina(v, d, dir.empty() ? "" : dir + "alarmas.ppm"); v.pag = pantalla::FUERZA; pagina(v, d, dir.empty() ? "" : dir + "fuerza_corte.ppm");
   s.energia(2, false); for (int i = 0; i < 40 && pr.activas(1) < 2; i++) { s.correr(60); pr.segundo(e, ++T); } OK(pr.activas(1) == 2);       // el módulo 3 se quedó sin energía
-  s.correr(4000); pr.segundo(e, ++T); OK(e.total() == 2 && pr.activas(1) == 1);                               // ya salió de la cadena; su alarma queda por reconocer
+  s.correr(4000); pr.segundo(e, ++T); OK(e.total() == 2 && pr.activas(1) == 2);                               // ya salió de la cadena: el aviso sigue activo
+  s.energia(2, true, true, Caps{8, 8, 8, VERSION, 8}); for (int i = 0; i < 100 && e.total() < 3; i++) s.correr(100); s.correr(500); pr.segundo(e, ++T); OK(e.total() == 3 && pr.activas(1) == 1);   // regresó: se quita
   { proceso::Proceso q; for (int i = 0; i < 20; i++) q.poner(proceso::DISPARO, (uint8_t)(i + 1), 1, i < 16 ? 2 : 1, true, i); OK(q.nAl == 16 && q.activas(1) == 4); q.poner(proceso::DISPARO, 99, 1, 3, true, 50); OK(q.nAl == 16 && q.activas(3) == 0); }
   // ---- toques ----
   v = pantalla::Vista(); OK(!v.tocar(100, 100, d) && v.pag == pantalla::TENDENCIA && v.serie == 1); v.tocar(290, 40, d); OK(v.larga); v.tocar(230, 40, d); OK(v.serie == 4);

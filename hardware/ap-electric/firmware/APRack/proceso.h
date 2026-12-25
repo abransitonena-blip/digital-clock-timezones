@@ -41,6 +41,7 @@ struct Proceso {
   float acum[N_SERIES] = {}; int cuenta[N_SERIES] = {};
   uint8_t retardo[N_PUNTOS][2] = {};
   float totalFuerza = NAN;
+  uint8_t maxVisto = 0;                // hasta qué posición ha habido módulos desde que encendió
 
   // ---- configuración ----
   static bool numero(const char* s, float* v) { char* f; double x = strtod(s, &f); while (*f == ' ') f++; if (f == s || *f || !isfinite(x) || fabs(x) > 1e6) return false; *v = (float)x; return true; }
@@ -131,7 +132,12 @@ struct Proceso {
     totalFuerza = NAN; float tot = 0; bool hay = false;
     for (uint8_t p = 1; p <= aplink::MAX_MODULOS; p++) {
       const aplink::InfoMod* m = e.modulo(p);
-      if (!m) { for (int i = nAl - 1; i >= 0; i--) if (al[i].que >= SIN_ENLACE && al[i].a == p && al[i].activa) poner(al[i].que, p, al[i].b, al[i].prio, false, t); continue; }
+      if (!m) {                                                        // salió de la cadena: el aviso sigue activo hasta que regrese o se reinicie el Cerebro
+        for (int i = nAl - 1; i >= 0; i--) if (al[i].que > SIN_ENLACE && al[i].a == p && al[i].activa) poner(al[i].que, p, al[i].b, al[i].prio, false, t);
+        if (p <= maxVisto) poner(SIN_ENLACE, p, 0, 1, true, t);
+        continue;
+      }
+      if (p > maxVisto) maxVisto = p;
       poner(SIN_ENLACE, p, 0, 1, m->perdido, t);
       if (m->perdido) continue;
       poner(FALLA_CHIP, p, 0, 2, m->fallas & 1, t); poner(TENSION_BAJA, p, 0, 2, m->fallas & 2, t); poner(TENSION_ALTA, p, 0, 2, m->fallas & 4, t);
