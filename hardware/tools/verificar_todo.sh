@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 D=$(mktemp -d); K=""; [ "$1" = "--kicad" ] && K="--kicad"
 NOMBRES=(); PIDS=()
 bloque() { local n=$1; shift; NOMBRES+=("$n"); ( "$@" >"$D/$n.log" 2>&1 ) & PIDS+=($!); }
-piezas() { cd ap-electric/accesorios && python3 validar.py && python3 ensamble.py; }
+piezas() { cd ap-electric/accesorios && python3 validar.py && python3 ensamble.py && python3 hibrido.py --revisar; }
 placas() { python3 tools/revisar_pines.py && python3 tools/probar_estado.py; }
 bloque programa bash tools/probar_apbus.sh
 bloque placas placas

@@ -20,6 +20,12 @@ Gabinete: desconectador con candado, interruptor y supresor en la red, fuente, i
 
 **Media tensión (miles de volts): nunca directo.** La compañía eléctrica o un contratista autorizado instala un transformador a 480 o 208 V y la AP Fuente va después.
 
+## Tablero
+
+Gabinete de 600 × 600 × 250 mm con platina de 540 × 540 mm: desconectador, interruptor, supresor, fuente, interruptor de 24 V, Cerebro, Fuerza, dos contactores, 26 bornas y el puerto AP Híbrido en la pared derecha. La puerta lleva ventana, tres botones, cerradura y porta planos. Modelo en `accesorios/hibrido.py`, imágenes en `blender/renders/tablero/` y vista que se gira en `laboratorio/web/modelos.html`.
+
+El programa revisa que los aparatos no choquen y que la puerta cierre: quedan 70 mm entre el aparato más hondo y los botones. No revisa calor dentro del gabinete cerrado, radios de doblez ni distancias eléctricas de norma. Eso lo define el taller que lo arme. El botón PARO es de operación, no de emergencia.
+
 ## Cable
 
 Ver [CABLE_HIBRIDO.md](CABLE_HIBRIDO.md).

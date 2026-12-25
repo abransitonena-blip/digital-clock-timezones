@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Cable AP Híbrido, su conector, su puerto y el tablero completo con puerta: modelo paramétrico en milímetros.
+
+    python3 hibrido.py            genera stl/ap_h_*.stl (imprimibles), ../web/modelos3d/AP_HIBRIDO_*.glb, AP_PUERTO.glb y AP_TABLERO*.glb, y comprueba choques
+
+DISEÑO SIN FABRICAR. [N] medida normalizada, [C] de catálogo, [H] supuesta: medir la pieza comprada antes de imprimir o perforar.
+Marco del conector: z = 0 es la cara del puerto; el cable sale hacia +z. Marco del tablero: x derecha, y arriba, z hacia quien mira; z = 0 en el muro."""
+import json, math, os, sys
+import numpy as np
+import trimesh
+from trimesh.visual.material import PBRMaterial
+from manifold3d import Manifold as M
+import accesorios as A
+from accesorios import bb, box, cyl, cyl_x, cyl_y, rbox, tornillo_avellanado
+
+AQUI = os.path.dirname(os.path.abspath(__file__)); GLB = os.path.join(AQUI, "..", "web", "modelos3d")
+MAT = {  # nombre: (rgb, metal, rugosidad, alfa)
+ "naranja": ((.90, .42, .10), 0, .5, 1), "grafito": ((.12, .125, .135), 0, .55, 1), "acero": ((.74, .75, .76), .9, .35, 1), "cobre": ((.80, .42, .22), .95, .3, 1), "oro": ((.86, .66, .26), .95, .25, 1),
+ "rojo": ((.68, .07, .05), 0, .45, 1), "negro": ((.03, .03, .035), 0, .5, 1), "amarillo": ((.88, .66, .04), 0, .45, 1), "blanco": ((.90, .90, .87), 0, .5, 1), "azul": ((.08, .28, .60), 0, .45, 1), "verde": ((.10, .42, .18), 0, .45, 1),
+ "lamina": ((.80, .81, .80), .0, .5, 1), "zinc": ((.70, .71, .72), .7, .45, 1), "gris": ((.52, .54, .56), 0, .65, 1), "claro": ((.74, .75, .74), 0, .6, 1), "vidrio": ((.70, .82, .88), 0, .08, .22), "pantalla": ((.78, .84, .86), 0, .3, 1)}
+
+# ------------------------------------------------ medidas
+AWG10, AWG22 = (1.45, 2.2), (0.38, 0.80)                       # radio de cobre y radio con aislante [H]
+HILOS = {"P1": (-2.25, 1.2, AWG10, "rojo"), "P2": (2.25, 1.2, AWG10, "negro"), "1": (-3.5, -2.1, AWG22, "amarillo"), "2": (-.82, -2.9, AWG22, "blanco"), "3": (.82, -2.9, AWG22, "azul"), "4": (3.5, -2.1, AWG22, "verde")}
+R_MALLA, R_NUCLEO, R_CUB = 1.72, 5.0, 6.2                      # malla del par, relleno y cubierta: 12.4 mm de diámetro
+BRIDA = (39.2, 12.5, 0.8); PASO_TORN = 33.3                    # casco D-sub tamaño A, el de 15 polos normales [N]
+CONTACTOS = {"P1": (-8.4, 0, 2.75), "P2": (8.4, 0, 2.75), "1": (-2.77, 1.42, .55), "2": (0, 1.42, .55), "3": (2.77, 1.42, .55), "4": (-1.385, -1.42, .55), "5": (1.385, -1.42, .55)}      # [H] distribución 7W2 por confirmar con el fabricante
+CAP = (47.0, 18.0, 48.0)                                       # capucha
+PUERTO = (66.0, 42.0, 5.0)
+TAB = (600.0, 600.0, 250.0); PLATINA_Z = 20.0; RIEL = 7.5      # gabinete comercial de 600 x 600 x 250 [C]
+
+
+def d_forma(w, h, z0, z1, r=2.0):
+    """Prisma en D: arriba w, abajo más angosto 10 grados por lado."""
+    q = h * math.tan(math.radians(10))
+    return M.batch_hull([cyl(r, z1 - z0, sx * (w / 2 - r - (q if sy < 0 else 0)), sy * (h / 2 - r), z0, 20) for sx in (-1, 1) for sy in (-1, 1)])
+
+
+def tubo(pts, r, sec=14):
+    """Tubo por una polilínea suavizada, con marco transportado y tapas."""
+    P = np.asarray(pts, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+    n = np.cross(T[0], [0, 0, 1.0]); n = np.cross(T[0], [0, 1.0, 0]) if np.linalg.norm(n) < .1 else n; n /= np.linalg.norm(n); a = np.linspace(0, 2 * math.pi, sec, endpoint=False); V = []
+    for p, t in zip(P, T):
+        n = n - t * (n @ t); n /= np.linalg.norm(n); b = np.cross(t, n); V.append(p + r * (np.cos(a)[:, None] * n + np.sin(a)[:, None] * b))
+    k = len(P); V = np.vstack(V + [P[:1], P[-1:]]); F = []
+    for i in range(k - 1):
+        for j in range(sec): q = (j + 1) % sec; F += [(i * sec + j, i * sec + q, (i + 1) * sec + q), (i * sec + j, (i + 1) * sec + q, (i + 1) * sec + j)]
+    for j in range(sec): q = (j + 1) % sec; F += [(k * sec, q, j), (k * sec + 1, (k - 1) * sec + j, (k - 1) * sec + q)]
+    m = trimesh.Trimesh(V, F, process=False); m.fix_normals(); return m
+
+
+def curva(ctrl, n=14):
+    """Catmull-Rom centrípeta por los puntos de control."""
+    C = [np.asarray(c, float) for c in ctrl]; C = [2 * C[0] - C[1]] + C + [2 * C[-1] - C[-2]]; sal = []
+    for a, b, c, d in zip(C, C[1:], C[2:], C[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False): sal.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
+    return sal + [C[-2]]
+
+
+def redondear(ctrl, r=14.0, n=6):
+    """Ruta de cable con esquinas de radio r (para canaletas)."""
+    C = [np.asarray(c, float) for c in ctrl]; s = [C[0]]
+    for a, b, c in zip(C, C[1:], C[2:]):
+        u, v = a - b, c - b; k = min(r, .45 * np.linalg.norm(u), .45 * np.linalg.norm(v)); p, q = b + u / np.linalg.norm(u) * k, b + v / np.linalg.norm(v) * k
+        s += [(1 - t) ** 2 * p + 2 * t * (1 - t) * b + t * t * q for t in np.linspace(0, 1, n)]
+    return s + [C[-1]]
+
+
+def lineal(c): return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4      # glTF guarda el color base en lineal
+
+
+class Esc:
+    def __init__(s): s.p = []                                  # (nombre, malla, material)
+    def add(s, n, g, mat, T=None):
+        m = g.copy() if isinstance(g, trimesh.Trimesh) else A.a_trimesh(g)
+        if T is not None: m.apply_transform(T)
+        s.p.append((n, m, mat)); return m
+    def une(s, o, T=None, pre=""):
+        for n, m, mat in o.p: s.add(pre + n, m, mat, T)
+        return s
+    def guardar(s, nombre):
+        e = trimesh.Scene()
+        for i, (n, m, mat) in enumerate(s.p):
+            m = trimesh.graph.smooth_shade(trimesh.Trimesh(m.vertices, m.faces, process=True), angle=math.radians(35)); m.vertex_normals; rgb, me, ru, al = MAT[mat]
+            m.visual = trimesh.visual.TextureVisuals(material=PBRMaterial(name=mat, baseColorFactor=[int(255 * lineal(c)) for c in rgb] + [int(255 * al)], metallicFactor=me, roughnessFactor=ru, alphaMode="BLEND" if al < 1 else "OPAQUE", doubleSided=True))
+            e.add_geometry(m, node_name="%s__%d" % (n, i), geom_name="%s__%d" % (n, i))
+        e.apply_transform(np.array([[.001, 0, 0, 0], [0, 0, .001, 0], [0, -.001, 0, 0], [0, 0, 0, 1.0]]) if nombre not in EN_PIE else np.diag([.001, .001, .001, 1.0]))
+        f = os.path.join(GLB, nombre + ".glb"); e.export(f, include_normals=True); print("%-24s %5d KB" % (nombre, os.path.getsize(f) // 1024))
+
+
+EN_PIE = ("AP_TABLERO", "AP_TABLERO_PUERTA")                   # el tablero ya tiene Y arriba, como glTF
+
+
+def texto(t, alto, x, y, z, grueso=.5):
+    """Letrero centrado en (x, y). Misma letra que las cajas."""
+    import rotulos
+    c = rotulos._seccion(t, alto, 400); a = c.bounds()
+    return c.extrude(grueso).translate([x - (a[0] + a[2]) / 2, y - (a[1] + a[3]) / 2, z])
+
+
+def mover(x=0, y=0, z=0, rot=None):
+    T = np.eye(4) if rot is None else trimesh.transformations.rotation_matrix(math.radians(rot[0]), rot[1]); T[:3, 3] = (x, y, z); return T
+
+
+# ------------------------------------------------ cable
+def cable_corte(L=70.0):
+    """Tramo pelado por capas para ver lo que lleva dentro. Eje z; las puntas de cobre quedan arriba."""
+    e = Esc(); e.add("cubierta", cyl(R_CUB, L * .42) - cyl(R_NUCLEO, L, 0, 0, -1), "naranja")
+    rel = cyl(R_NUCLEO - .05, L * .50); malla = cyl(R_MALLA, L * .66, 0, -2.9) - cyl(1.62, L, 0, -2.9, -1)
+    for y, r in [(-2.9, R_MALLA)]: rel = rel - cyl(r + .02, L, 0, y, -1)
+    for k, (x, y, (rc, ra), mat) in HILOS.items():
+        t = L * (.90 if k[0] == "P" else .84); e.add("aislante_" + k, cyl(ra, t, x, y) - cyl(rc + .01, L, x, y, -1), mat); e.add("cobre_" + k, _hilo(rc, L + (0 if k[0] == "P" else -3), x, y), "cobre")
+        if k not in "23": rel = rel - cyl(ra + .02, L, x, y, -1)
+    e.add("relleno", rel, "blanco"); e.add("malla", malla, "acero"); return e
+
+
+def _hilo(rc, h, x, y):
+    n = 19 if rc > 1 else 7; r = rc / (5 if n == 19 else 3); pos = [(0, 0)] + [(2 * r * math.cos(i * math.pi / 3), 2 * r * math.sin(i * math.pi / 3)) for i in range(6)] + ([(4 * r * math.cos(i * math.pi / 6), 4 * r * math.sin(i * math.pi / 6)) for i in range(12)] if n == 19 else [])
+    return M.batch_boolean([cyl(r * .98, h, x + a, y + b, 0, 10) for a, b in pos], __import__("manifold3d").OpType.Add)
+
+
+# ------------------------------------------------ conector y capucha
+def inserto(macho):
+    """Conector 7W2 comprado: casco D, base negra y siete contactos. El macho entra en z < 0."""
+    e = Esc(); w, h, t = BRIDA; b = rbox(w, h, t, 1.0, 0, 0, 1.0 if macho else -1.0 - t)
+    for s in (-1, 1): b = b - cyl(1.55, 6, s * PASO_TORN / 2, 0, -4)
+    if macho: casco = d_forma(25.0, 8.4, -3.8, 1.2) - d_forma(24.2, 7.6, -9, 9); base = d_forma(24.2, 7.6, .9, 9.0); z = (-3.6, 12.0)
+    else: casco = d_forma(23.6, 7.0, -1.2, 3.7, 1.7) - d_forma(22.8, 6.2, -9, 9, 1.4); base = d_forma(22.8, 6.2, -11.0, 3.6, 1.4); z = (-14.0, 3.4)
+    for k, (x, y, r) in CONTACTOS.items():
+        rr = (.5 if macho else .8) if k[0] != "P" else (1.8 if macho else 2.6); base = base - cyl(rr + .01, 40, x, y, -20); c = cyl(rr, z[1] - z[0], x, y, z[0])
+        if not macho: c = c - cyl(1.85 if k[0] == "P" else .54, 11, x, y, -6.0)
+        e.add("contacto_" + k, c, "oro")
+    if macho: b, casco = b - d_forma(24.2, 7.6, -9, 9), casco - b
+    else: b, casco = b - d_forma(22.8, 6.2, -20, 9, 1.4), casco - b
+    e.add("brida", b, "acero"); e.add("casco", casco, "acero"); e.add("base", base, "negro"); return e
+
+
+def capucha():
+    """Las dos mitades de la capucha (se imprimen acostadas) con prensa para el cable y ranura para la brida."""
+    w, d, h = CAP; z0 = .6
+    P = M.hull(rbox(w, d, 30, 4, 0, 0, z0) + rbox(26, d, h - .5, 6, 0, 0, z0 + .5))
+    P = P - rbox(40.2, 13.4, 1.5, 1.0, 0, 0, .75) - rbox(29.4, 9.4, 3, 1.0, 0, 0, z0 - 1) - M.hull(rbox(29.4, 13.0, 19, 1.5, 0, 0, 2.1) + rbox(16, 13.0, 27, 1.5, 0, 0, 2.1)) - cyl(R_CUB - .25, 40, 0, 0, 20)
+    for s in (-1, 1):
+        P = P - cyl(1.9, 60, s * PASO_TORN / 2, 0, -2) - cyl(3.4, 40, s * PASO_TORN / 2, 0, 24.0)                                     # tornillos que aprietan contra el puerto
+        P = P - cyl_y(1.6, 40, -20, s * 10.4, 37.5) - cyl_y(3.0, 5, d / 2 - 2.6, s * 10.4, 37.5) - cyl_y(3.1, 5, -d / 2 - 2.4, s * 10.4, 37.5)   # M3 de lado a lado
+    for i in range(5): P = P - bb(-w / 2 - 1, -w / 2 + .8, -d, d, 7 + 3.4 * i, 8.4 + 3.4 * i) - bb(w / 2 - .8, w / 2 + 1, -d, d, 7 + 3.4 * i, 8.4 + 3.4 * i)
+    corte = bb(-60, 60, 0, 40, -10, 90); lengua = bb(-15.6, -14.9, -.8, .8, 5, 20) + bb(14.9, 15.6, -.8, .8, 5, 20)
+    return P ^ corte, P - corte
+
+
+def placa_puerto():
+    w, h, t = PUERTO; P = rbox(w, h, t, 6, 0, 0, -t) - d_forma(26.0, 11.4, -9, 9, 2.4) - rbox(41, 13.6, 4, 1.5, 0, 0, -t - 3.0)
+    for s in (-1, 1):
+        P = P - cyl(1.7, 20, s * PASO_TORN / 2, 0, -10)
+        for u in (-1, 1): P = P - tornillo_avellanado(2.2, 4.2, t, s * 27, u * 15, -t)
+    return P
+
+
+def caja_puerto():
+    """Caja trasera del puerto: guarda las soldaduras y separa los hilos gruesos de los de datos."""
+    w, h, L = 48.0, 28.0, 40.0; z1 = -PUERTO[2] - 1.5; P = rbox(w, h, L, 3, 0, 0, z1 - L) - rbox(w - 4, h - 4, L, 2, 0, 0, z1 - L + 2)
+    P = P + bb(-13, 13, -.8, .8, z1 - L + 1, z1 - 20)
+    for s in (-1, 1): P = P + (bb(s * 24 - (4 if s > 0 else 4), s * 24 + 4, -14, 14, z1 - 3, z1) - rbox(w - 4, h - 4, 9, 2, 0, 0, z1 - 6))
+    for x in (-8.5, 8.5): P = P - cyl(2.7, 9, x, 6.4, z1 - L - 3)
+    return P - cyl(3.2, 9, 0, -7.0, z1 - L - 3)
+
+
+def tapa_puerto():
+    P = rbox(34, 19, 9, 4, 0, 0, .3) - d_forma(25.5, 8.9, -1, 6.4); return P + bb(-23, -15, -3, 3, .3, 2.8) - cyl(1.6, 9, -20, 0, -2)
+
+
+def conector(L=150.0, despiece=0.0, con_cable=True):
+    """Punta del cable: inserto macho, capucha y cable. despiece separa las piezas."""
+    e = Esc(); e.une(inserto(True), mover(z=-despiece * .6)); a, b = capucha(); e.add("capucha_a", a, "grafito", mover(y=despiece)); e.add("capucha_b", b, "grafito", mover(y=-despiece))
+    for s in (-1, 1): e.add("tornillo", cyl(1.45, 33, s * PASO_TORN / 2, 0, -8) + cyl(3.2, 9, s * PASO_TORN / 2, 0, 25), "acero")
+    for k, (x, y, (rc, ra), mat) in HILOS.items():
+        cx, cy, _ = CONTACTOS[k]; e.add("hilo_" + k, tubo(curva([(cx, cy, 11.0), (cx, cy, 13.5), ((cx + x) / 2, (cy + y) / 2, 19), (x, y, 26), (x, y, 33)]), ra * .98, 12), mat)
+    if con_cable: e.add("cable", tubo(curva([(0, 0, 31), (0, 0, 52), (0, 6, 80), (0, 0, L)]), R_CUB, 28), "naranja")
+    x0 = 0; e.add("marca", M.batch_boolean([bb(-9, -7, -CAP[1] / 2 - .5, -CAP[1] / 2 + .2, 10, 24), bb(7, 9, -CAP[1] / 2 - .5, -CAP[1] / 2 + .2, 10, 24), bb(-9, 9, -CAP[1] / 2 - .5, -CAP[1] / 2 + .2, 22, 24)], __import__("manifold3d").OpType.Add), "naranja", mover(y=-despiece)); return e
+
+
+def puerto(despiece=0.0, cola=45.0):
+    e = Esc(); e.add("puerto_placa", placa_puerto(), "grafito"); e.une(inserto(False), mover(z=-3.0 - despiece * .5)); e.add("puerto_caja", caja_puerto(), "naranja", mover(z=-despiece * 1.4)); z = -PUERTO[2] - 41.5 - despiece * 1.4
+    for x, m in ((-8.5, "rojo"), (8.5, "negro")): e.add("salida_" + m, tubo(curva([(x, 6.4, z + 6), (x, 6.4, z - cola * .3), (x * (1.6 if cola > 20 else 1), 6.4, z - cola)]), AWG10[1], 14), m)
+    e.add("salida_datos", tubo(curva([(0, -7, z + 6), (0, -7, z - cola * .3), (0, -7 - cola / 22, z - cola)]), 2.6, 14), "gris"); return e
+
+
+# ------------------------------------------------ tablero
+DUCTO = 40.0; YP = 30.0; XP = 30.0                              # platina de 540 x 540, a 30 mm de la orilla
+FILA = {1: YP + 470, 2: YP + 292, 3: YP + 117}                  # centros de los tres rieles
+MODS = {}                                                       # nombre: (x0, x1, y0, y1, z0, z1) para comprobar choques
+
+
+def bloque(e, n, x, fila, w, h, prof, mat, z0=None, r=2.0):
+    y = FILA[fila]; z = PLATINA_Z + 2.0 if z0 is None else z0; MODS[n] = (x, x + w, y - h / 2, y + h / 2, z, z + prof); e.add(n, rbox(w, h, prof, r, x + w / 2, y, z), mat); return x, x + w, y, z + prof
+
+
+CEREBRO, FUERZA = (XP + 22, FILA[2] - 50, PLATINA_Z + 10.0), (XP + 296, FILA[2] - 50, PLATINA_Z + 10.0 + 24.0)
+VENTANA = (CEREBRO[0] + 89.5, CEREBRO[1] + 51.5, 150.0, 110.0)  # centrada en la pantalla del Cerebro
+
+
+def tablero(con_plc=True):
+    """Gabinete abierto, sin puerta: platina, rieles, canaletas, aparatos, cables y puerto."""
+    MODS.clear(); W, H, D = TAB; e = Esc()
+    g = rbox(W, H, D - 3, 4, W / 2, H / 2, 0) - rbox(W - 3, H - 3, D, 3, W / 2, H / 2, 1.5)
+    marco = rbox(W - 2, H - 2, 12, 3, W / 2, H / 2, D - 15) - rbox(W - 44, H - 44, 30, 3, W / 2, H / 2, D - 25); g = g + marco
+    px, py, pz = W, YP + 78.0, 125.0
+    g = g - bb(W - 9, W + 9, py - 25, py + 25, pz - 15, pz + 15)
+    for i in range(4): g = g - cyl_y(12.5, 20, -10, 330 + 55 * i, 120)
+    e.add("gabinete", g, "lamina")
+    for i in range(4): e.add("glandula", (cyl_y(16, 9, -9, 330 + 55 * i, 120) + cyl_y(13, 22, -22, 330 + 55 * i, 120) + cyl_y(15.5, 6, 1.5, 330 + 55 * i, 120)) - cyl_y(7, 60, -30, 330 + 55 * i, 120), "negro")
+    e.add("platina", rbox(540, 540, 2, 3, W / 2, H / 2, PLATINA_Z - 2), "zinc")
+    for f, y in FILA.items(): e.add("riel", bb(XP + 8, XP + 488, y - 17.5, y + 17.5, PLATINA_Z + 6.5, PLATINA_Z + 7.5) - bb(XP, XP + 500, y - 12.5, y + 12.5, PLATINA_Z, PLATINA_Z + 9) + bb(XP + 8, XP + 488, y - 13.5, y + 13.5, PLATINA_Z, PLATINA_Z + 1) + bb(XP + 8, XP + 488, y - 13.5, y - 12.5, PLATINA_Z, PLATINA_Z + 7.5) + bb(XP + 8, XP + 488, y + 12.5, y + 13.5, PLATINA_Z, PLATINA_Z + 7.5), "acero")
+    for i, y in enumerate((YP + 8, YP + 184, YP + 361)):
+        d = bb(XP + 4, XP + 490, y, y + DUCTO, PLATINA_Z, PLATINA_Z + 60) - bb(XP, XP + 495, y + 1.5, y + DUCTO - 1.5, PLATINA_Z + 1.5, PLATINA_Z + 58)
+        for k in range(40): d = d - bb(XP + 8 + 12 * k, XP + 13 + 12 * k, y - 1, y + DUCTO + 1, PLATINA_Z + 12, PLATINA_Z + 54)
+        e.add("canaleta", d, "gris"); MODS["canaleta%d" % i] = (XP + 4, XP + 490, y, y + DUCTO, PLATINA_Z, PLATINA_Z + 60)
+    d = bb(XP + 494, XP + 536, YP + 8, YP + 532, PLATINA_Z, PLATINA_Z + 60) - bb(XP + 495.5, XP + 534.5, YP, YP + 540, PLATINA_Z + 1.5, PLATINA_Z + 58)
+    for k in range(43): d = d - bb(XP + 490, XP + 540, YP + 14 + 12 * k, YP + 19 + 12 * k, PLATINA_Z + 12, PLATINA_Z + 54)
+    e.add("canaleta", d, "gris"); MODS["canaleta_v"] = (XP + 494, XP + 536, YP + 8, YP + 532, PLATINA_Z, PLATINA_Z + 60)
+    # fila 1: red y fuente
+    x0, x1, y, z = bloque(e, "desconectador", XP + 14, 1, 72, 90, 62, "gris"); e.add("perilla", cyl(17, 8, (x0 + x1) / 2, y, z) + box(9, 40, 18, (x0 + x1) / 2, y, z), "rojo")
+    x0, x1, y, z = bloque(e, "interruptor_ca", XP + 104, 1, 36, 84, 60, "claro"); e.add("palanca", bb(x0 + 6, x1 - 6, y - 5, y + 6, z, z + 9), "negro")
+    x0, x1, y, z = bloque(e, "supresor", XP + 152, 1, 36, 90, 60, "naranja"); e.add("visor", bb(x0 + 8, x0 + 14, y - 3, y + 3, z, z + .6) + bb(x1 - 14, x1 - 8, y - 3, y + 3, z, z + .6), "verde")
+    x0, x1, y, z = bloque(e, "fuente", XP + 250, 1, 85.5, 125.2, 128.5, "zinc")                                                      # NDR-480-24: 85.5 x 125.2 x 128.5 mm [C]
+    fr = bb(x0 + 3, x1 - 3, y - 58, y + 58, z, z + 1.2)
+    e.add("fuente_frente", fr, "grafito"); e.add("fuente_bornes", bb(x0 + 12, x1 - 12, y + 44, y + 58, z, z + 6) + bb(x0 + 12, x1 - 12, y - 58, y - 44, z, z + 6), "verde"); e.add("fuente_led", cyl(2, 2.2, x1 - 14, y - 30, z), "verde")
+    x0, x1, y, z = bloque(e, "interruptor_cc", XP + 372, 1, 36, 84, 60, "claro"); e.add("palanca", bb(x0 + 6, x1 - 6, y - 5, y + 6, z, z + 9), "azul")
+    x0, x1, y, z = bloque(e, "tierra", XP + 424, 1, 60, 52, 42, "verde")
+    # fila 2: los dos PLC
+    if con_plc:
+        for n, base, w in (("cerebro", CEREBRO, 200), ("fuerza", FUERZA, 176)):
+            alto = 33.6 if n == "cerebro" else 40.6; T = mover(*base)
+            for f, mat, dz in (("caja_plc_%s" % n, "grafito", 0), ("tapa_plc_%s" % n, "naranja", alto)): e.add("%s_%s" % (n, f[:4]), trimesh.load(os.path.join(AQUI, "stl", f + ".stl")), mat, mover(base[0], base[1], base[2] + dz))
+        e.add("cerebro_pantalla", bb(59, 120, 28.5, 74.5, 27.0, 27.6), "pantalla", mover(*CEREBRO))
+        for n, m in A.disipador_fuerza().items(): e.add("fuerza_" + n, m, "azul" if n.startswith("lam") else "acero", mover(*FUERZA))
+        e.add("fuerza_patas", A.patas_montadas(), "grafito", mover(*FUERZA))
+    MODS["cerebro"] = (CEREBRO[0] - 8.2, CEREBRO[0] + 208.2, CEREBRO[1] - 3.2, CEREBRO[1] + 103.2, CEREBRO[2], CEREBRO[2] + 36); MODS["fuerza"] = (FUERZA[0] - 8.2, FUERZA[0] + 184.2, FUERZA[1] - 3.2, FUERZA[1] + 103.2, FUERZA[2] - 24, FUERZA[2] + 43)
+    # fila 3: contactores y bornas
+    for i in range(2):
+        x0, x1, y, z = bloque(e, "contactor%d" % i, XP + 16 + 58 * i, 3, 45, 85, 88, "claro"); e.add("contactor_frente", bb(x0 + 8, x1 - 8, y - 16, y + 16, z, z + 5), "negro")
+        for k in range(3): e.add("contactor_tornillo", cyl(3.2, 1.2, x0 + 9 + 13.5 * k, y + 34, z) + cyl(3.2, 1.2, x0 + 9 + 13.5 * k, y - 34, z), "acero")
+    for i in range(26):
+        x = XP + 190 + 6.2 * i + (8 if i >= 10 else 0) + (8 if i >= 20 else 0); c = "rojo" if i < 10 else "azul" if i < 20 else "verde"; e.add("borna", bb(x, x + 5.9, FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + 46) - cyl(1.9, 60, x + 2.95, FILA[3] + 20, 40) - cyl(1.9, 60, x + 2.95, FILA[3] - 20, 40), {"rojo": "gris", "azul": "azul", "verde": "verde"}[c])
+    MODS["bornas"] = (XP + 190, XP + 190 + 26 * 6.2 + 16, FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + 46)
+    # puerto AP en la pared derecha: el eje z del puerto sale hacia +x
+    R = np.array([[0, 0, 1.0, W + 5.0], [1.0, 0, 0, py], [0, 1.0, 0, pz], [0, 0, 0, 1.0]]); e.une(puerto(cola=14.0), R, "puerto_"); MODS["puerto"] = (W - 45, W + 5, py - 33, py + 33, pz - 21, pz + 21)
+    Rc = R.copy(); Rc[0, 3] = W + 5.0; e.une(conector(con_cable=False), Rc, "enchufe_"); e.add("enchufe_cable", tubo(curva([(W + 36, py, pz), (W + 58, py, pz), (W + 95, py - 25, pz), (W + 108, py - 90, pz), (W + 98, py - 190, pz), (W + 84, py - 330, pz), (W + 84, py - 480, pz)]), R_CUB, 24), "naranja")
+    # cables: salen de cada borne, entran a la canaleta y corren por dentro
+    z1 = PLATINA_Z + 34; d2, d3, d1 = YP + 361 + 20, YP + 184 + 20, YP + 8 + 20; F1, F2, F3 = FILA[1], FILA[2], FILA[3]
+    def cab(n, pts, r, mat): e.add("cable_" + n, tubo(redondear(pts), r, 10), mat)
+    for i, (m, dx) in enumerate((("negro", 0), ("blanco", 9))):
+        cab("red", [(XP + 38 + dx * 2, F1 - 44, 60), (XP + 38 + dx * 2, d2 + 6 * i, 60), (XP + 38 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, 58), (XP + 113 + dx * 2, F1 - 41, 58)], 1.8, m)
+    for i, (m, dx) in enumerate((("rojo", 0), ("negro", 14))):
+        x = XP + 276 + dx; cab("cc", [(x, F1 - 51, 152), (x, F1 - 51, 160), (x, F1 - 72, 160), (x, d2 + 4 * i, 100), (x, d2 + 4 * i, z1 + 12), (XP + 382 + dx, d2 + 4 * i, z1 + 12), (XP + 382 + dx, d2 + 4 * i, 62), (XP + 382 + dx, F1 - 41, 62)], 2.6, m)
+        x = FUERZA[0] + (74.5 + 10.2 * i + 12); cab("fuerza", [(XP + 382 + dx, F1 - 41, 74), (XP + 382 + dx, d2 + 9 + 4 * i, 74), (x, d2 + 9 + 4 * i, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, m)
+    for i in range(6):
+        x = FUERZA[0] + 12 + 16 * i if i < 4 else FUERZA[0] + 112 + 16 * (i - 4); xb = XP + 193 + 6.2 * i; xr = XP + 268 - 4 * i
+        cab("salida", [(x, F2 + 47, 74), (x, d2 - 12 + 3 * i, 74), (xr, d2 - 12 + 3 * i, 74), (xr, d3 + 12 - 3 * i, 74 - 4 * i), (xb, d3 + 12 - 3 * i, 74 - 4 * i), (xb, F3 + 21, 70), (xb, F3 + 21, 58)], 1.3, "azul" if i % 2 else "rojo")
+    for i in range(6):
+        x = CEREBRO[0] + 22 + 10.2 * i; xb = XP + 262 + 6.2 * i; cab("sensor", [(x, F2 - 47, 48), (x, d3 - 8 + 3 * i, 48), (xb, d3 - 8 + 3 * i, 48), (xb, F3 + 21, 66), (xb, F3 + 21, 58)], 1.1, "blanco" if i % 2 else "gris")
+    cab("aplink", [(CEREBRO[0] + 176, F2 - 47, 50), (CEREBRO[0] + 176, d3 + 14, 50), (FUERZA[0] + 67, d3 + 14, 50), (FUERZA[0] + 67, F2 - 47, 72)], 2.4, "naranja")
+    for m, k, u in (("rojo", -1, 0), ("negro", 1, 9)):
+        cab("puerto", [(XP + 384 + 12 * u / 9, F1 + 41, 66), (XP + 384 + 12 * u / 9, F1 + 52 - u, 66), (XP + 512, F1 + 52 - u, 66), (XP + 512 + u, F1 + 30, 60), (XP + 512 + u, py + 8.5 * k, 60), (XP + 506, py + 8.5 * k, 60), (XP + 506, py + 8.5 * k, 131.4), (W - 54, py + 8.5 * k, 131.4)], 2.2, m)
+    cab("puerto_datos", [(FUERZA[0] + 84, F2 - 47, 72), (FUERZA[0] + 84, d3 + 4, 72), (XP + 520, d3 + 4, 60), (XP + 520, py, 60), (XP + 512, py, 60), (XP + 512, py, 117.5), (W - 54, py, 117.5)], 2.4, "gris"); return e
+
+
+def puerta():
+    """Puerta con ventana, dos botones, luz y cerradura. Origen en la bisagra (x = 0), cara interior en z = 0."""
+    W, H, D = TAB; e = Esc(); vx, vy, vw, vh = VENTANA; P = rbox(W - 2, H - 2, 18, 4, W / 2, H / 2, 0) - rbox(W - 5, H - 5, 18, 3, W / 2, H / 2, -1.5) - rbox(vw, vh, 60, 5, vx, vy, -20)
+    bot = {"marcha": (W - 200, "verde"), "paro": (W - 150, "rojo"), "luz": (W - 100, "amarillo")}
+    for x, _ in bot.values(): P = P - cyl(11.2, 40, x, vy, -10)
+    e.add("puerta", P, "lamina"); e.add("ventana_marco", rbox(vw + 22, vh + 22, 3, 8, vx, vy, 18) - rbox(vw - 6, vh - 6, 9, 4, vx, vy, 14), "negro"); e.add("ventana", rbox(vw + 6, vh + 6, 2.0, 4, vx, vy, 14.4) , "vidrio")
+    e.add("empaque", rbox(W - 24, H - 24, 6, 5, W / 2, H / 2, 10.4) - rbox(W - 40, H - 40, 20, 4, W / 2, H / 2, 5), "negro")
+    for n, (x, m) in bot.items():
+        e.add("boton_aro", cyl(14.5, 4, x, vy, 18) - cyl(10.8, 9, x, vy, 15), "acero"); e.add("boton_" + n, cyl(10.6, 8 if n != "luz" else 11, x, vy, 18), m); e.add("boton_cuerpo", cyl(10.8, 6, x, vy, 12) + box(28, 34, 38, x, vy, -27), "negro")
+    e.add("placa_nombre", rbox(150, 34, 1.2, 3, W - 150, H - 70, 18), "naranja"); e.add("letras", texto("AP ELECTRIC", 11, W - 150, H - 70, 19.2), "blanco")
+    for n, (x, _) in bot.items(): e.add("letras", texto(n.upper(), 6, x, vy - 25, 18), "negro")
+    e.add("cerradura", cyl(12, 6, W - 28, H / 2, 18) + box(4, 16, 9, W - 28, H / 2, 18), "acero"); e.add("pestillo", box(12, 46, 4, W - 34, H / 2, -2), "acero")
+    for y in (90, H / 2, H - 90): e.add("bisagra", cyl_y(6, 46, y - 23, -5, 6), "acero")
+    e.add("porta_planos", rbox(230, 150, 22, 4, W - 190, 130, -12) - rbox(226, 150, 19, 3, W - 190, 134, -10.5), "claro"); return e
+
+
+# ------------------------------------------------ comprobaciones
+def choca(a, b): return min(a[1], b[1]) - max(a[0], b[0]) > .01 and min(a[3], b[3]) - max(a[2], b[2]) > .01 and min(a[5], b[5]) - max(a[4], b[4]) > .01
+
+
+def revisar():
+    mal = []; ok = lambda c, t: (print("  %s %s" % ("bien " if c else "FALLA", t)), None if c else mal.append(t))
+    H = list(HILOS.items()); s = [(k, x, y, w[1]) for k, (x, y, w, _) in H]; sep = min(math.hypot(a[1] - b[1], a[2] - b[2]) - a[3] - b[3] for i, a in enumerate(s) for b in s[i + 1:])
+    afuera = max(math.hypot(x, y) + r for _, x, y, r in s); ok(sep > -.01 and afuera <= R_NUCLEO, "los seis hilos caben sin encimarse en un cable de %.1f mm (orilla a %.2f de %.2f)" % (2 * R_CUB, afuera, R_NUCLEO))
+    a, b = capucha(); macho = inserto(True); hembra = inserto(False); mano = lambda e, n: next(x for x in e if x[0] == n)
+    solido = lambda e: M.batch_boolean([M(__import__("manifold3d").Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32))) for _, m, _ in e.p], __import__("manifold3d").OpType.Add)
+    sm, sh = solido(macho), solido(hembra).translate([0, 0, -3.0]); pl, cj, tp = placa_puerto(), caja_puerto(), tapa_puerto()
+    v = lambda p, q: (p ^ q).volume()
+    for n, x in (("mitad a", a), ("mitad b", b)): ok(v(x, sm) < .05, "la capucha (%s) recibe la brida sin choque (%.3f mm³)" % (n, v(x, sm)))
+    casco_h, casco_m = sh, sm
+    ok(v(casco_m, casco_h) < .05, "macho y hembra entran uno en otro (%.3f mm³)" % v(casco_m, casco_h)); ok(v(pl, sh) < .05, "la placa del puerto recibe al conector hembra (%.3f mm³)" % v(pl, sh)); ok(v(cj, sh) < .05, "la caja trasera libra al conector (%.3f mm³)" % v(cj, sh))
+    ok(v(a + b, pl) < .05, "la capucha cierra contra el puerto"); ok(v(tp, pl + casco_h) < .05, "la tapa contra polvo entra (%.3f mm³)" % v(tp, pl + casco_h))
+    for n, p in (("capucha a", a), ("capucha b", b), ("placa", pl), ("caja", cj), ("tapa", tp)): ok(len(p.decompose()) == 1, "%s es una sola pieza imprimible" % n)
+    tablero(False); n = list(MODS); q = [(i, j) for k, i in enumerate(n) for j in n[k + 1:] if choca(MODS[i], MODS[j])]; ok(not q, "los %d aparatos del tablero no chocan %s" % (len(n), q or ""))
+    dentro = all(m[0] >= 0 and m[1] <= TAB[0] + 6 and m[2] >= 0 and m[3] <= TAB[1] for m in MODS.values()); ok(dentro, "todos caben en la platina de 540 x 540 mm")
+    fondo = max(m[5] for m in MODS.values()); bot = TAB[2] - 27 - 3; ok(fondo + 15 < bot, "con la puerta cerrada quedan %.0f mm entre lo más saliente (%.0f) y los botones (%.0f)" % (bot - fondo, fondo, bot))
+    return mal
+
+
+IMPRIMIBLES = {"ap_h_capucha_a": lambda: capucha()[0].rotate([90, 0, 0]), "ap_h_capucha_b": lambda: capucha()[1].rotate([-90, 0, 0]), "ap_h_puerto_placa": placa_puerto, "ap_h_puerto_caja": caja_puerto, "ap_h_tapa_polvo": lambda: tapa_puerto().rotate([180, 0, 0])}
+
+
+def main():
+    mal = revisar()
+    if "--revisar" in sys.argv: return bool(mal)
+    for n, f in IMPRIMIBLES.items():
+        p = f(); z = p.bounding_box()[2]; m = A.a_trimesh(p.translate([0, 0, -z])); assert m.is_watertight, n; m.export(os.path.join(AQUI, "stl", n + ".stl")); print("%-24s %s mm" % (n, np.round(m.extents, 1).tolist()))
+    cable_corte().guardar("AP_HIBRIDO_CORTE"); conector(170).guardar("AP_HIBRIDO_CONECTOR"); e = conector(95, 20); e.guardar("AP_HIBRIDO_DESPIECE")
+    e = puerto(18); e.add("tapa_polvo", tapa_puerto(), "naranja", mover(z=26)); e.guardar("AP_PUERTO"); tablero().guardar("AP_TABLERO"); tablero(False).guardar("AP_TABLERO_SIN_PLC"); puerta().guardar("AP_TABLERO_PUERTA"); return bool(mal)
+
+
+EN_PIE += ("AP_TABLERO_SIN_PLC",)
+if __name__ == "__main__": sys.exit(main())

@@ -4,5 +4,5 @@
 cd "$(dirname "$0")/../ap-electric/web/pruebas" || exit 1
 export NODE_PATH="$(npm root -g)"
 node prueba_tienda.cjs & a=$!; node prueba_web.cjs & b=$!; node prueba_sitio.cjs & c=$!
-node ../../laboratorio/pruebas/prueba_lab.cjs & d=$!; node ../../campana/prueba_campana.cjs & e=$!
-r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; exit $r
+node ../../laboratorio/pruebas/prueba_lab.cjs & d=$!; node ../../campana/prueba_campana.cjs & e=$!; node ../../laboratorio/pruebas/prueba_modelos.cjs & f=$!
+r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; wait $f || r=1; exit $r

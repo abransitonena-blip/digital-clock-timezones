@@ -76,3 +76,7 @@ Con `APPLC=1` la misma escena usa el **AP PLC C24** y su caja (`caja_plc.stl`): 
     /tmp/claude-0/bpyenv/bin/python blender/render_tienda.py --solo rl4,ao4 --muestras 32
 
 Tarda alrededor de un minuto por foto. `7r-tour.jpg` no sale de aquí: se arma con `web/img/7r_tour.jpg`. Son renders de diseño, no fotos de equipos reales.
+
+## Tablero y cable
+
+`render_tablero.py` genera `renders/tablero/*.jpg` y `cartel.json`, con la posición de cada pieza en la foto para poner letreros. Ejemplo: `python render_tablero.py --solo cartel --res 1500x1500 --muestras 32`.

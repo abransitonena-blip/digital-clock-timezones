@@ -22,3 +22,7 @@ Se ven con el visor de la web (`../ingenieria.html`, sección «Modelos 3D»), c
 Cómo se generan: `bash tools/exportar_modelos3d.sh` exporta los GLB con `kicad-cli` y `tools/colorear_glb.py` les pone color por tipo de pieza (KiCad los exporta sin material en las piezas). `tools/completar_glb.py` agrega las que KiCad omite: relés, fuente Hi-Link y RJ45 con su modelo propio; botón, conector de alimentación, USB-C y fusible con un cuerpo sencillo. Los colores son solo de apariencia.
 
 **Límites:** son modelos de diseño. El cuerpo del relé G2RL es una caja del tamaño del contorno de la huella (`tools/modelos_propios/`), no el modelo del fabricante; las bornas y los conectores usan los modelos de la librería de KiCad. Nada está fabricado ni medido.
+
+## AP Híbrido y tablero
+
+Los genera `accesorios/hibrido.py`: `AP_HIBRIDO_CORTE`, `AP_HIBRIDO_CONECTOR`, `AP_HIBRIDO_DESPIECE`, `AP_PUERTO`, `AP_TABLERO` (con los PLC), `AP_TABLERO_SIN_PLC` y `AP_TABLERO_PUERTA`. La puerta tiene su origen en la bisagra: se coloca a 0.2355 m en Z y se abre girando en Y. El nombre de cada malla, antes de `__`, dice qué pieza es.

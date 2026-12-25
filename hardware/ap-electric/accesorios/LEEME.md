@@ -92,3 +92,7 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 - Confirmar que los 4 postes de la bandeja coinciden con la placa fabricada (coordenadas de `7r-tour/gen/make.py`, Y espejado porque KiCad cuenta hacia abajo).
 - Los ganchos de riel DIN son un diseño de enganche inclinado sin probar; si no sujetan, se ajusta el diente o se pasa a un clip con resorte.
 - Ninguna pieza es gabinete ni protección eléctrica certificada: la bandeja es solo para pruebas de banco; no usar piezas impresas como aislamiento en red de CA.
+
+## AP Híbrido y tablero
+
+`python3 hibrido.py` genera las cinco piezas `stl/ap_h_*` (dos mitades de capucha, placa, caja y tapa del puerto) y los modelos `web/modelos3d/AP_HIBRIDO_*`, `AP_PUERTO` y `AP_TABLERO*`. Con `--revisar` solo comprueba choques y medidas. No imprimir sin comparar antes con el conector real: las medidas `[H]` del código son supuestas.

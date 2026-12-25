@@ -1,6 +1,6 @@
 # AP Híbrido: 24 V y datos en un cable
 
-Propuesta sin fabricar. Dibujos y calculadora: `laboratorio/web/ecosistema.html`.
+Propuesta sin fabricar. Dibujos y calculadora: `laboratorio/web/ecosistema.html`. Modelo 3D que se gira: `laboratorio/web/modelos.html`.
 
 | Contacto | Hilo | Función |
 |---|---|---|
@@ -20,6 +20,15 @@ Señales iguales a [AP LINK](AP_LINK.md): SENSE, B, A y 0 V.
 - Contactos hembra del lado con energía. No se desconecta con carga.
 - Riesgo principal: si se abre P2, la corriente de retorno busca el hilo 4 y puede quemarlo junto con la placa. Mitigación en la placa del PLC Fuerza: F2, fusible rearmable de 100 mA y 60 V (nSMD010, LCSC C70065) entre el hilo 4 y la tierra. Falta ensayarlo.
 - AP LINK no está aislado: el cable no une equipos con tierras distintas.
+
+## Modelo 3D
+
+`accesorios/hibrido.py` dibuja cable, conector, capucha, puerto y tablero con medidas en milímetros. Al correrlo revisa que nada choque.
+
+- Cable de 12.4 mm de diámetro: los seis hilos y la malla caben.
+- Capucha en dos mitades que aprieta la cubierta. Placa, caja y tapa contra polvo para el puerto. Las cinco piezas tienen STL en `accesorios/stl/ap_h_*`.
+- Cada medida del código lleva una marca: `[N]` normalizada, `[C]` de catálogo, `[H]` supuesta.
+- **Antes de imprimir:** comparar las medidas `[H]` y la posición de los siete contactos con el plano del conector comprado.
 
 ## Etapas
 
