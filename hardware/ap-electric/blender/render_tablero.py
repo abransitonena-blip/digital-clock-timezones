@@ -59,7 +59,7 @@ def cartel():
     import json
     from bpy_extras.object_utils import world_to_camera_view as W
     m = cargar("AP_TABLERO") + cargar("AP_TABLERO_PUERTA", (0, -.25, 0), -100); biselar(m, .0005); foto("cartel", m, 6, 6, 4.6, True, centro=(.34, -.14, .30), radio=.42)
-    P = {"fuente": (.32, .50, .150), "cerebro": (.10, .335, .066), "fuerza": (.42, .335, .098), "contactores": (.07, .147, .115), "bornas": (.30, .147, .066), "puerto": (.63, .108, .125), "gabinete": (.45, .012, .235), "cable": (.69, .05, .13)}; sc = bpy.context.scene
+    P = {"fuente": (.32, .50, .150), "cerebro": (.10, .335, .066), "fuerza": (.42, .335, .098), "contactores": (.07, .147, .115), "bornas": (.30, .147, .066), "puerto": (.63, .108, .125), "gabinete": (.45, .012, .235), "cable": (.706, .05, .13)}; sc = bpy.context.scene
     json.dump({k: [round(q.x, 4), round(1 - q.y, 4)] for k, (x, y, z) in P.items() for q in [W(sc, sc.camera, Vector((x, -z, y)))]}, open(os.path.join(SAL, "cartel.json"), "w"), indent=1)
 
 

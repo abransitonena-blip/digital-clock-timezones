@@ -1,0 +1,30 @@
+# Planos del tablero AP
+
+Para pedir cotización a un taller. **Nada está fabricado, medido ni autorizado para construirse.**
+
+- `AP_Tablero_planos_en.pdf` y `AP_Tablero_planos_es.pdf`: los que se entregan.
+- `planos.py`: una sola lista de hilos genera dibujos y tablas en `laboratorio/web/planos_es.html` y `planos_en.html`, y se revisa sola. `--revisar` no escribe archivos.
+- `pdf.cjs`: pasa los planos a PDF y busca textos encimados.
+
+## Qué revisa
+
+- Cada hilo llega a la señal correcta de la placa (lee los archivos de KiCad).
+- Ningún punto une dos voltajes y ningún circuito queda suelto.
+- Cada hilo aguanta más que la protección que lo cuida.
+- Las bornas de los planos son las mismas del modelo 3D.
+- El reparto no pasa de 16 A, 80 % de la fuente.
+
+## Decisiones
+
+- **Dos interruptores de 20 A en 24 V.** Uno cuida el Fuerza y otro el cable AP Híbrido.
+- **Fusibles de 2 A para el Cerebro y los sensores.** Un interruptor de 20 A no protege un hilo 18 AWG.
+- **Salidas del Fuerza en 12 AWG.** Es el calibre que corresponde a 20 A.
+- **PARO usa contacto cerrado.** Si se corta el hilo, se lee como paro. No es paro de emergencia.
+- La fuente NDR-480-24 no muestra en su hoja un contacto de «24 V bien», solo una luz. El Cerebro ya mide su propio voltaje.
+
+## Supuestos por confirmar
+
+- Calor: 5.5 W/m²K, superficie útil de 0.98 m² y el consumo del Cerebro, contactores e interruptores.
+- Tipo de interruptores, corriente de cortocircuito, colores y unión de 0 V con tierra: los define el taller.
+- Límites de 15, 20 y 30 A para 14, 12 y 10 AWG: [boletín de Eaton](https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/solution-center/bus-ele-tech-lib-conductor-ampacities.pdf), visto en buscador.
+- Bornes de la fuente: [hoja NDR-480](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF), vista en buscador.

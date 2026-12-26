@@ -196,6 +196,18 @@ def bloque(e, n, x, fila, w, h, prof, mat, z0=None, r=2.0):
 
 
 CEREBRO, FUERZA = (XP + 22, FILA[2] - 50, PLATINA_Z + 10.0), (XP + 296, FILA[2] - 50, PLATINA_Z + 10.0 + 24.0)
+
+
+def _bornas():
+    """Regleta: X0 reparte 24 V de control, X1 cargas del Fuerza, X2 sensores, X3 tierra. La usa también tablero_electrico.py."""
+    r, x = {}, XP + 170
+    for g, ns, w, c in (("X0", ("F1", "F2", 1, 2, 3, 4), 8.2, "claro"), ("X1", range(1, 13), 6.2, "gris"), ("X2", range(1, 15), 6.2, "azul"), ("X3", range(1, 5), 6.2, "verde")):
+        for n in ns: r["%s:%s" % (g, n)] = (x, w, c); x += w
+        x += 8
+    return r
+
+
+BORNAS = _bornas()
 VENTANA = (CEREBRO[0] + 89.5, CEREBRO[1] + 51.5, 150.0, 110.0)  # centrada en la pantalla del Cerebro
 
 
@@ -240,9 +252,10 @@ def tablero(con_plc=True):
     for i in range(2):
         x0, x1, y, z = bloque(e, "contactor%d" % i, XP + 16 + 58 * i, 3, 45, 85, 88, "claro"); e.add("contactor_frente", bb(x0 + 8, x1 - 8, y - 16, y + 16, z, z + 5), "negro")
         for k in range(3): e.add("contactor_tornillo", cyl(3.2, 1.2, x0 + 9 + 13.5 * k, y + 34, z) + cyl(3.2, 1.2, x0 + 9 + 13.5 * k, y - 34, z), "acero")
-    for i in range(26):
-        x = XP + 190 + 6.2 * i + (8 if i >= 10 else 0) + (8 if i >= 20 else 0); c = "rojo" if i < 10 else "azul" if i < 20 else "verde"; e.add("borna", bb(x, x + 5.9, FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + 46) - cyl(1.9, 60, x + 2.95, FILA[3] + 20, 40) - cyl(1.9, 60, x + 2.95, FILA[3] - 20, 40), {"rojo": "gris", "azul": "azul", "verde": "verde"}[c])
-    MODS["bornas"] = (XP + 190, XP + 190 + 26 * 6.2 + 16, FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + 46)
+    for n, (x, w, c) in BORNAS.items():
+        t = bb(x, x + w - .3, FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + (58 if n in ("X0:F1", "X0:F2") else 46)); xm = x + w / 2 - .15
+        e.add("borna", t - cyl(1.9, 60, xm, FILA[3] + 20, 40) - cyl(1.9, 60, xm, FILA[3] - 20, 40), c)
+    MODS["bornas"] = (min(b[0] for b in BORNAS.values()), max(b[0] + b[1] for b in BORNAS.values()), FILA[3] - 30, FILA[3] + 30, PLATINA_Z + 2, PLATINA_Z + 58)
     # puerto AP en la pared derecha: el eje z del puerto sale hacia +x
     R = np.array([[0, 0, 1.0, W + 5.0], [1.0, 0, 0, py], [0, 1.0, 0, pz], [0, 0, 0, 1.0]]); e.une(puerto(cola=14.0), R, "puerto_"); MODS["puerto"] = (W - 45, W + 5, py - 33, py + 33, pz - 21, pz + 21)
     Rc = R.copy(); Rc[0, 3] = W + 5.0; e.une(conector(con_cable=False), Rc, "enchufe_"); e.add("enchufe_cable", tubo(curva([(W + 36, py, pz), (W + 58, py, pz), (W + 95, py - 25, pz), (W + 108, py - 90, pz), (W + 98, py - 190, pz), (W + 84, py - 330, pz), (W + 84, py - 480, pz)]), R_CUB, 24), "naranja")
@@ -251,17 +264,28 @@ def tablero(con_plc=True):
     def cab(n, pts, r, mat): e.add("cable_" + n, tubo(redondear(pts), r, 10), mat)
     for i, (m, dx) in enumerate((("negro", 0), ("blanco", 9))):
         cab("red", [(XP + 38 + dx * 2, F1 - 44, 60), (XP + 38 + dx * 2, d2 + 6 * i, 60), (XP + 38 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, 58), (XP + 113 + dx * 2, F1 - 41, 58)], 1.8, m)
-    for i, (m, dx) in enumerate((("rojo", 0), ("negro", 14))):
-        x = XP + 276 + dx; cab("cc", [(x, F1 - 51, 152), (x, F1 - 51, 160), (x, F1 - 72, 160), (x, d2 + 4 * i, 100), (x, d2 + 4 * i, z1 + 12), (XP + 382 + dx, d2 + 4 * i, z1 + 12), (XP + 382 + dx, d2 + 4 * i, 62), (XP + 382 + dx, F1 - 41, 62)], 2.6, m)
-        x = FUERZA[0] + (74.5 + 10.2 * i + 12); cab("fuerza", [(XP + 382 + dx, F1 - 41, 74), (XP + 382 + dx, d2 + 9 + 4 * i, 74), (x, d2 + 9 + 4 * i, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, m)
+    zb = lambda n: BORNAS[n][0] + BORNAS[n][1] / 2 - .15; ps = lambda k: XP + 268 + 14 * k                                     # bornes de la fuente: +V, +V, -V, -V
+    baja = lambda x, xr, x1, k, z=74.0: [(xr, d2 - 12 + k, z), (xr, d3 + 12 - k, z - 12), (x1, d3 + 12 - k, z - 12)]
+    for i in range(2):
+        x = ps(i); xq = XP + 382 + 14 * i; cab("cc", [(x, F1 - 51, 152), (x, F1 - 51, 160), (x, F1 - 72, 160), (x, d2 + 4 * i, 100), (x, d2 + 4 * i, z1 + 12), (xq, d2 + 4 * i, z1 + 12), (xq, d2 + 4 * i, 62), (xq, F1 - 41, 62)], 2.6, "rojo")
+    x = FUERZA[0] + 69.9; cab("fuerza", [(XP + 382, F1 - 41, 74), (XP + 382, d2 + 9, 74), (x, d2 + 9, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, "rojo")
+    x = FUERZA[0] + 80.1; cab("fuerza", [(ps(2), F1 - 51, 152), (ps(2), F1 - 51, 160), (ps(2), F1 - 72, 160), (ps(2), d2 + 13, 100), (ps(2), d2 + 13, 74), (x, d2 + 13, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, "negro")
+    cab("control", [(ps(3), F1 - 51, 152), (ps(3), F1 - 51, 160), (ps(3), F1 - 72, 160), (ps(3), d2 + 2, 100), (ps(3), d2 + 2, 66), (XP + 286, d2 + 2, 66), (XP + 286, d3 + 2, 60), (zb("X0:1"), d3 + 2, 60), (zb("X0:1"), F3 + 21, 58)], 2.4, "negro")
+    cab("control", [(XP + 388, F1 - 41, 74), (XP + 388, d2 + 4, 70), (XP + 280, d2 + 4, 70), (XP + 280, d3 + 6, 66), (zb("X0:F1"), d3 + 6, 66), (zb("X0:F1"), F3 + 21, 70)], 2.0, "rojo")
+    for i, (n, m) in enumerate((("X0:F1", "rojo"), ("X0:2", "negro"))):                                                          # alimentación del Cerebro
+        x = CEREBRO[0] + 13.5 + 5.1 * i; xr = XP + 240 - 4 * i; cab("cerebro", [(zb(n), F3 + 21, 64), (zb(n), d3 - 2 - 4 * i, 64), (xr, d3 - 2 - 4 * i, 64), (xr, d2 - 6 - 4 * i, 64), (x, d2 - 6 - 4 * i, 54), (x, F2 + 47, 54)], 1.2, m)
+    JQ = (12, 28, 44, 60, 99, 115, 131, 147)                                                                                     # bornas Q1 a Q8 en la placa del Fuerza
     for i in range(6):
-        x = FUERZA[0] + 12 + 16 * i if i < 4 else FUERZA[0] + 112 + 16 * (i - 4); xb = XP + 193 + 6.2 * i; xr = XP + 268 - 4 * i
-        cab("salida", [(x, F2 + 47, 74), (x, d2 - 12 + 3 * i, 74), (xr, d2 - 12 + 3 * i, 74), (xr, d3 + 12 - 3 * i, 74 - 4 * i), (xb, d3 + 12 - 3 * i, 74 - 4 * i), (xb, F3 + 21, 70), (xb, F3 + 21, 58)], 1.3, "azul" if i % 2 else "rojo")
+        for j, m in enumerate(("rojo", "negro")):
+            x = FUERZA[0] + JQ[i] - 3.8 + 7.6 * j; xr = XP + 272 - 4 * i; b = zb("X1:%d" % (2 * i + j + 1)); cab("salida", [(x, F2 + 47, 74), (x, d2 - 12 + 3 * i, 74 - 5 * j)] + baja(x, xr, b, 3 * i, 74 - 5 * j) + [(b, F3 + 21, 66), (b, F3 + 21, 58)], 1.5, m)
+    for i in range(2):                                                                                                           # bobinas de los contactores
+        for j, m in enumerate(("rojo", "negro")):
+            x = FUERZA[0] + JQ[6 + i] - 3.8 + 7.6 * j; b = XP + 25 + 58 * i + 27 * j; cab("bobina", [(x, F2 + 47, 74), (x, d2 + 6 + 3 * i, 74 - 5 * j)] + baja(x, XP + 246 - 4 * i, b, 3 * i, 70 - 5 * j) + [(b, F3 + 52, 62), (b, F3 + 34, 114)], 1.5, m)
     for i in range(6):
-        x = CEREBRO[0] + 22 + 10.2 * i; xb = XP + 262 + 6.2 * i; cab("sensor", [(x, F2 - 47, 48), (x, d3 - 8 + 3 * i, 48), (xb, d3 - 8 + 3 * i, 48), (xb, F3 + 21, 66), (xb, F3 + 21, 58)], 1.1, "blanco" if i % 2 else "gris")
+        x = CEREBRO[0] + 22 + 5.1 * i; b = zb("X2:%d" % (4 + i)); cab("sensor", [(x, F2 - 47, 48), (x, d3 - 8 + 3 * i, 48), (b, d3 - 8 + 3 * i, 48), (b, F3 + 21, 66), (b, F3 + 21, 58)], 1.1, "blanco" if i % 2 else "gris")
     cab("aplink", [(CEREBRO[0] + 176, F2 - 47, 50), (CEREBRO[0] + 176, d3 + 14, 50), (FUERZA[0] + 67, d3 + 14, 50), (FUERZA[0] + 67, F2 - 47, 72)], 2.4, "naranja")
-    for m, k, u in (("rojo", -1, 0), ("negro", 1, 9)):
-        cab("puerto", [(XP + 384 + 12 * u / 9, F1 + 41, 66), (XP + 384 + 12 * u / 9, F1 + 52 - u, 66), (XP + 512, F1 + 52 - u, 66), (XP + 512 + u, F1 + 30, 60), (XP + 512 + u, py + 8.5 * k, 60), (XP + 506, py + 8.5 * k, 60), (XP + 506, py + 8.5 * k, 131.4), (W - 54, py + 8.5 * k, 131.4)], 2.2, m)
+    cab("puerto", [(XP + 396, F1 + 41, 66), (XP + 396, F1 + 52, 66), (XP + 512, F1 + 52, 66), (XP + 512, F1 + 30, 60), (XP + 512, py - 8.5, 60), (XP + 506, py - 8.5, 60), (XP + 506, py - 8.5, 131.4), (W - 54, py - 8.5, 131.4)], 2.2, "rojo")
+    x = zb("X0:3"); cab("puerto", [(x, F3 + 21, 58), (x, F3 + 21, 66), (x, d3 + 10, 58), (XP + 521, d3 + 10, 58), (XP + 521, py + 8.5, 58), (XP + 506, py + 8.5, 60), (XP + 506, py + 8.5, 131.4), (W - 54, py + 8.5, 131.4)], 2.2, "negro")
     cab("puerto_datos", [(FUERZA[0] + 84, F2 - 47, 72), (FUERZA[0] + 84, d3 + 4, 72), (XP + 520, d3 + 4, 60), (XP + 520, py, 60), (XP + 512, py, 60), (XP + 512, py, 117.5), (W - 54, py, 117.5)], 2.4, "gris"); return e
 
 
@@ -299,7 +323,7 @@ def revisar():
     ok(v(a + b, pl) < .05, "la capucha cierra contra el puerto"); ok(v(tp, pl + casco_h) < .05, "la tapa contra polvo entra (%.3f mm³)" % v(tp, pl + casco_h))
     for n, p in (("capucha a", a), ("capucha b", b), ("placa", pl), ("caja", cj), ("tapa", tp)): ok(len(p.decompose()) == 1, "%s es una sola pieza imprimible" % n)
     tablero(False); n = list(MODS); q = [(i, j) for k, i in enumerate(n) for j in n[k + 1:] if choca(MODS[i], MODS[j])]; ok(not q, "los %d aparatos del tablero no chocan %s" % (len(n), q or ""))
-    dentro = all(m[0] >= 0 and m[1] <= TAB[0] + 6 and m[2] >= 0 and m[3] <= TAB[1] for m in MODS.values()); ok(dentro, "todos caben en la platina de 540 x 540 mm")
+    ok(BORNAS["X3:4"][0] + 6.2 < XP + 488, "las %d bornas caben en el riel" % len(BORNAS)); dentro = all(m[0] >= 0 and m[1] <= TAB[0] + 6 and m[2] >= 0 and m[3] <= TAB[1] for m in MODS.values()); ok(dentro, "todos caben en la platina de 540 x 540 mm")
     fondo = max(m[5] for m in MODS.values()); bot = TAB[2] - 27 - 3; ok(fondo + 15 < bot, "con la puerta cerrada quedan %.0f mm entre lo más saliente (%.0f) y los botones (%.0f)" % (bot - fondo, fondo, bot))
     return mal
 
