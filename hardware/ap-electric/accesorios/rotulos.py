@@ -15,8 +15,8 @@ from letreros import nombre                                                # el 
 
 FUENTE = FontProperties(family="DejaVu Sans", weight="bold")               # viene con matplotlib: mismo resultado en cualquier equipo
 HONDO = 0.6
-ALIM = {"rl4": "24 V CC", "plc_cerebro": "10-30 V CC", "plc_fuerza": "24 V CC"}                                                  # las bobinas de la RL4 son de 24 V; los demás módulos, 12-30 V
-MODELOS = {"rack16": "AP RACK 16", "in16": "AP RACK IN16", "ai8": "AP RACK AI8", "led8": "AP RACK LED8", "rl4": "AP RACK RL4", "ao4": "AP RACK AO4", "plcb": "AP PLC C24", "plc_cerebro": "AP PLC CEREBRO", "plc_fuerza": "AP PLC FUERZA"}
+ALIM = {"rl4": "24 V CC", "rl16": "24 V CC", "plc_cerebro": "10-30 V CC", "plc_fuerza": "24 V CC"}                                                  # las bobinas de la RL4 son de 24 V; los demás módulos, 12-30 V
+MODELOS = {"rack16": "AP RACK 16", "in16": "AP RACK IN16", "ai8": "AP RACK AI8", "led8": "AP RACK LED8", "rl4": "AP RACK RL4", "ao4": "AP RACK AO4", "rl16": "AP RELÉ 16", "sen8": "AP SENSE 8", "plcb": "AP PLC C24", "plc_cerebro": "AP PLC CEREBRO", "plc_fuerza": "AP PLC FUERZA"}
 
 
 def _titulo(redes, carpeta):
@@ -24,6 +24,7 @@ def _titulo(redes, carpeta):
     r = " ".join(redes)
     if "VIN_RAW" in r or (carpeta == "plc_fuerza" and "V24" in r): return ALIM.get(carpeta, "12-30 V CC")
     if re.search(r"\bNA\d", r): return "RELÉ " + re.search(r"\bNA(\d)", r).group(1)
+    if re.search(r"\bCM\d", r): return "RELÉS"
     if "MB_A" in r: return "RS-485"
     if re.search(r"\bAO\d", r): return "0-10 V"
     if re.search(r"\bQ\d", r): return "SALIDAS"
@@ -43,6 +44,8 @@ def rotulos(carpeta):
         if c["huella"].startswith("USB_C"): sal.append((v["pared"], cen, 19.5, "USB", 3.0, 12)); continue
         if c["ref"] in ("JL1", "JL2"):
             sal += [(v["pared"], cen, 31.8 - b2, "ENTRA" if c["ref"] == "JL1" else "SIGUE", 3.6, 13.0), (v["pared"], cen, 27.0 - b1, "AP LINK", 2.4, 12.5)]; continue
+        if c["huella"].startswith("JST_XH_B6"):                            # puerto AP SENSE: patas a 2.5 mm, un letrero por puerto
+            sal += [(v["pared"], cen, 31.8, "PUERTO %d" % (int(c["ref"][1:]) - 2), 3.4, 17.0), (v["pared"], cen, 27.0, "AP SENSE", 2.4, 14.0)]; continue
         paso = min(abs(a[0] - b[0]) for a in c["patas"] for b in c["patas"] if a is not b)
         sal += [(v["pared"], x, 26.8 - b1, nombre(red), 2.6, paso - 1.1) for x, red in c["patas"]]
         grupos.append((v["pared"], v["a"], v["b"], _titulo([red for _, red in c["patas"]], carpeta)))
@@ -108,7 +111,7 @@ def estampas(destino=os.path.join(A.HERE, "estampas")):
                 if z < 25: ax.add_patch(Rectangle((u - 6, y - 9), 12, 5, fill=False, ec="0.6", lw=0.3)); poner(t, u, y - 8, alto, ancho)
                 else: poner(t, u, y + z - 25.6, alto, ancho)
         ax.add_patch(Rectangle((x0, 45), 80, 30, fill=False, ec="0.6", lw=0.3)); poner(modelo, x0 + 4, 64, 5.0, 72, True)
-        for k, t in enumerate(("Entrada %s. Prototipo: sin certificar." % ALIM.get(car, "12-30 V CC"), "Contactos solo hasta 30 V: no conectar red." if car == "rl4" else "Sin red eléctrica en las bornas.", "No. de módulo: ____   Fecha: ________")): poner(t, x0 + 4, 57.5 - 4.5 * k, 2.0, 72, True)
+        for k, t in enumerate(("Entrada %s. Prototipo: sin certificar." % ALIM.get(car, "12-30 V CC"), "Contactos solo hasta 30 V: no conectar red." if car in ("rl4", "rl16") else "Sin red eléctrica en las bornas.", "No. de módulo: ____   Fecha: ________")): poner(t, x0 + 4, 57.5 - 4.5 * k, 2.0, 72, True)
         ax.plot([x0, x0 + 100], [30, 30], "k-", lw=0.8); [ax.plot([x0 + d, x0 + d], [28, 32], "k-", lw=0.8) for d in (0, 50, 100)]; poner("Esta línea debe medir 100 mm", x0, 24, 2.2, 90, True)
         with PdfPages(os.path.join(destino, car + ".pdf"), metadata={"CreationDate": None, "Producer": None, "Creator": None}) as pdf: pdf.savefig(fig)
     return len(MODELOS)

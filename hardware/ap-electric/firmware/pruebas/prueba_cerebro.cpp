@@ -62,8 +62,9 @@ int main(int argc, char** argv) {
   static proceso::Proceso pr;
   OK(pr.configurar("1 Presión|bar|0|10|2|8") && pr.pt[0].usado && !strcmp(pr.pt[0].unidad, "bar"));
   OK(pr.configurar("2 Nivel|%|0|100|20|90")); OK(pr.configurar("3 Horno|°C|0|250|150|200")); OK(pr.configurar("4 X|m|0|1|0.2|0.8") && pr.configurar("4 -") && !pr.pt[3].usado);
-  for (const char* m : {"", "0 A|b|0|1|0|1", "5 A|b|0|1|0|1", "1 A|b|0|1|0", "1 A|b|0|1|0|1|2", "1 |b|0|1|0|1", "1 A|b|1|1|0|1", "1 A|b|0|1|1|0", "1 A|b|0|x|0|1", "1 Un nombre demasiado largo|b|0|1|0|1", "1 A\"|b|0|1|0|1", "1 A|b|nan|1|0|1"}) OK(!pr.configurar(m));
+  for (const char* m : {"", "0 A|b|0|1|0|1", "5 A|b|0|1|0|1", "1 A|b|0|1|0", "1 A|b|0|1|0|1|0", "1 A|b|0|1|0|1|129", "1 A|b|0|1|0|1|x", "1 A|b|0|1|0|1|2|3", "1 |b|0|1|0|1", "1 A|b|1|1|0|1", "1 A|b|0|1|1|0", "1 A|b|0|x|0|1", "1 Un nombre demasiado largo|b|0|1|0|1", "1 A\"|b|0|1|0|1", "1 A|b|nan|1|0|1"}) OK(!pr.configurar(m));
   OK(!strcmp(pr.pt[0].nombre, "Presión"));
+  OK(pr.pt[0].canal == 0 && pr.configurar("4 Tolva|kg|0|50|0|45|13") && pr.pt[3].canal == 13 && pr.configurar("4 -") && !pr.pt[3].usado);     // séptimo dato: canal
 
   // ---- cadena: Cerebro + dos PLC Fuerza ----
   Sim s(3);

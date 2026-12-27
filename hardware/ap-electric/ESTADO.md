@@ -2,7 +2,7 @@
 
 > Generado por `python3 tools/estado.py` con la evidencia del repositorio. **No se edita a mano.** Qué pide cada etapa: [PROCESO.md](PROCESO.md).
 
-**15 placas · 15 verificadas por software · 0 probadas en banco · 0 certificadas.**
+**22 placas · 22 verificadas por software · 0 probadas en banco · 0 certificadas.**
 
 | Placa | Línea | Etapa cumplida | Sigue | ERC / DRC / sin unir | Pedido | Caja | Guía de banco |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,13 @@
 | [AP Rack AI8](ai8/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP Rack LED8](led8/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP Rack RL4](rl4/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Relé 16](rl16/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense 8](sen8/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense Agua](sense_agua/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense Peso](sense_peso/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense Temperatura](sense_temp/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense Pulso](sense_pulso/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
+| [AP Sense Corriente](sense_corriente/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [AP Rack AO4](ao4/LEEME.md) | Industrial | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | falta |
 | [Home Cerebro](home_cerebro/LEEME.md) | Home | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | [sí](BANCO_HOME.md) |
 | [Home Potencia Mini](home_potencia_mini/LEEME.md) ⚡ | Home | 2 · Verificado por software | Revisado por una persona | 0 / 0 / 0 | sin errores | 3D comprobada | [sí](BANCO_HOME.md) |

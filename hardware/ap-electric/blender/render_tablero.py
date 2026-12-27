@@ -1,5 +1,5 @@
 """Imágenes del cable AP Híbrido, su puerto y el tablero con puerta, desde los GLB de accesorios/hibrido.py.
-    /tmp/claude-0/bpyenv/bin/python blender/render_tablero.py [--solo corte,conector,despiece,puerto,abierto,cerrado,detalle] [--muestras 48] [--res 1400x1050]
+    /tmp/claude-0/bpyenv/bin/python blender/render_tablero.py [--solo corte,conector,despiece,puerto,abierto,cerrado,detalle,ampliado,sensores] [--muestras 48] [--res 1400x1050]
 Son renders de diseño: nada está fabricado."""
 import math, os, sys
 import bpy
@@ -54,6 +54,9 @@ def abierto(): m = cargar("AP_TABLERO") + cargar("AP_TABLERO_PUERTA", (0, -.25, 
 def cerrado(): m = cargar("AP_TABLERO") + cargar("AP_TABLERO_PUERTA", (.001, -.2355, .001)); biselar(m, .0005); foto("cerrado", m, 26, 10, 3.6, True, centro=(.33, -.12, .30), radio=.46)
 def detalle(): m = cargar("AP_TABLERO"); biselar(m, .0004); foto("detalle", m, 34, 14, 3.3, True, centro=(.57, -.12, .15), radio=.17)
 
+def ampliado(): m = cargar("AP_TABLERO_GRANDE"); biselar(m, .0005); foto("ampliado", m, 14, 6, 4.1, True, centro=(.31, -.10, .50), radio=.56)
+def sensores(): m = cargar("AP_TABLERO_GRANDE"); biselar(m, .0004); foto("sensores", m, -18, 20, 3.6, True, centro=(.29, -.06, .27), radio=.27)
+
 def cartel():
     """Imagen cuadrada de la campaña; escribe en cartel.json dónde cae cada parte (0 a 1, desde arriba a la izquierda) para poner los letreros."""
     import json
@@ -63,5 +66,5 @@ def cartel():
     json.dump({k: [round(q.x, 4), round(1 - q.y, 4)] for k, (x, y, z) in P.items() for q in [W(sc, sc.camera, Vector((x, -z, y)))]}, open(os.path.join(SAL, "cartel.json"), "w"), indent=1)
 
 
-for f in (cartel, corte, conector, despiece, puerto, abierto, cerrado, detalle):
+for f in (cartel, corte, conector, despiece, puerto, abierto, cerrado, detalle, ampliado, sensores):
     if not SOLO or f.__name__ in SOLO: escena(); f()

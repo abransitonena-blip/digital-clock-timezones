@@ -10,6 +10,8 @@ Archivos GLB (glTF binario, en metros) de las seis placas de la cadena AP Rack t
 | `AP_LED8.glb` | AP Rack LED8 (8 salidas con brillo) |
 | `AP_RL4.glb` | AP Rack RL4 (4 relés de contacto seco) |
 | `AP_RACKAO4.glb` | AP Rack AO4 (4 salidas 0-10 V) |
+| `AP_RL16.glb`, `AP_SEN8.glb` | AP Relé 16 y AP Sense 8 |
+| `AP_SENSE_AGUA.glb`, `AP_SENSE_PESO.glb`, `AP_SENSE_TEMP.glb`, `AP_SENSE_PULSO.glb`, `AP_SENSE_CORRIENTE.glb` | Tarjetas de sensor AP Sense |
 | `AP_CABLE_APLINK.glb`, `AP_CABLE_APLINK_DETALLE.glb`, `AP_CABLE_24V.glb`, `AP_BORNE_KF128.glb`, `AP_CONTACTO_RELE.glb`, `AP_CONEXION_24V.glb` | Cables, borne y contacto con materiales por parte ([materiales](../../materiales/MATERIALES.md)) |
 | `AP_SOPORTE_GENERATIVO.glb`, `AP_TAPA_VENTILADA.glb` | Piezas de [diseño generativo](../../generativo/LEEME.md) |
 | `AP_PLC_C24.glb`, `AP_PLC_C24B.glb` | AP PLC C24 rev A y rev B |
@@ -25,4 +27,4 @@ Cómo se generan: `bash tools/exportar_modelos3d.sh` exporta los GLB con `kicad-
 
 ## AP Híbrido y tablero
 
-Los genera `accesorios/hibrido.py`: `AP_HIBRIDO_CORTE`, `AP_HIBRIDO_CONECTOR`, `AP_HIBRIDO_DESPIECE`, `AP_PUERTO`, `AP_TABLERO` (con los PLC), `AP_TABLERO_SIN_PLC` y `AP_TABLERO_PUERTA`. La puerta tiene su origen en la bisagra: se coloca a 0.2355 m en Z y se abre girando en Y. El nombre de cada malla, antes de `__`, dice qué pieza es.
+Los genera `accesorios/hibrido.py`: `AP_HIBRIDO_CORTE`, `AP_HIBRIDO_CONECTOR`, `AP_HIBRIDO_DESPIECE`, `AP_PUERTO`, `AP_TABLERO` (con los PLC), `AP_TABLERO_SIN_PLC`, `AP_TABLERO_PUERTA` y el ampliado `AP_TABLERO_GRANDE` con `AP_TABLERO_GRANDE_PUERTA`. La puerta tiene su origen en la bisagra: se coloca a 0.2355 m en Z y se abre girando en Y. El nombre de cada malla, antes de `__`, dice qué pieza es.

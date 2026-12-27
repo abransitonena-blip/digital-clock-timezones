@@ -1,5 +1,7 @@
 # Planos del tablero AP
 
+> Estos planos son del gabinete de 600 × 600 mm con los dos PLC. El [tablero ampliado](../SISTEMA_AMPLIADO.md) todavía no tiene planos de conexión.
+
 Para pedir cotización a un taller. **Nada está fabricado, medido ni autorizado para construirse.**
 
 - `AP_Tablero_planos_en.pdf` y `AP_Tablero_planos_es.pdf`: los que se entregan.

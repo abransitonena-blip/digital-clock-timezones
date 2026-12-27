@@ -1,0 +1,29 @@
+AP_SENSE_PULSO: 18 tipos de pieza, 21 piezas por placa.
+Basic y Preferred no pagan montaje por tipo; cada tipo Extended paga ~3 USD por pedido (no por placa).
+
+Pedido completo (BOM/CPL normales):       4 tipos Extended  -> ~12 USD de cargo
+Pedido económico (BOM/CPL _solo_SMD):     1 tipos Extended  -> ~3 USD de cargo;
+   se sueldan a mano 3 piezas de patas: J1, J2, J3
+Piezas Basic/Preferred: ~0.19 USD por placa (precio de catálogo, sin las Extended).
+
+Basic (10):
+  100nF                  C14663         C1,C4
+  10uF                   C15850         C2
+  1nF                    C1588          C3
+  VERDE                  C72043         D1
+  1N4148W                C81598         D2
+  4.7k                   C23162         R1,R2,R5
+  10k                    C25804         R3
+  100k                   C25803         R4
+  2.2k                   C4190          R6
+  74HC14D                C5605          U2
+Preferred (4):
+  SMAJ33CA               C19077549      D4
+  AMARILLO               C89811         D5
+  MMBT3904               C7420353       Q1
+  M24C02-WMN6TP          C7562          U1
+Extended (4):
+  BAT54S                 C47546         D3
+  AP SENSE               C144397        J1  [THT]
+  KF128-5.08-3P          C474953        J2  [THT]
+  KF128-5.08-2P          C474952        J3  [THT]

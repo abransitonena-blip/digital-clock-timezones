@@ -8,6 +8,7 @@
   6. la placa puede entrar a la caja por arriba;
   7. disipador de la Rack 16: la barra pasa por el piso sin tocar plástico, queda bajo las 16 islas de cobre y ninguna pata la alcanza;
   8. cuánto queda libre en las cajas de registro (AP Home POTENCIA MINI).
+Con «pip install embreex» tarda la cuarta parte y da lo mismo.
 Es geometría del diseño: no sustituye imprimir y montar con las piezas en la mano.     python3 ensamble.py"""
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -24,7 +25,8 @@ MONTAJES = {
     "plcb": ("AP_PLC_C24B", "caja_plc", "tapa_caja_plc", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "rack16": ("AP_RACK16", "caja_rack", "tapa_caja_rack", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     **{k: (g, "caja_" + k, "tapa_caja_rack", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT) for k, g in
-       (("in16", "AP_IN16"), ("ai8", "AP_AI8"), ("led8", "AP_LED8"), ("rl4", "AP_RL4"), ("ao4", "AP_RACKAO4"))},
+       (("in16", "AP_IN16"), ("ai8", "AP_AI8"), ("led8", "AP_LED8"), ("rl4", "AP_RL4"), ("ao4", "AP_RACKAO4"), ("rl16", "AP_RL16"), ("sen8", "AP_SEN8"))},
+    **{"sense_" + k: ("AP_SENSE_" + k.upper(), "caja_sense", "tapa_sense", A.CAJA_Z0, A.CAJA_Z0 + A.alto_int("sense_agua")) for k in A.SENSE},
     "rl4+ventilada": ("AP_RL4", "caja_rl4", "tapa_rack_ventilada", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "rack16+disipador": ("AP_RACK16", "caja_rack_disipador", "tapa_rack_ventilada", A.CAJA_Z0, A.CAJA_Z0 + A.CAJA_ALTO_INT),
     "home_potencia_mini": ("AP_HOME_POT_MINI", "caja_home_mini", "tapa_home_mini", A.MINI_Z0, A.MINI_ALTO),
@@ -160,6 +162,8 @@ def main():
     for x in A.IMPRIMIBLES:
         k = len(x[3]().decompose())
         if k != 1: mal.append("%s: son %d cuerpos sueltos" % (x[1], k))
+    import rotulos                                                         # los letreros (0.6 mm por fuera de la pared) no cambian el ajuste y multiplican las caras: aquí se revisa sin ellos
+    rotulos.letras = lambda *a, **k: A.M()
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
         res = list(ex.map(_uno, MONTAJES))
     for carpeta, (e, r) in zip(MONTAJES, res):

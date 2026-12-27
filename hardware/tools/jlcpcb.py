@@ -63,6 +63,15 @@ CONOCIDOS = {
     ("SMAJ33CA", "D_SMA"): ("C19077549", "Preferred Component"),                       # supresor bidireccional 33 V 400 W
     ("G2RL-1A-E-HA DC5", "Relay_SPST_Omron_G2RL-1A-E"): ("C1139035", "Extended"),      # Omron, 16 A, bobina 5 V
     ("HF46F-G/5-HS1", "Relay_SPST_Hongfa_HF46F-G"): ("C165255", "Extended"),          # Hongfa, 10 A 250 VCA, bobina 5 V (lcsc.com, dic-2026)
+    ("HF46F/24-HS1", "Relay_SPST_Hongfa_HF46F-G"): ("C5116035", "Extended"),          # Hongfa, 5 A, bobina 24 V (jlcpcb.com, 27-dic-2026: 30616 piezas)
+    ("NAU7802SGI", "SOIC-16_3.9x9.9mm_P1.27mm"): ("C2614351", "Extended"),           # Nuvoton, convertidor de 24 bits para celda de carga (1747 piezas)
+    ("TCA9548APWR", "TSSOP-24_4.4x7.8mm_P0.65mm"): ("C130026", "Extended"),          # TI, selector I2C de 8 ramas (14672 piezas)
+    ("74HC14D", "SOIC-14_3.9x8.7mm_P1.27mm"): ("C5605", "Basic Component"),          # Nexperia 74HC14D,653
+    ("3.3k 0.1%", "R_0603_1608Metric"): ("C309653", "Extended"),                    # Yageo RT0603BRD073K3L
+    ("100 0.1%", "R_0603_1608Metric"): ("C122970", "Extended"),                      # Yageo RT0603BRD07100RL
+    ("SMAJ5.0CA", "D_SMA"): ("C78402", "Extended"),                                  # supresor bidireccional 5 V
+    ("SMF05C", "SOT-363_SC-70-6"): ("C15879", "Extended"),                           # onsemi SMF05CT1G, 5 líneas
+    ("BAT54S", "SOT-23"): ("C47546", "Extended"),                                    # Nexperia BAT54S,215
     ("HLK-2M05", "Converter_ACDC_Hi-Link_HLK-2Mxx_30x16"): ("C209909", "Extended"),   # Hi-Link 5 V 400 mA (lcsc.com, dic-2026)
     ("ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1"): ("C2913198", "Extended"),                 # Espressif N8 (lcsc.com, dic-2026)
     ("IRM-03-5", "Converter_ACDC_MeanWell_IRM-03-xx_THT"): ("C6969425", "Extended"),   # Mean Well 5 V 600 mA
@@ -114,6 +123,7 @@ POR_HUELLA = {
     "JST_VH_B4P-VH_1x04_P3.96mm_Vertical": ("C160317", "Extended"),      # JST B4P-VH (2 patas + y 2 patas -: 20 A)
     "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical": ("C158012", "Extended"),    # JST B2B-XH-A, 3 A
     "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical": ("C144394", "Extended"),    # JST B3B-XH-A
+    "JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical": ("C144397", "Extended"),    # JST B6B-XH-A (AP SENSE)
     "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical": ("C144395", "Extended"),    # JST B4B-XH-A
 }
 

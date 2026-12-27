@@ -15,7 +15,7 @@ CONCEPTO rev A. Diseño revisado por computadora; **nada está fabricado, medido
 | Pantalla | 2.8", táctil, 320 × 240 | LED de estado |
 | Placa | 200 × 100 mm, 4 capas | 176 × 100 mm, 4 capas, 2 oz por fuera |
 
-Se unen con el cable AP LINK: SIGUE del Cerebro a ENTRA del Fuerza. Para más salidas se agrega otro Fuerza.
+Se unen con el cable AP LINK: SIGUE del Cerebro a ENTRA del Fuerza. Para más salidas se agrega otro Fuerza o un [AP Relé 16](rl16/LEEME.md); para sensores, un [AP Sense 8](sen8/LEEME.md). Los dos juntos y ampliados están en [SISTEMA_AMPLIADO.md](SISTEMA_AMPLIADO.md).
 
 Separarlas deja el calor y el cable grueso lejos de la electrónica que mide, y permite cambiar solo la pieza que falle.
 
@@ -61,7 +61,7 @@ Cinco vistas: General, Tendencia, Fuerza, Alarmas y Red. Reglas que seguimos, to
 
 Las imágenes de `web/img/pantallas/` las dibujó el programa real en la computadora con **datos simulados**.
 
-Órdenes nuevas (USB o red): `PT k nombre|unidad|en 0 %|en 100 %|bajo|alto` define una medida, `FU canal mA` pone el límite de una salida del Fuerza (500 a 9000), `AL` reconoce alarmas y `HUSO minutos` ajusta la hora.
+Órdenes nuevas (USB o red): `PT k nombre|unidad|en 0 %|en 100 %|bajo|alto[|canal]` define una medida, `FU canal mA` pone el límite de una salida del Fuerza (500 a 9000), `AL` reconoce alarmas y `HUSO minutos` ajusta la hora.
 
 ## Qué falta antes de confiar en ellas
 

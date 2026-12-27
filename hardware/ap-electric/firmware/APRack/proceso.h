@@ -15,12 +15,13 @@
 namespace proceso {
 
 constexpr int N_PUNTOS = 4, N_ALARMAS = 16, N_MUESTRAS = 240, N_SERIES = 5;     // serie 4 = corriente total de los PLC Fuerza (A)
-constexpr uint8_t T_FUERZA = 8;
+constexpr uint8_t T_FUERZA = 8, T_SENSE = 11;
 
 struct Punto {
   char nombre[17] = "", unidad[8] = "";
   float en0 = 0, en100 = 100, bajo = 0, alto = 100;
   bool usado = false, roto = false, valido = false;
+  uint8_t canal = 0;                   // analógica global que se muestra (0 = la del mismo número que el punto)
   float valor = NAN;
 };
 
@@ -45,16 +46,16 @@ struct Proceso {
 
   // ---- configuración ----
   static bool numero(const char* s, float* v) { char* f; double x = strtod(s, &f); while (*f == ' ') f++; if (f == s || *f || !isfinite(x) || fabs(x) > 1e6) return false; *v = (float)x; return true; }
-  bool configurar(const char* s) {                                     // "k nombre|unidad|en0|en100|bajo|alto" o "k -"
+  bool configurar(const char* s) {                                     // "k nombre|unidad|en0|en100|bajo|alto[|canal]" o "k -"
     char* f; long k = strtol(s, &f, 10);
     if (f == s || k < 1 || k > N_PUNTOS) return false;
     while (*f == ' ') f++;
     if (!strcmp(f, "-")) { pt[k - 1] = Punto(); return true; }
     char b[96]; if (strlen(f) >= sizeof b) return false;
     strcpy(b, f);
-    char* c[6]; int n = 0; char* p = b;
-    while (n < 6) { c[n++] = p; p = strchr(p, '|'); if (!p) break; *p++ = 0; }
-    if (n != 6 || p) return false;
+    char* c[7]; int n = 0; char* p = b;
+    while (n < 7) { c[n++] = p; p = strchr(p, '|'); if (!p) break; *p++ = 0; }
+    if (n < 6 || p) return false;
     Punto q;
     if (!*c[0] || strlen(c[0]) >= sizeof q.nombre || strlen(c[1]) >= sizeof q.unidad) return false;
     for (const char* z = b; z < c[2]; z++) if ((uint8_t)*z < 32 && *z) return false;
@@ -62,6 +63,7 @@ struct Proceso {
     strcpy(q.nombre, c[0]); strcpy(q.unidad, c[1]);
     if (!numero(c[2], &q.en0) || !numero(c[3], &q.en100) || !numero(c[4], &q.bajo) || !numero(c[5], &q.alto)) return false;
     if (q.en0 == q.en100 || q.bajo >= q.alto) return false;
+    if (n == 7) { char* g; long x = strtol(c[6], &g, 10); if (g == c[6] || *g || x < 1 || x > 128) return false; q.canal = (uint8_t)x; }     // 16 módulos x 8
     q.usado = true; pt[k - 1] = q; return true;
   }
   // ---- alarmas ----
@@ -150,9 +152,12 @@ struct Proceso {
     if (hay) totalFuerza = tot;
     for (int k = 0; k < N_PUNTOS; k++) {
       Punto& q = pt[k]; q.valido = false; q.roto = false; uint8_t mo, lo;
-      if (q.usado && e.analogicaGlobal(k + 1, &mo, &lo)) {
+      if (q.usado && e.analogicaGlobal(q.canal ? q.canal : k + 1, &mo, &lo)) {
         const aplink::InfoMod* m = e.modulo(mo);
-        if (!m->perdido) {
+        if (!m->perdido && m->caps.tipo == T_SENSE) {                    // 0 a 10 000 = 0 a 100 %; sin tarjeta o con falla = cable abierto
+          if (!(m->anaModo >> (lo - 1) & 1) || m->fallas >> (7 + lo) & 1) q.roto = true;
+          else { q.valor = q.en0 + m->ana[lo - 1] / 10000.0f * (q.en100 - q.en0); q.valido = true; }
+        } else if (!m->perdido) {
           bool ma = m->anaModo >> (lo - 1) & 1; float x = m->ana[lo - 1] / 1000.0f;
           if (ma && x < 3.6f) q.roto = true;
           else { float pc = ma ? (x - 4.0f) / 16.0f : x / 10.0f; q.valor = q.en0 + pc * (q.en100 - q.en0); q.valido = true; }

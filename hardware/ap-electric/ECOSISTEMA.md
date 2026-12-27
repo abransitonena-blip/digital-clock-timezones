@@ -26,6 +26,8 @@ Gabinete de 600 × 600 × 250 mm con platina de 540 × 540 mm: desconectador, in
 
 El programa revisa que los aparatos no choquen y que la puerta cierre: quedan 70 mm entre el aparato más hondo y los botones. No revisa radios de doblez ni distancias eléctricas de norma. Eso lo define el taller que lo arme. El botón PARO es de operación, no de emergencia.
 
+El **tablero ampliado** mide 600 × 1000 × 250 mm y suma el AP Relé 16, el AP Sense 8 y cinco tarjetas de sensor: ver [SISTEMA_AMPLIADO.md](SISTEMA_AMPLIADO.md).
+
 Los [planos para cotizar](tablero/LEEME.md) traen conexiones, hilos, materiales y calor.
 
 ## Cable

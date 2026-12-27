@@ -4,14 +4,15 @@ let M; try { M = await Motor(); } catch (e) { $("cargando").textContent = "No se
 const N = "number", S = "string", C = (n, r, t = [], a = []) => M.ccall("lab_" + n, r, t, a);
 const poner = (q, v) => C("poner", null, [N, N], [q, +v]), orden = o => C("orden", N, [S], [o]);
 const ESC = JSON.parse(C("escenas", S)), NF = ["Normal", "Sobrecarga", "Corto", "Desconectada"];
-let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, suelto = 0, previo = {};
+let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, suelto = 0, quitada = 0, corte2 = 0, previo = {};
 const fmt = (v, d = 1) => v.toFixed(d), hora = t => { t = Math.floor(t / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 const guardar = (k, v) => { try { localStorage.setItem("aplab_" + k, v); } catch (e) {} }, leer = k => { try { return localStorage.getItem("aplab_" + k); } catch (e) { return null; } };
 const nota = x => { const li = el("li"); li.append(el("time", hora(j ? j.t : 0)), el("span", x)); $("bit").prepend(li); while ($("bit").children.length > 40) $("bit").lastChild.remove(); };
 
 ESC.forEach((e, i) => { const b = el("button", e.n); b.onclick = () => elegir(i); $("escenas").append(b); });
 const FALLAS = [["Se va la luz", () => red = 1 - red, () => !red, () => poner(0, red)], ["Cortar cable de datos", () => cables[0] = 1 - cables[0], () => !cables[0], () => poner(10, cables[0])],
-  ["Sensor con cable roto", () => roto = 1 - roto, () => roto, () => poner(2, roto)], ["", () => atasco = 1 - atasco, () => atasco, () => poner(3, atasco)], ["Soltar el 0 V del Fuerza", () => suelto = 1 - suelto, () => suelto, () => poner(14, suelto)], ["Tapar el disipador", () => tapa = 1 - tapa, () => tapa, () => poner(4, tapa)]];
+  ["Sensor con cable roto", () => roto = 1 - roto, () => roto, () => poner(2, roto)], ["", () => atasco = 1 - atasco, () => atasco, () => poner(3, atasco)], ["Soltar el 0 V del Fuerza", () => suelto = 1 - suelto, () => suelto, () => poner(14, suelto)], ["Tapar el disipador", () => tapa = 1 - tapa, () => tapa, () => poner(4, tapa)],
+  ["Quitar la tarjeta del puerto 1", () => quitada = 1 - quitada, () => quitada, () => poner(15, quitada)], ["Cortar el cable antes del Relé 16", () => corte2 = 1 - corte2, () => corte2, () => poner(16, !corte2)]];
 FALLAS.forEach((f, i) => { const b = el("button", f[0]); b.setAttribute("aria-pressed", "false"); b.onclick = () => { f[1](); f[3](); b.setAttribute("aria-pressed", String(!!f[2]())); nota((f[2]() ? "Falla puesta: " : "Falla quitada: ") + b.textContent); }; $("fallas").append(b); });
 
 for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
@@ -20,9 +21,9 @@ for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
   const b = el("div", null, "barra"); b.append(el("i"), el("u")); d.append(el("span", "Q" + (9 + m * 8 + c), "q"), el("span", "", "n"), b, el("span", "", "a"), s); $("fz" + m).append(d);
 }
 function elegir(i) {
-  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = suelto = 0; previo = {}; hist = []; tH = -1;
+  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = suelto = quitada = corte2 = 0; previo = {}; hist = []; tH = -1;
   [...$("escenas").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); [...$("fallas").children].forEach(b => b.setAttribute("aria-pressed", "false"));
-  $("fallas").children[3].textContent = e.f; $("fallas").children[2].hidden = i === 5; $("nParam").textContent = e.p; $("lParam").hidden = i === 5; $("param").value = e.p0; $("oParam").textContent = e.p0 + " %"; $("ruido").value = 0; $("oRuido").textContent = "0 %";
+  $("fallas").children[3].textContent = e.f; $("fallas").children[2].hidden = i === 5; const ext = e.r.length > 0; for (const k of [6, 7]) $("fallas").children[k].hidden = !ext; $("tSense").hidden = $("tRele").hidden = !ext; $("lDos").hidden = ext; $("nParam").textContent = e.p; $("lParam").hidden = i === 5; $("param").value = e.p0; $("oParam").textContent = e.p0 + " %"; $("ruido").value = 0; $("oRuido").textContent = "0 %";
   $("botones").replaceChildren(); const sens = i === 2 ? [2] : [];
   for (let k = 0; k < (i === 5 ? 8 : 12); k++) { const n = e.e[k] || (i === 5 ? "Interruptor " + (k + 1) : ""); if (!n || n === "Libre" || sens.includes(k)) continue;
     const b = el("button", n); b.prepend(el("b", "I" + (k + 1))); const pinta = () => b.setAttribute("aria-pressed", String(!!(bot >> k & 1))); b.onclick = () => { bot ^= 1 << k; poner(13, bot); pinta(); nota(n + ": " + (bot >> k & 1 ? 1 : 0)); }; pinta(); $("botones").append(b); }
@@ -30,7 +31,7 @@ function elegir(i) {
   $("prog").value = leer("p" + i) || C("programa", S); if (leer("p" + i)) cargar(true); $("mProg").textContent = ""; ajustes(); $("bit").replaceChildren(); dibujar(); guardar("e", i);
 }
 function ajustes() {
-  poner(1, $("dosF").checked); $("caja2").hidden = !$("dosF").checked; poner(5, $("imax").value); poner(9, $("awg").value);
+  poner(1, $("dosF").checked); $("caja2").hidden = !$("dosF").checked || ESC[esc].r.length > 0; poner(5, $("imax").value); poner(9, $("awg").value);
   const lim = (i, a, b, d) => { const v = parseFloat($(i).value); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; }; poner(8, lim("metros", .3, 60, 3)); poner(6, lim("amb", 0, 70, 35));
 }
 for (const i of ["dosF", "imax", "awg", "metros", "amb", "red"]) $(i).onchange = ajustes;
@@ -52,7 +53,7 @@ $("volver").onclick = () => { try { localStorage.removeItem("aplab_p" + esc); } 
 $("fOrden").onsubmit = e => { e.preventDefault(); const o = $("orden").value.trim(); if (o) nota(o + (orden(o) ? ": aceptada" : ": rechazada")); };
 
 // ---- gráficas: una muestra por segundo simulado, diez minutos ----
-let hist = [], tH = -1; const UNI = ["Nivel, %", "Temperatura, °C", "Ritmo, piezas por minuto", "Humedad, %", "Agua, cm", ""];
+let hist = [], tH = -1; const UNI = ["Nivel, %", "Temperatura, °C", "Ritmo, piezas por minuto", "Humedad, %", "Agua, cm", "", "Peso, kg", "Tanque, %", "Temperatura, °C"];
 function tendencia() {
   const s = Math.floor(j.t / 1000); if (s === tH) return; tH = s; hist.push([s, j.x[0], j.fz[0].a + j.fz[1].a]); while (hist.length && hist[0][0] < s - 600) hist.shift();
   const una = (k, t) => { const v = hist.map(h => h[k]), a = Math.min(0, ...v), b = Math.max(1, ...v) * 1.1, X = q => 600 - (s - q), Y = q => 74 - (q - a) / (b - a) * 68;
@@ -94,7 +95,10 @@ const DIB = [
   () => `<rect x="20" y="130" width="330" height="12" rx="6" fill="var(--mut)"/><g id="pz"></g><path d="M200 60v60" stroke="var(--mk)" stroke-width="2" stroke-dasharray="4 4"/><text x="200" y="50" text-anchor="middle">Sensor</text><rect id="d2" x="352" y="86" width="50" height="58" fill="var(--hun)" stroke="var(--mut)" stroke-width="2"/><text x="377" y="166" text-anchor="middle">Caja</text>` + disco(50, 170, "d1", "") + `<text x="82" y="176">Motor</text><text id="vv" x="200" y="190" text-anchor="middle"></text>`,
   () => [0, 1, 2].map(i => `<rect id="z${i}" x="${130 + i * 95}" y="90" width="85" height="70" rx="6" fill="var(--hun)" stroke="var(--mut)" stroke-width="2"/><text x="${172 + i * 95}" y="130" text-anchor="middle">Zona ${i + 1}</text>`).join("") + tubo("M60 60H400", "tb") + disco(60, 60, "d1", "Bomba") + `<text id="vv" x="265" y="195" text-anchor="middle"></text><text id="pt" x="265" y="32" text-anchor="middle"></text>`,
   () => `<path d="M30 60H390L350 190H80Z" fill="var(--hun)" stroke="var(--mut)" stroke-width="3"/><clipPath id="cp"><path d="M32 62H388L349 188H81Z"/></clipPath><rect id="ag" x="0" width="420" fill="var(--agua)" clip-path="url(#cp)"/><text id="vv" class="v" x="215" y="105" text-anchor="middle"></text>` + disco(150, 140, "d1", "") + disco(280, 140, "d2", "") + `<text x="150" y="212" text-anchor="middle">Bomba 1</text><text x="280" y="212" text-anchor="middle">Bomba 2</text><text id="pt" x="215" y="40" text-anchor="middle"></text>`,
-  () => `<text x="210" y="100" text-anchor="middle">Ocho cargas de 5 A</text><text class="m" x="210" y="126" text-anchor="middle">Enciéndelas con los interruptores</text>`];
+  () => `<text x="210" y="100" text-anchor="middle">Ocho cargas de 5 A</text><text class="m" x="210" y="126" text-anchor="middle">Enciéndelas con los interruptores</text>`,
+  () => `<path d="M150 46H290V120L238 160H202L150 120Z" fill="var(--hun)" stroke="var(--mut)" stroke-width="2"/><clipPath id="cp"><path d="M151 47H289V119L237 159H203L151 119Z"/></clipPath><rect id="ag" x="150" width="140" fill="var(--mk)" clip-path="url(#cp)"/><path d="M140 96h10M290 96h10M136 96v80M304 96v80" stroke="var(--mut)" stroke-width="4"/><rect x="128" y="176" width="16" height="12" fill="var(--dato)"/><rect x="296" y="176" width="16" height="12" fill="var(--dato)"/><text x="304" y="206" text-anchor="middle">Celda</text><rect id="d2" x="200" y="162" width="40" height="8" fill="var(--mut)"/>` + tubo("M84 30H200V44", "tb") + disco(62, 40, "d1", "Tornillo") + `<text id="vv" class="v" x="220" y="100" text-anchor="middle"></text><text id="pt" x="220" y="196" text-anchor="middle"></text>`,
+  () => `<rect x="16" y="120" width="120" height="76" rx="4" fill="var(--hun)" stroke="var(--mut)" stroke-width="2"/><rect id="ag2" x="18" width="116" fill="var(--agua)"/><text id="pt" x="76" y="164" text-anchor="middle"></text><text x="76" y="214" text-anchor="middle">Cisterna</text>` + tubo("M136 180H160V76H182M160 160H182M226 76H262V36H312M226 160H262V76", "tb") + disco(204, 76, "d1", "Bomba A") + disco(204, 160, "d2", "Bomba B") + `<rect x="312" y="22" width="92" height="120" rx="6" fill="var(--hun)" stroke="var(--mut)" stroke-width="2"/><rect id="ag" x="314" width="88" fill="var(--agua)"/><text id="vv" class="v" x="358" y="92" text-anchor="middle"></text><text x="358" y="164" text-anchor="middle">Tanque</text>`,
+  () => `<rect x="120" y="24" width="210" height="150" rx="6" fill="var(--hun)" stroke="var(--mut)" stroke-width="8"/>` + [0, 1].map(i => `<path id="z${i}" d="M150 ${146 + i * 14}l15-8 15 8 15-8 15 8 15-8 15 8 15-8 15 8 15-8 15 8" fill="none" stroke="var(--mut)" stroke-width="4"/>`).join("") + disco(62, 90, "d1", "Ventilador") + `<rect id="ag" x="328" y="34" width="8" height="130" fill="var(--mk)"/><text id="vv" class="v" x="225" y="92" text-anchor="middle"></text><text id="pt" x="225" y="204" text-anchor="middle"></text>`];
 let ang = 0, tDib = 0;
 function dibujar() { $("dibujo").innerHTML = caja(DIB[esc]()); mover(); }
 function mover() {
@@ -105,6 +109,10 @@ function mover() {
   if (esc === 2) { const f = j.x[1] % 1; let h = ""; for (let k = -2; k < 3; k++) { const X = 185 + (f + k) * 75; if (X > 10 && X < 325) h += `<rect x="${X}" y="102" width="28" height="28" rx="3" fill="var(--mk)"/>`; } g("pz").innerHTML = h; gira("d1", on(0) && ob, 50, 170); at("d2", "fill", on(1) ? "var(--on)" : "var(--hun)"); const c = j.api && j.api.plc ? j.api.plc.c : [0, 0]; g("vv").textContent = `Pieza ${c[0]} de 10, ${c[1]} cajas`; }
   if (esc === 3) { for (let i = 0; i < 3; i++) at("z" + i, "fill", on(i) && on(3) && ob ? "var(--agua)" : "var(--hun)"); gira("d1", on(3) && ob, 60, 60); g("vv").textContent = "Humedad del suelo: " + fmt(x) + " %"; g("pt").textContent = bot & 4 ? "Llueve" : ""; }
   if (esc === 4) { at("ag", "y", 190 - x * 2.1); at("ag", "height", x * 2.1); g("vv").textContent = fmt(x, 0) + " cm"; gira("d1", on(0) && ob, 150, 140); gira("d2", on(1), 280, 140); g("pt").textContent = on(2) ? "Sirena encendida" : ""; }
+  const rl = c => j.viva[0] && (j.rel >> c & 1);
+  if (esc === 6) { at("ag", "y", 160 - x * 2.4); at("ag", "height", Math.max(0, x * 2.4)); g("vv").textContent = fmt(x) + " kg"; gira("d1", on(0) && ob, 62, 40); at("tb", "stroke", on(0) && ob ? "var(--mk)" : "var(--lin)"); at("d2", "x", rl(0) ? 244 : 200); g("pt").textContent = rl(0) ? "Descargando" : ""; }
+  if (esc === 7) { const c = j.x[1]; at("ag", "y", 140 - x * 1.16); at("ag", "height", x * 1.16); at("ag2", "y", 194 - c * .72); at("ag2", "height", c * .72); g("vv").textContent = fmt(x, 0) + " %"; g("pt").textContent = fmt(c, 0) + " %"; gira("d1", rl(0), 204, 76); gira("d2", rl(1), 204, 160); at("tb", "stroke", (rl(0) || rl(1)) && ob ? "var(--agua)" : "var(--lin)"); }
+  if (esc === 8) { g("vv").textContent = fmt(x) + " °C"; at("z0", "stroke", rl(0) && ob ? "var(--mk)" : "var(--mut)"); at("z1", "stroke", rl(1) ? "var(--mk)" : "var(--mut)"); gira("d1", on(0), 62, 90); at("ag", "height", bot & 4 ? 16 : 130); g("pt").textContent = bot & 4 ? "Puerta abierta" : ""; }
 }
 const ctx = $("pantalla").getContext("2d"), img = ctx.createImageData(320, 240);
 function pintar() { const p = C("pantalla", N); img.data.set(M.HEAPU8.subarray(p, p + 307200)); ctx.putImageData(img, 0, 0); }
@@ -116,6 +124,11 @@ function ver() {
   const al = $("alarmas"); al.replaceChildren(); if (!j.al.length) al.append(el("li", j.viva[0] ? "Sin alarmas" : "El Cerebro está apagado")); j.al.forEach(x => { const li = el("li", null, x.on ? "on" : ""); li.append(el("b", x.x), el("span", x.on ? x.h : "Ya pasó. Falta reconocerla.")); al.append(li); if (x.on && !previo[x.x]) nota("Alarma: " + x.x); }); previo = Object.fromEntries(j.al.filter(x => x.on).map(x => [x.x, 1]));
   j.fz.forEach((f, m) => { const e = $("eF" + m), en = a && a.mods[m + 1] && a.mods[m + 1].ok; e.textContent = !j.viva[m + 1] ? "Sin energía" : !en ? "Sin enlace" : `${fmt(f.v)} V, ${fmt(f.a)} A, ${fmt(f.tc, 0)} °C`; e.className = "est" + (j.viva[m + 1] && en && !f.ct ? "" : " mal");
     [...$("fz" + m).children].forEach((d, c) => { const q = d.children[0], cor = f.d >> c & 1; q.className = "q" + (cor ? " cor" : f.s >> c & 1 ? " on" : ""); d.querySelector("i").style.width = Math.min(100, f.m[c] / 125) + "%"; d.querySelector("u").style.left = f.l[c] / 125 + "%"; d.children[3].textContent = cor ? "Cortada" : f.m[c] >= 12800 ? "> 12.6 A" : fmt(f.m[c] / 1000) + " A"; }); });
+  if (j.sen) {
+    const ok = k => j.viva[0] && a.mods[k] && a.mods[k].ok, est = (i, k, v) => { $(i).textContent = !v ? "Sin energía" : ok(k) ? "Con enlace" : "Sin enlace"; $(i).className = "est" + (v && ok(k) ? "" : " mal"); }; est("eSen", 2, j.v2[0]); est("eRel", 3, j.v2[1]);
+    $("sen").replaceChildren(...j.sen.map((t, k) => { const d = el("div", null, "tarj" + (t.ok ? "" : " mal")); d.append(el("span", "Puerto " + (k + 1) + ", A" + (13 + k)), el("b", t.m), el("strong", t.ok ? fmt(t.v) + " " + t.u : t.u ? "Falla" : "Sin tarjeta")); return d; }));
+    $("reles").replaceChildren(...ESC[esc].r.map((n, k) => { const d = el("div", null, "tarj" + (j.rel >> k & 1 ? " on" : "")); d.append(el("span", "Q" + (17 + k)), el("b", n), el("strong", j.rel >> k & 1 ? "Cerrado" : "Abierto")); return d; }).filter((_, k) => ESC[esc].r[k]));
+  }
   const [V, fa] = $("red").value.split(",").map(Number), P = j.vf * j.if, I = P / .93 / .95 / V / (fa === 3 ? Math.sqrt(3) : 1), im = +$("imax").value, sin = im === 40 && V < 130, dl = $("datosF");
   dl.replaceChildren(); for (const [x, y] of [["Sale de la fuente", fmt(j.vf) + " V, " + fmt(j.if) + " A"], ["Llega al Fuerza", fmt(j.fz[0].v) + " V"], ["Se pierde en el cable", j.viva[1] ? fmt(Math.max(0, j.vf - j.fz[0].v), 2) + " V" : "sin medir"], ["Potencia en 24 V", fmt(P, 0) + " W"], ["Toma de la red (estimado)", fmt(I, 2) + " A"]]) dl.append(el("dt", x), el("dd", y));
   const av = sin ? "La fuente de 40 A que elegimos no trabaja con 120 ni 127 V. Usa la de 20 A o una red de 208 V o más." : j.if > im ? "La carga pide más de lo que da la fuente: el voltaje baja." : im === 20 && fa === 3 && V > 220 ? "Para 440 y 480 V la fuente que elegimos es la de 40 A." : ""; $("avF").hidden = !av; $("avF").textContent = av;
@@ -126,6 +139,6 @@ function cuadro(t) {
   const d = Math.min(100, t - ult); ult = t; debe += d * vel; const t0 = performance.now(); while (debe >= 1 && performance.now() - t0 < 24) { const n = Math.min(40, Math.floor(debe)); C("ms", null, [N], [n]); debe -= n; } if (debe > 400) debe = 0;
   if (t - tv > 80) { tv = t; ver(); } requestAnimationFrame(cuadro);
 }
-$("cargando").hidden = true; $("banco").hidden = false; elegir(Math.min(5, Math.max(0, +(leer("e") || 0) || 0))); ver(); dibujar(); requestAnimationFrame(cuadro);
+$("cargando").hidden = true; $("banco").hidden = false; elegir(Math.min(ESC.length - 1, Math.max(0, +(leer("e") || 0) || 0))); ver(); dibujar(); requestAnimationFrame(cuadro);
 window.LAB = { C, estado: () => j };
 })();

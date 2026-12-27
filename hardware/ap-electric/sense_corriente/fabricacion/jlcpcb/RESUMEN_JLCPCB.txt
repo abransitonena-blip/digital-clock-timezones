@@ -1,0 +1,23 @@
+AP_SENSE_CORRIENTE: 12 tipos de pieza, 15 piezas por placa.
+Basic y Preferred no pagan montaje por tipo; cada tipo Extended paga ~3 USD por pedido (no por placa).
+
+Pedido completo (BOM/CPL normales):       4 tipos Extended  -> ~12 USD de cargo
+Pedido económico (BOM/CPL _solo_SMD):     2 tipos Extended  -> ~6 USD de cargo;
+   se sueldan a mano 2 piezas de patas: J1, J2
+Piezas Basic/Preferred: ~0.14 USD por placa (precio de catálogo, sin las Extended).
+
+Basic (7):
+  100nF                  C14663         C1,C5
+  10uF                   C15850         C2,C3
+  10nF                   C57112         C4
+  VERDE                  C72043         D1
+  4.7k                   C23162         R1
+  10k                    C25804         R2,R3
+  1k                     C21190         R4
+Preferred (1):
+  M24C02-WMN6TP          C7562          U1
+Extended (4):
+  SMAJ5.0CA              C78402         D2
+  AP SENSE               C144397        J1  [THT]
+  KF128-5.08-3P          C474953        J2  [THT]
+  ADS1115IDGSR           C37593         U2

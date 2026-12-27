@@ -164,6 +164,18 @@ if '"U7"' not in rl.split("_quitar =")[1].split("\n")[0]: errores.append("RL4: d
 if "TCA_S2 = 0x21" not in rino or "!existe(TCA_S2) ? T_RL4" not in rino: errores.append("RL4: el programa no lo reconoce por la ausencia del 0x21")
 if '"A1": "V24", "A2": "Q%d" % k' not in rl: errores.append("RL4: la bobina de cada relé debe ir entre V24 y la salida Qk")
 if "NREL = 4" not in rl: errores.append("RL4: el programa dice 4 salidas y la placa no")
+# AP Relé 16 y AP Sense 8: direcciones que usa el programa para reconocerlos, y el puerto AP SENSE igual en la base y en las tarjetas
+r16 = open(os.path.join(R, "rl16/gen/make.py"), encoding="utf-8").read(); s8 = open(os.path.join(R, "sen8/gen/make.py"), encoding="utf-8").read(); sc = open(os.path.join(R, "sense/gen/sense_comun.py"), encoding="utf-8").read()
+for ref, cte in (("U6", "TCA_R1"), ("U7", "TCA_R2")):
+    m1 = re.search(r'tca\("%s", \("(\w+)", "(\w+)", "(\w+)"\)' % ref, r16); mc = re.search(cte + r" = (0x[0-9A-Fa-f]+)", rino)
+    if not m1 or not mc: errores.append("RL16: no se encontró %s o %s" % (ref, cte)); continue
+    d = 0x20 + sum((1 << i) for i, v in enumerate(m1.groups()) if v == "3V3")
+    if int(mc.group(1), 16) != d: errores.append("RL16 %s: la placa da 0x%02X y el programa %s" % (cte, d, mc.group(1)))
+if '"1": "3V3", "2": "GND"' not in s8.split("_sel = ")[1].split("\n")[0] or "SELECTOR = 0x71" not in open(os.path.join(R, "firmware/APRack/sense.h"), encoding="utf-8").read(): errores.append("SEN8: el selector debe quedar en 0x71 (A0 = 1, A1 = A2 = 0)")
+if '{"6": "E1", "11": "E2", "12": "E3"}' not in s8: errores.append("SEN8: PULSO 1-3 deben ir a IO7, IO20 e IO21")
+base = re.search(r'"AP SENSE", "Connector_Generic:Conn_01x06", XH6, \{(.*?)\}', s8).group(1); tarj = re.search(r"PUERTO = \{(.*?)\}", sc).group(1)
+eq = {"P%dV": "V24", "P%d5": "V5", "GND": "GND", "SD%d": "SDA", "SC%d": "SCL", "PU%d": "PUL"}
+if {a: eq.get(b) for a, b in re.findall(r'"(\d)": "([^"]+)"', base)} != dict(re.findall(r'"(\d)": "([^"]+)"', tarj)): errores.append("AP SENSE: las patas del puerto no coinciden entre la base y las tarjetas")
 ao = open(os.path.join(R, "ao4/gen/make.py"), encoding="utf-8").read()
 mc = re.search(r"PCA_AO = (0x[0-9A-Fa-f]+)", rino)
 mp = re.search(r'"U6", "PCA9685PW".*?\{(.*?)\},\s*"PWM', ao, re.S)
@@ -174,6 +186,14 @@ else:
     if int(mc.group(1), 16) != dirx: errores.append("AO4: la placa da la dirección 0x%02X y el programa PCA_AO = %s" % (dirx, mc.group(1)))
     if dirx == 0x40: errores.append("AO4: debe distinguirse del LED8 (0x40) por la dirección del PCA9685")
     if any(pines.get(str(6 + k)) != '"PW%d"' % (k + 1) for k in range(4)): errores.append("AO4: LED0-LED3 no van a PW1-PW4")
+# bornas: la entrada del cable debe mirar a la orilla más cercana de la placa (el DRC no lo ve)
+import glob
+for f in sorted(glob.glob(os.path.join(R, "*/kicad/*.kicad_pcb"))):
+    t = open(f, encoding="utf-8").read(); o = [m[1] for m in re.finditer(r'\((?:gr_line|gr_arc|gr_rect)(.*?)"Edge.Cuts"', t, re.S)]
+    pt = [(float(a), float(b)) for q in o for a, b in re.findall(r"\((?:start|mid|end) ([-\d.]+) ([-\d.]+)\)", q)]; X, Y = [q[0] for q in pt], [q[1] for q in pt]
+    for m in re.finditer(r'\n\t\(footprint "[^"]*TerminalBlock_Phoenix_MKDS[^"]*"(?:(?!\n\t\(footprint).)*?\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)(?:(?!\n\t\(footprint).)*?"Reference" "([^"]+)"', t, re.S):
+        x, y, g = float(m[1]), float(m[2]), float(m[3] or 0) % 360; dist = {0: max(Y) - y, 180: y - min(Y), 90: max(X) - x, 270: x - min(X)}.get(g, 99)
+        if dist > 12: errores.append("%s: la borna %s mira hacia adentro (%.0f mm hasta la orilla)" % (os.path.basename(f), m[4], dist))
 for e in errores: print("  ERROR:", e)
-print("Pines ESP32-C3 y direcciones I2C: placas (7R Tour, AP Rack 16, AP PLC C24 rev A y rev B, AP Home cerebro y potencia, IN16, AI8, LED8, RL4 y AO4) y programas coinciden" if not errores else "Pines: %d errores" % len(errores))
+print("Pines ESP32-C3 y direcciones I2C: placas (7R Tour, AP Rack 16, AP PLC C24 rev A y rev B, AP Home cerebro y potencia, IN16, AI8, LED8, RL4, AO4, Relé 16 y Sense 8) y programas coinciden" if not errores else "Pines: %d errores" % len(errores))
 sys.exit(1 if errores else 0)

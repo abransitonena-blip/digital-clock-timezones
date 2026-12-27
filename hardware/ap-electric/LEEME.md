@@ -60,7 +60,8 @@ Las placas de LED de corriente constante son otra familia, **AP LED**, y no alim
 | [web/modelos3d/](web/modelos3d/LEEME.md) | **Modelos 3D** (GLB) de las placas Home, PLC y AP Rack, solas y en su caja, con visor en la web |
 | [plc/](plc/LEEME.md) · [hoja de datos](HOJA_DATOS_AP_PLC_C24.md) | **AP PLC C24**: el PLC compacto de la familia (12 entradas, 12 salidas protegidas, Ethernet con Modbus TCP y AP LINK en una placa de 200 × 100 mm); va al frente de la cadena |
 | [plc_cerebro/](plc_cerebro/LEEME.md) · [plc_fuerza/](plc_fuerza/LEEME.md) · [explicación](PLC_DOS_PIEZAS.md) | **PLC Cerebro y PLC Fuerza**: el PLC en dos piezas, lo único que hoy muestra la tienda. Uno decide y muestra; el otro mueve 24 V CC con disipador; sin fabricar |
-| [laboratorio/](laboratorio/LEEME.md) | **AP Laboratorio**: simulador en página privada con el programa real del Cerebro y el Fuerza, seis procesos, fallas, práctica guiada, gráficas y 16 pruebas |
+| [laboratorio/](laboratorio/LEEME.md) | **AP Laboratorio**: simulador en página privada con el programa real del Cerebro y el Fuerza, nueve procesos, fallas, práctica guiada, gráficas y 21 pruebas |
+| [SISTEMA_AMPLIADO.md](SISTEMA_AMPLIADO.md) · [rl16/](rl16/LEEME.md) · [sen8/](sen8/LEEME.md) | **Los dos PLC juntos y ampliados**: 36 entradas, 32 salidas y 20 analógicas en un tablero, con **AP Relé 16**, **AP Sense 8** y tarjetas de [agua](sense_agua/LEEME.md), [peso](sense_peso/LEEME.md), [temperatura](sense_temp/LEEME.md), [pulso](sense_pulso/LEEME.md) y [corriente](sense_corriente/LEEME.md); sin fabricar |
 | [ECOSISTEMA.md](ECOSISTEMA.md) · [CABLE_HIBRIDO.md](CABLE_HIBRIDO.md) | **AP Fuente** (redes de 120 a 480 V) y **AP Híbrido** (24 V y datos en un cable); propuesta en papel |
 | [tablero/](tablero/LEEME.md) | **Planos del tablero** para cotizar con un taller, en español e inglés: diagramas, lista de hilos, materiales y calor |
 | [campana/](campana/index.html) | **Campaña Palm Beach** con proveedores: cuatro propuestas con aprobación, piezas terminadas (cartel, redes y hoja: imágenes en `campana/img/piezas/`, PDF en `campana/piezas/listas/`), [proveedores encontrados](campana/PROVEEDORES.md) sin contactar y carta que se llena sola; en página privada |
@@ -72,7 +73,7 @@ Las placas de LED de corriente constante son otra familia, **AP LED**, y no alim
 | `firmware/APControl/` | Programa AP Control 1.0 (ESP32-C3, Arduino-ESP32 3.1.1): núcleo portable `ap_control.h`, esclavo Modbus `modbus_esclavo.h`, PLC `logica.h`; pruebas en `firmware/pruebas/` |
 | `identidad/` | Isotipo, logotipos AP Electric y AP Electric Industrial, marca 7R Tour y etiquetas de producto: SVG vectorial, PNG y PDF. Sin sellos de certificación |
 | `carcasas/` + `../ap1-gabinete/producto/` | Generadores de carcasa (DIN del 7R Tour; Home Plug y Home Switch) y STL de prototipo |
-| [accesorios/](accesorios/LEEME.md) | 41 piezas 3D imprimibles (clips, bridas, anclajes de riel DIN, cubiertas de bornera, bota USB-C, soportes) y 7 modelos de referencia de cables y conectores; prototipos de diseño sin imprimir |
+| [accesorios/](accesorios/LEEME.md) | 53 piezas 3D imprimibles (clips, bridas, anclajes de riel DIN, cubiertas de bornera, bota USB-C, soportes) y 7 modelos de referencia de cables y conectores; prototipos de diseño sin imprimir |
 | `renders/` | Imágenes del producto |
 | `web/` | Sitio de la empresa (portada, casa e industria, historia de ejemplo, taller) y de la familia (Home, Industrial, Luz, Studio) con lista de interés y panel interno de proveedores y nombres. Publicado como página privada en claude.ai; los proveedores y nombres viven en su base de datos |
 

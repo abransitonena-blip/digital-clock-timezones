@@ -31,6 +31,8 @@ La RL4 tiene **5 ventanas grandes al frente y 5 atrás**; lo que se veía eran s
 
 ¿Más entradas? La IN16 suma 16. La cantidad de cada módulo la fija su placa, no la caja.
 
+El **AP Relé 16** tiene 8 ventanas de relés atrás (dos relés y su común por bloque) y 3 de entradas al frente. El **AP Sense 8** tiene 6 puertos atrás y 2 al frente, cada uno con su número; el cable de cada sensor entra en un solo sentido.
+
 ## Letreros y estampas
 
 El texto de cada borne sale del circuito, así que la placa, la caja y la estampa dicen lo mismo.
@@ -43,7 +45,8 @@ El texto de cada borne sale del circuito, así que la placa, la caja y la estamp
 | Módulo | ¿Lleva? | Por qué |
 |---|---|---|
 | RL4 | No | 1.6 W en bobinas: basta la tapa con ranuras AP-ACC-042 |
-| IN16, AI8, AO4 | No | No manejan potencia |
+| Relé 16 | No | 3.2 W en bobinas (calculado) repartidos en toda la placa: tapa con ranuras AP-ACC-042 |
+| IN16, AI8, AO4, Sense 8 | No | No manejan potencia |
 | Rack 16 rev B | Opcional | Depende de la corriente por salida (tabla) |
 | LED8, PLC C24 | Todavía no se puede | Sus placas no tienen las vías térmicas; el fusible sigue en 3 A |
 

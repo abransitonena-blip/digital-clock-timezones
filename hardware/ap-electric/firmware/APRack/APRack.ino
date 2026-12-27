@@ -22,6 +22,7 @@
 #include "rtc_pcf8563.h"
 #include "fuerza.h"
 #include "proceso.h"
+#include "sense.h"
 
 #define VERSION "AP Rack 1.1"
 // Pines (ver rack16/gen/make.py)
@@ -42,8 +43,12 @@ const uint8_t ADS_A = 0x48, ADS_B = 0x49;                                       
 const uint8_t PCA_LED = 0x40;                                                    // AP Rack LED8: PCA9685 (salidas 1-8 con brillo; entradas 1-8 en el TCA 0x22)
 const uint8_t PCA_AO = 0x41;                                                     // AP Rack AO4: PCA9685 con A0 a 3.3 V (salidas 0-10 V); el LED8 usa 0x40
 uint8_t pcaDir = PCA_LED, pcaPre = 5;                                           // dirección y prescaler del PCA9685 (5 = 1 kHz, 3 = 1.5 kHz)
-enum Tipo : uint8_t { T_RACK16 = 1, T_IN16 = 2, T_AI8 = 3, T_LED8 = 4, T_RL4 = 5, T_AO4 = 6, T_PLC24 = 7, T_FUERZA = 8, T_CEREBRO = 9 };   // T_RL4: 4 relés de 24 V (solo el expansor 0x20)
+enum Tipo : uint8_t { T_RACK16 = 1, T_IN16 = 2, T_AI8 = 3, T_LED8 = 4, T_RL4 = 5, T_AO4 = 6, T_PLC24 = 7, T_FUERZA = 8, T_CEREBRO = 9, T_RL16 = 10, T_SEN8 = 11 };   // T_RL4: 4 relés de 24 V (solo el expansor 0x20)
 uint8_t tipoMod = T_RACK16;
+const uint8_t TCA_R1 = 0x26, TCA_R2 = 0x27;                                      // AP Relé 16: relés 1-8 y 9-16 (entradas en 0x22 y LED en 0x23, como el Rack 16)
+const uint8_t P_PULSO[3] = {7, 20, 21};                                          // AP Sense 8: PULSO de los puertos 1, 2 y 3 directo al ESP32-C3
+volatile uint32_t pulsos[3] = {};
+void IRAM_ATTR pulso1() { pulsos[0] = pulsos[0] + 1; } void IRAM_ATTR pulso2() { pulsos[1] = pulsos[1] + 1; } void IRAM_ATTR pulso3() { pulsos[2] = pulsos[2] + 1; }
 inline bool esPlc() { return tipoMod == T_PLC24 || tipoMod == T_CEREBRO; }        // los dos llevan red, reloj, Modbus RTU y botón RUN/STOP
 const uint8_t TMP_A = 0x4A, TMP_B = 0x4B;                                         // PLC Fuerza: TMP1075 junto a las salidas 2-3 y 6-7
 fuerza::Fusible fusible; uint16_t mAcanal[8] = {}; uint8_t topeCanal = 0, vistosAds = 0; float tempC = 0; bool hayTemp = false; uint32_t tFus = 0, tTemp = 0;
@@ -73,6 +78,17 @@ int tcaLeer(uint8_t dir) {
   if (Wire.requestFrom((int)dir, 1) != 1) return -1;
   return Wire.read();
 }
+
+struct BusWire : sense::Bus {
+  bool escribir(uint8_t d, const uint8_t* p, size_t n) override { Wire.beginTransmission(d); Wire.write(p, n); return Wire.endTransmission() == 0; }
+  bool leer(uint8_t d, uint8_t reg, uint8_t* p, size_t n) override {
+    Wire.beginTransmission(d); Wire.write(reg); if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)d, (int)n) != (int)n) return false;
+    for (size_t i = 0; i < n; i++) p[i] = Wire.read();
+    return true;
+  }
+  void espera(uint32_t ms) override { delay(ms); }
+} busWire;
+sense::Modulo* sen = nullptr;
 
 struct HalEsp : aplink::HAL {
   void enviar(const uint8_t* p, size_t n) override {
@@ -126,7 +142,12 @@ bool ejecutar(String s, bool local) {
     if (tipoMod != T_FUERZA) return false; int e = s.indexOf(' ', 3); if (e < 0 || !fusible.ponerLimite(s.substring(3, e).toInt(), s.substring(e + 1).toInt())) return false;
     pref.putBytes("fu", fusible.limite, sizeof fusible.limite); return true;
   }
-  if (s.startsWith("PT ")) {                                             // PT k nombre|unidad|en 0 %|en 100 %|bajo|alto  (PT k - lo borra)
+  if (s.startsWith("SEN ")) {                                            // en el propio AP Sense 8, por USB: ver sense.h (SEN ? lista los puertos)
+    if (!sen || !local) return false;
+    if (s.indexOf('?') > 0) { static char b[900]; sen->texto(b, sizeof b); Serial.print(b); return true; }
+    return sen->orden(s.c_str() + 4);
+  }
+  if (s.startsWith("PT ")) {                                             // PT k nombre|unidad|en 0 %|en 100 %|bajo|alto[|canal]  (PT k - lo borra)
     if (!proc || !proc->configurar(s.c_str() + 3)) return false;
     pref.putString((String("pt") + s.substring(3).toInt()).c_str(), s.substring(3)); return true;
   }
@@ -219,6 +240,11 @@ uint8_t fuerzaPaso(uint32_t t, uint8_t pedidas) {
   return pedidas & permitidas;                                          // apagar es inmediato; encender espera al siguiente paso
 }
 void aplicarSalidas(uint16_t s) {
+  if (tipoMod == T_RL16) {
+    bool x = tcaEscribir(TCA_R1, 1, s & 0xFF), y = tcaEscribir(TCA_R2, 1, s >> 8);
+    if (x && y) { salidasEscritas = s; fallasHw &= ~F_I2C; enlace->aplicadas(s); } else fallasHw |= F_I2C;
+    return;
+  }
   bool a = tcaEscribir(TCA_S1, 1, s & 0xFF), b = (tipoMod == T_RL4 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? true : tcaEscribir(TCA_S2, 1, tipoMod == T_PLC24 ? (s >> 8) & 0x0F : s >> 8);
   if (a && b) { salidasEscritas = s; fallasHw &= ~F_I2C; enlace->aplicadas(s); } else fallasHw |= F_I2C;
 }
@@ -343,8 +369,10 @@ void leerEntradas() {
   if (!esPlc() || PLC_REV_B) { if (vin < VIN_MIN_MV) fallasHw |= F_SUBTENSION; else if (vin > VIN_MAX_MV) fallasHw |= F_SOBRETENSION; }
   uint16_t mascaraEnt = tipoMod == T_IN16 ? 0xFFFF : tipoMod == T_AI8 ? 0 : esPlc() ? 0x0FFF : 0x00FF;
   if (tipoMod == T_FUERZA) fallasHw = (uint16_t)((fallasHw & 7) | ((fusible.avisoTemp || fusible.corteTemp || !hayTemp) ? 8 : 0) | (fusible.disparos ? 16 : 0) | fusible.disparos << 8);
+  if (tipoMod == T_SEN8) { fallasHw = (uint16_t)((fallasHw & 7) | sen->fallas() << 8); if (raw >= 0) fallasHw &= ~F_I2C; }
   enlace->ponerLocales(raw < 0 ? 0 : (uint16_t)(~raw & mascaraEnt), fallasHw, vin);
   if (tipoMod == T_AI8) enlace->ponerAnalogicas(anaVal, 8, anaMascara);
+  if (tipoMod == T_SEN8) { sen->valores(anaVal); enlace->ponerAnalogicas(anaVal, 8, sen->hay()); }          // el byte de modo dice qué puertos tienen tarjeta
   if (tipoMod == T_CEREBRO) enlace->ponerAnalogicas(anaVal, 4, anaMascara & 15);
   if (tipoMod == T_FUERZA) enlace->ponerAnalogicas(anaVal, 8, hayTemp && tempC > 1 ? (uint8_t)tempC : 0);        // en el PLC Fuerza el byte de modo lleva la temperatura en °C (0 = sin dato)
 }
@@ -368,19 +396,27 @@ void setup() {
   Wire.begin(P_SDA, P_SCL, 400000);
   // las salidas arrancan apagadas: primero el valor, después la dirección (los pull-down de 10 k ya las mantienen apagadas)
   // el tipo de módulo se reconoce por los chips que contestan: ADS1115 = AI8, expansor 0x24 = IN16, si no AP Rack 16
-  tipoMod = (existe(TCA_S1) && existe(TCA_ENT2) && existe(ADS_A)) ? T_CEREBRO : (existe(TCA_S1) && existe(ADS_A)) ? T_FUERZA : existe(ADS_A) ? T_AI8 : (existe(TCA_E1) && existe(TCA_S1)) ? T_PLC24 : existe(TCA_E1) ? T_IN16 : existe(PCA_AO) ? T_AO4 : existe(PCA_LED) ? T_LED8 : !existe(TCA_S2) ? T_RL4 : T_RACK16;   // RL4: tiene el 0x20 pero no el 0x21
-  if (tipoMod == T_RL4 || tipoMod == T_FUERZA) { VIN_MIN_MV = 20000; VIN_MAX_MV = tipoMod == T_FUERZA ? 30000 : 27500; }
+  tipoMod = existe(sense::SELECTOR) ? T_SEN8 : existe(TCA_R1) ? T_RL16 : (existe(TCA_S1) && existe(TCA_ENT2) && existe(ADS_A)) ? T_CEREBRO : (existe(TCA_S1) && existe(ADS_A)) ? T_FUERZA : existe(ADS_A) ? T_AI8 : (existe(TCA_E1) && existe(TCA_S1)) ? T_PLC24 : existe(TCA_E1) ? T_IN16 : existe(PCA_AO) ? T_AO4 : existe(PCA_LED) ? T_LED8 : !existe(TCA_S2) ? T_RL4 : T_RACK16;   // RL4: tiene el 0x20 pero no el 0x21
+  if (tipoMod == T_RL4 || tipoMod == T_RL16 || tipoMod == T_FUERZA) { VIN_MIN_MV = 20000; VIN_MAX_MV = tipoMod == T_FUERZA ? 30000 : 27500; }
   if (tipoMod == T_CEREBRO) { VIN_MIN_MV = 9500; VIN_MAX_MV = 31000; }     // fuente de 10 a 30 V       // bobinas de 24 V: 21.6 a 26.4 V
   if (tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_FUERZA || esPlc()) {
     tcaEscribir(TCA_S1, 1, 0); tcaEscribir(TCA_S1, 3, 0x00); if (tipoMod == T_RACK16 || tipoMod == T_PLC24) { tcaEscribir(TCA_S2, 1, 0); tcaEscribir(TCA_S2, 3, tipoMod == T_PLC24 ? 0xF0 : 0x00); }
     tcaEscribir(TCA_ENT, 3, 0xFF);
   } else if (tipoMod == T_LED8 || tipoMod == T_AO4) { if (tipoMod == T_AO4) { pcaDir = PCA_AO; pcaPre = 3; } pcaIniciar(); aplicarPwm(0, dutyEscrito); tcaEscribir(TCA_ENT, 3, 0xFF);
   } else if (tipoMod == T_IN16) { tcaEscribir(TCA_E1, 3, 0xFF); tcaEscribir(TCA_E2, 3, 0xFF); }
+  else if (tipoMod == T_RL16) { tcaEscribir(TCA_R1, 1, 0); tcaEscribir(TCA_R2, 1, 0); tcaEscribir(TCA_R1, 3, 0); tcaEscribir(TCA_R2, 3, 0); tcaEscribir(TCA_ENT, 3, 0xFF); }
+#if !PLC_REV_B
+  else if (tipoMod == T_SEN8) {                                            // las ramas de los sensores trabajan a 100 kHz
+    Wire.setClock(100000); tcaEscribir(TCA_ENT, 3, 0xFF); sen = new sense::Modulo(busWire); sen->recordar(pref.getUChar("sen", 0));
+    for (uint8_t p : P_PULSO) pinMode(p, INPUT);
+    attachInterrupt(P_PULSO[0], pulso1, FALLING); attachInterrupt(P_PULSO[1], pulso2, FALLING); attachInterrupt(P_PULSO[2], pulso3, FALLING);
+  }
+#endif
   if (esPlc()) tcaEscribir(TCA_ENT2, 3, 0xFF);
   anaMascara = pref.getUChar("am", 0);
   tcaEscribir(TCA_LED, 1, 0); tcaEscribir(TCA_LED, 3, 0x00);
   Serial1.begin(BAUDIOS_LINK, SERIAL_8N1, P_RX, P_TX);
-  aplink::Caps c; c.tipo = tipoMod; c.nSal = tipoMod == T_RACK16 ? 16 : tipoMod == T_PLC24 ? 12 : (tipoMod == T_LED8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? 8 : (tipoMod == T_RL4 || tipoMod == T_AO4) ? 4 : 0; c.nEnt = esPlc() ? 12 : (tipoMod == T_FUERZA || tipoMod == T_RACK16 || tipoMod == T_LED8 || tipoMod == T_RL4 || tipoMod == T_AO4) ? 8 : tipoMod == T_IN16 ? 16 : 0; c.nAna = (tipoMod == T_AI8 || tipoMod == T_FUERZA) ? 8 : tipoMod == T_CEREBRO ? 4 : 0; c.nPwm = tipoMod == T_LED8 ? 8 : tipoMod == T_AO4 ? 4 : 0;
+  aplink::Caps c; c.tipo = tipoMod; c.nSal = (tipoMod == T_RACK16 || tipoMod == T_RL16) ? 16 : tipoMod == T_PLC24 ? 12 : (tipoMod == T_LED8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? 8 : (tipoMod == T_RL4 || tipoMod == T_AO4) ? 4 : 0; c.nEnt = esPlc() ? 12 : (tipoMod == T_RL16 || tipoMod == T_SEN8 || tipoMod == T_FUERZA || tipoMod == T_RACK16 || tipoMod == T_LED8 || tipoMod == T_RL4 || tipoMod == T_AO4) ? 8 : tipoMod == T_IN16 ? 16 : 0; c.nAna = (tipoMod == T_SEN8 || tipoMod == T_AI8 || tipoMod == T_FUERZA) ? 8 : tipoMod == T_CEREBRO ? 4 : 0; c.nPwm = tipoMod == T_LED8 ? 8 : tipoMod == T_AO4 ? 4 : 0;
   enlace = new aplink::Enlace(hal, uidModulo(), c, true);
   enlace->maskSegura(seguraLocal);
   plc.e = enlace;
@@ -406,7 +442,7 @@ void setup() {
   esp_task_wdt_config_t w = {8000, 0, true};
   if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
   esp_task_wdt_add(nullptr);
-  Serial.printf("%s · %s · id %s · escuchando la cadena…\n", VERSION, tipoMod == T_CEREBRO ? "PLC Cerebro" : tipoMod == T_FUERZA ? "PLC Fuerza" : tipoMod == T_PLC24 ? "AP PLC C24" : tipoMod == T_AO4 ? "AP Rack AO4" : tipoMod == T_RL4 ? "AP Rack RL4" : tipoMod == T_LED8 ? "AP Rack LED8" : tipoMod == T_AI8 ? "AP Rack AI8" : tipoMod == T_IN16 ? "AP Rack IN16" : "AP Rack 16", mac6().c_str());
+  Serial.printf("%s · %s · id %s · escuchando la cadena…\n", VERSION, tipoMod == T_SEN8 ? "AP Sense 8" : tipoMod == T_RL16 ? "AP Relé 16" : tipoMod == T_CEREBRO ? "PLC Cerebro" : tipoMod == T_FUERZA ? "PLC Fuerza" : tipoMod == T_PLC24 ? "AP PLC C24" : tipoMod == T_AO4 ? "AP Rack AO4" : tipoMod == T_RL4 ? "AP Rack RL4" : tipoMod == T_LED8 ? "AP Rack LED8" : tipoMod == T_AI8 ? "AP Rack AI8" : tipoMod == T_IN16 ? "AP Rack IN16" : "AP Rack 16", mac6().c_str());
 }
 
 void loop() {
@@ -414,15 +450,16 @@ void loop() {
   while (Serial1.available()) enlace->recibir((uint8_t)Serial1.read());
   enlace->tick();
   if (tipoMod == T_AI8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) adsPaso(t);
+  if (sen) { for (uint8_t i = 0; i < 3; i++) sen->contar(i, pulsos[i]); sen->paso(t); }
   if (t - tEnt >= 5) { tEnt = t; leerEntradas(); }
   plc.paso(t);
   if (esPlc()) { modbusPaso(t); rtuPaso(t); rtcPaso(t); }
   uint16_t s = enlace->salidas();
   if (tipoMod == T_FUERZA) s = fuerzaPaso(t, s & 0xFF);
-  if ((tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_FUERZA || esPlc()) && (s != salidasEscritas || (fallasHw & F_I2C))) aplicarSalidas(s);
+  if ((tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_RL16 || tipoMod == T_FUERZA || esPlc()) && (s != salidasEscritas || (fallasHw & F_I2C))) aplicarSalidas(s);
   if ((tipoMod == T_LED8 || tipoMod == T_AO4) && (!pwmValido || (s & 0xFF) != salidasEscritas || memcmp(dutyEscrito, enlace->dutyLocal(), 8) || (fallasHw & F_I2C))) aplicarPwm(s & 0xFF, enlace->dutyLocal());
   if (t - tLed >= 50) { tLed = t; ponerLeds(t); }
-  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); if (proc && enlace->rol() == aplink::Rol::CABEZA) proc->segundo(*enlace, horaLocal()); }
+  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); if (sen && sen->recordados() != pref.getUChar("sen", 0)) pref.putUChar("sen", sen->recordados()); if (proc && enlace->rol() == aplink::Rol::CABEZA) proc->segundo(*enlace, horaLocal()); }
 #if PLC_REV_B
   if (tipoMod == T_CEREBRO) pantallaPaso(t);
 #endif

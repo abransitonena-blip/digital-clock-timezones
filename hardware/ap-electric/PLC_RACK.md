@@ -42,3 +42,20 @@ El estado (`plc.run`, `plc.n`, `plc.err`, marcas, consignas, temporizadores y co
 - Que AP Studio edite este programa con escalera (hoy se carga como texto desde el Panel AP o por la orden).
 - Persistir las consignas R (hoy se pierden al reiniciar).
 - Esto **no es una función de seguridad**: un PLC de este tipo no sustituye paros de emergencia ni relés de seguridad.
+
+## Tarjetas AP Sense y puntos de proceso
+
+El [AP Sense 8](sen8/LEEME.md) entrega cada puerto como una analógica de **0 a 10**: 0 es el mínimo del alcance de la tarjeta y 10 el máximo. Con un PLC Cerebro y un PLC Fuerza al frente son **A13 a A20**: el Cerebro reserva 4 canales y el Fuerza sus 8 corrientes.
+
+`PT 1 Tolva|kg|0|50|0|45|13` muestra la analógica 13 en pantalla como kilos. El séptimo dato es el canal (1 a 128); sin él se usa la analógica del Cerebro con el mismo número.
+
+Una tarjeta quitada, dañada o sin ficha **no se lee como 0**: su canal queda «sin lectura», las comparaciones dan falso, el punto marca «cable abierto» y **S5 = 1**. El módulo recuerda qué puertos tenían tarjeta aunque se apague; si se quita a propósito, `SEN p QUITAR`.
+
+| Orden por USB en el AP Sense 8 | Qué hace |
+|---|---|
+| `SEN ?` | Lista los puertos, su valor y sus fallas |
+| `SEN p NUEVA modelo serie` | Escribe la ficha de una tarjeta nueva (1 agua, 2 peso, 3 temperatura, 4 pulso, 5 corriente) |
+| `SEN p CERO` · `SEN p PATRON valor` | Calibra con el sensor en cero y luego con un valor conocido |
+| `SEN p ALCANCE min max unidad` | Qué vale 0 y qué vale 10 |
+| `SEN p PULSOS n` | Pulsos por litro del caudalímetro |
+| `SEN p QUITAR` | Olvida una tarjeta que ya no se usará |

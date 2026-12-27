@@ -1,0 +1,26 @@
+AP_SENSE_AGUA: 15 tipos de pieza, 44 piezas por placa.
+Basic y Preferred no pagan montaje por tipo; cada tipo Extended paga ~3 USD por pedido (no por placa).
+
+Pedido completo (BOM/CPL normales):       6 tipos Extended  -> ~18 USD de cargo
+Pedido económico (BOM/CPL _solo_SMD):     3 tipos Extended  -> ~9 USD de cargo;
+   se sueldan a mano 3 piezas de patas: J1, J2, J3
+Piezas Basic/Preferred: ~0.25 USD por placa (precio de catálogo, sin las Extended).
+
+Basic (8):
+  100nF                  C14663         C1,C3,C4,C5,C21,C22,C23,C24,C31,C32,C33,C34
+  10uF                   C15850         C2
+  1uF                    C15849         C6,C11,C12,C13,C14
+  VERDE                  C72043         D1
+  4.7k                   C23162         R1
+  10k                    C25804         R2,R11,R12,R13,R14
+  470k                   C23178         R31,R32,R33,R34
+  74HC14D                C5605          U2
+Preferred (1):
+  M24C02-WMN6TP          C7562          U1
+Extended (6):
+  SMAJ5.0CA              C78402         D6,D21,D22,D23,D24
+  BAT54S                 C47546         D31,D32,D33,D34
+  AP SENSE               C144397        J1  [THT]
+  KF128-5.08-3P          C474953        J2  [THT]
+  KF128-5.08-2P          C474952        J3  [THT]
+  ADS1115IDGSR           C37593         U3

@@ -239,7 +239,8 @@ CAJA_PARED = 2.4
 CAJA_HOLG = 0.8                      # holgura alrededor de la placa por lado [H]
 CAJA_POSTE = 6.0                     # altura de los postes bajo la placa
 CAJA_PISO = 3.0
-CAJA_ALTO_DE = {"plc_cerebro": 23.0}  # caja baja: la pantalla enchufada queda a ~16.6 mm de la placa y debe verse de cerca
+SENSE = ("agua", "peso", "temp", "pulso", "corriente")                          # tarjetas de 50 x 50: una sola caja y una sola tapa para las cinco
+CAJA_ALTO_DE = {**{"sense_" + k: 20.0 for k in SENSE}, "plc_cerebro": 23.0}  # caja baja: la pantalla enchufada queda a ~16.6 mm de la placa y debe verse de cerca
 CAJA_ALTO_INT = 30.0                 # espacio sobre la placa: bornas KF128 (≈11 mm), relé G2RL (≈16 mm) [H: medir con las piezas]
 GRUESO_PLACA = 1.6
 CAJA_Z0 = CAJA_PISO + CAJA_POSTE + GRUESO_PLACA      # cara superior de la placa
@@ -256,7 +257,7 @@ def _tornillos_tapa(carpeta):
     """Los 4 tornillos de la tapa van en orejas POR FUERA de las paredes cortas: por dentro no dejarían entrar la placa, y en las paredes
     largas taparían la entrada de los cables a las bornas."""
     W, H, e, _, _ = _dims(carpeta)
-    return [(x, y) for x in (-e - 2.0, W + e + 2.0) for y in (38.0, 62.0)]
+    return [(x, y) for x in (-e - 2.0, W + e + 2.0) for y in (H / 2 - 12.0, H / 2 + 12.0)]
 
 def _orejas(carpeta, h):
     W, H, e, _, _ = _dims(carpeta); q = None
@@ -417,6 +418,30 @@ LED_PLC = LED_RACK + ["DLK", "DPW"]
 def caja_rack():
     """Caja del módulo AP Rack 16 (176 x 100 mm). Los demás módulos tienen la suya: las bornas no están en el mismo sitio."""
     return caja_modulo("rack16")
+
+def caja_sense():
+    """Caja de cualquier tarjeta AP Sense (50 x 50): bornas atrás, puerto al frente y un clip DIN corto por debajo. Una pared abierta sirve para las cinco."""
+    W, H, e, OW, OH = _dims("sense_agua"); alto = CAJA_Z0 + alto_int("sense_agua")
+    P = rbox(OW, OH, alto, 4.0, W / 2, H / 2, 0) + _orejas("sense_agua", alto) - rbox(OW - 2 * CAJA_PARED, OH - 2 * CAJA_PARED, alto, 2.5, W / 2, H / 2, CAJA_PISO)
+    for x, y in PLACAS["sense_agua"]["agujeros"]: P = P + cyl(3.4, CAJA_POSTE + 0.5, x, H - y, CAJA_PISO - 0.5)
+    for x, y in PLACAS["sense_agua"]["agujeros"]: P = P - cyl(1.35, 12.0, x, H - y, 1.0)
+    for x, y in _tornillos_tapa("sense_agua"): P = P - cyl(1.3, 12.0, x, y, alto - 12.0)
+    for v in ("y1", "y0"):                                                       # la ventana más ancha y más alta que piden las cinco
+        q = [w for k in SENSE for w in ventanas("sense_" + k) if w["pared"] == v]; a, b, z0, z1 = min(w["a"] for w in q), max(w["b"] for w in q), min(w["z0"] for w in q), max(w["z1"] for w in q)
+        P = P - (bb(a, b, H + CAJA_HOLG - 0.5, H + e + 1, z0, z1) if v == "y1" else bb(a, b, -e - 1, -CAJA_HOLG + 0.5, z0, z1))
+    for y in (H / 2 - DIN_CORTO, H / 2 + DIN_CORTO): P = P - tornillo_avellanado(1.7, 3.2, CAJA_PISO, W / 2, y)
+    return P
+
+def tapa_sense():
+    """Tapa de las tarjetas AP Sense con ventana para sus dos LED."""
+    return tapa_modulo("sense_pulso", ["D1", "D5"])
+
+DIN_CORTO = 12.0
+def clip_din_corto():
+    """Clip de riel DIN para la caja AP Sense: tornillos a 24 mm, por dentro de los ganchos."""
+    p = gancho_din(20.0, 0.0)
+    for s in (-1, 1): p = p - cyl(1.25, 8.0, s * DIN_CORTO, 0, -1)
+    return p
 
 def tapa_caja_rack():
     """Tapa de cualquier caja AP Rack: los 8 LED del panel están en el mismo sitio en los seis módulos."""
@@ -654,6 +679,11 @@ IMPRIMIBLES = [
     ("AP-ACC-046", "caja_plc_fuerza", "Caja del PLC Fuerza con paso para la barra de aluminio", lambda: caja_modulo("plc_fuerza"), "ABS o PETG", "con el disipador AP-REF-009 y dos patas AP-ACC-048; no es un gabinete certificado"),
     ("AP-ACC-047", "tapa_plc_fuerza", "Tapa ventilada del PLC Fuerza", tapa_plc_fuerza, "ABS o PETG", "no usar donde caiga rebaba o agua"),
     ("AP-ACC-048", "pata_plc_fuerza", "Pata del PLC Fuerza (van dos): deja respirar al disipador y lleva los clips DIN", pata_fuerza, "ABS o PETG", "se imprimen dos"),
+    ("AP-ACC-049", "caja_rl16", "Caja del módulo AP Relé 16 (usa la tapa AP-ACC-028)", lambda: caja_modulo("rl16"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-050", "caja_sen8", "Caja del módulo AP Sense 8 (usa la tapa AP-ACC-028)", lambda: caja_modulo("sen8"), "PETG o ABS", "ventanas tomadas de la placa en KiCad; no es un gabinete certificado"),
+    ("AP-ACC-051", "caja_sense", "Caja de riel DIN para cualquier tarjeta AP Sense de 50 x 50", caja_sense, "PETG o ABS", "la misma para agua, peso, temperatura, pulso y corriente"),
+    ("AP-ACC-052", "tapa_sense", "Tapa de la caja AP Sense con ventana de LED", tapa_sense, "PETG o ABS", "se imprime plana"),
+    ("AP-ACC-053", "clip_din_corto", "Clip de riel DIN TS35 para la caja AP Sense (2 x M3 a 24 mm)", clip_din_corto, "PETG o ABS", "el tornillo entra desde la caja y rosca en el clip; probar con el riel real"),
     ("AP-ACC-020", "riel_demo_60", "Tramo de riel DIN TS35 de 60 mm para pruebas de ajuste", riel_demo, "PLA o PETG", "no soporta carga: solo para probar el ajuste"),
 ]
 REFERENCIAS = [

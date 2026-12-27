@@ -54,8 +54,10 @@ Cada módulo se consulta cada 50 ms (con 16 módulos, una trama cada 5 ms).
 | 7 | [AP PLC C24](plc/LEEME.md) | 12 | 12 | 0 (con Ethernet y Modbus TCP; va al frente de la cadena) |
 | 8 | [PLC Fuerza](PLC_DOS_PIEZAS.md) | 8 (24 V CC, con corriente y temperatura medidas) | 8 | 0 |
 | 9 | [PLC Cerebro](PLC_DOS_PIEZAS.md) | 8 | 12 | 4 (con pantalla y Ethernet; va al frente) |
+| 10 | [AP Relé 16](rl16/LEEME.md) | 16 (contactos secos en 8 pares, hasta 30 V) | 8 | 0 |
+| 11 | [AP Sense 8](sen8/LEEME.md) | 0 | 8 (PULSO de cada puerto) | 8 (una por tarjeta AP Sense, de 0 a 10 000) |
 
-Los nueve llevan el mismo programa (`firmware/APRack`), que **se reconoce solo** por los chips que contestan en el I2C (ADS1115 = AI8, expansores 0x24 **y** 0x20 = AP PLC C24, expansor 0x24 solo = IN16, PCA9685 0x41 = AO4, PCA9685 0x40 = LED8, expansor 0x20 sin 0x21 = RL4, si no, Rack 16). Los canales se cuentan seguidos en orden de cadena: con un Rack 16, un IN16 y un AI8, las entradas son I1-I8 (Rack) e I9-I24 (IN16), las salidas Q1-Q16 y las analógicas A1-A8. Las analógicas viajan en las tramas de ESTADO (hasta 8 por módulo, 16 bits cada una, más una máscara de canales en mA). El brillo de las salidas con PWM viaja en el POLL (hasta 8 bytes); si el cabeza o el módulo se reinician, el brillo vuelve a 255 (pleno) y la salida se enciende o apaga solo con la máscara. Orden de la consola: `D g v`.
+Los once llevan el mismo programa (`firmware/APRack`), que **se reconoce solo** por los chips que contestan en el I2C (ADS1115 = AI8, expansores 0x24 **y** 0x20 = AP PLC C24, expansor 0x24 solo = IN16, PCA9685 0x41 = AO4, PCA9685 0x40 = LED8, expansor 0x20 sin 0x21 = RL4, selector 0x71 = AP Sense 8, expansores 0x26 y 0x27 = AP Relé 16, si no, Rack 16). Los canales se cuentan seguidos en orden de cadena: con un Rack 16, un IN16 y un AI8, las entradas son I1-I8 (Rack) e I9-I24 (IN16), las salidas Q1-Q16 y las analógicas A1-A8. Las analógicas viajan en las tramas de ESTADO (hasta 8 por módulo, 16 bits cada una, más una máscara de canales en mA). El brillo de las salidas con PWM viaja en el POLL (hasta 8 bytes); si el cabeza o el módulo se reinician, el brillo vuelve a 255 (pleno) y la salida se enciende o apaga solo con la máscara. Orden de la consola: `D g v`.
 
 ## Roles y qué pasa cuando algo falla
 

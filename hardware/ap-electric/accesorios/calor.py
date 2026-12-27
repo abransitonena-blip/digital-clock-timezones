@@ -42,3 +42,4 @@ if __name__ == "__main__":
     g = lambda t: "se dispara la protección" if t is None or t > T_MAX else "%.0f °C%s" % (t, "" if t <= T_META else " (sin margen)")
     for a, n, s, c in tabla(): print("| %.1f A | %d | %s | %s |" % (a, n, g(s), g(c)))
     print("RL4: 4 bobinas de 24 V = %.1f W repartidos" % (4 * 24 * 24 / 1440))
+    print("Relé 16: 16 bobinas de 24 V = %.1f W repartidos" % (16 * 24 * 24 / 2880))

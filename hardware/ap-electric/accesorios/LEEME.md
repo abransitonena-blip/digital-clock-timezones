@@ -71,6 +71,11 @@ las de riel DIN se imprimen con las funciones sobre la cama y los ganchos arriba
 | AP-ACC-046 | `stl/caja_plc_fuerza.stl` | Caja del PLC Fuerza con paso para la barra de aluminio | ABS o PETG | 192.4 × 106.4 × 40.6 | con el disipador AP-REF-009 y dos patas AP-ACC-048; no es un gabinete certificado |
 | AP-ACC-047 | `stl/tapa_plc_fuerza.stl` | Tapa ventilada del PLC Fuerza | ABS o PETG | 192.4 × 106.4 × 2.4 | no usar donde caiga rebaba o agua |
 | AP-ACC-048 | `stl/pata_plc_fuerza.stl` | Pata del PLC Fuerza (van dos): deja respirar al disipador y lleva los clips DIN | ABS o PETG | 13.0 × 106.4 × 24.0 | se imprimen dos |
+| AP-ACC-049 | `stl/caja_rl16.stl` | Caja del módulo AP Relé 16 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-050 | `stl/caja_sen8.stl` | Caja del módulo AP Sense 8 (usa la tapa AP-ACC-028) | PETG o ABS | 192.4 × 106.4 × 40.6 | ventanas tomadas de la placa en KiCad; no es un gabinete certificado |
+| AP-ACC-051 | `stl/caja_sense.stl` | Caja de riel DIN para cualquier tarjeta AP Sense de 50 x 50 | PETG o ABS | 66.4 × 56.4 × 30.6 | la misma para agua, peso, temperatura, pulso y corriente |
+| AP-ACC-052 | `stl/tapa_sense.stl` | Tapa de la caja AP Sense con ventana de LED | PETG o ABS | 66.4 × 56.4 × 2.4 | se imprime plana |
+| AP-ACC-053 | `stl/clip_din_corto.stl` | Clip de riel DIN TS35 para la caja AP Sense (2 x M3 a 24 mm) | PETG o ABS | 41.5 × 20.0 × 5.7 | el tornillo entra desde la caja y rosca en el clip; probar con el riel real |
 
 ## Modelos de referencia (`ref/`, solo visuales; .glb con color y .stl)
 
