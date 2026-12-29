@@ -206,7 +206,7 @@ def traducir(ids):
         cif = lambda s: sorted(re.findall(r"\d+", s))
         dif = [n for n in E if n < len(P) and E[n].strip() and not re.search(r"[\u4e00-\u9fff]", P[n]) and cif(P[n]) != cif(E[n])]
         if dif: print(f"{i}: revisa las cifras de las líneas {dif[:30]}")
-        N = dict(base); N.update({P[n]: t.replace("％", "%").replace("～", "~").replace("℃", "°C") for n, t in E.items() if n < len(P)}); json.dump(N, open(trab(i, "mem.json"), "w"), ensure_ascii=False)
+        N = dict(base); N.update({P[n]: t.replace("％", "%").replace("～", "~").replace("℃", "°C") for n, t in E.items() if n < len(P)}); q = trab(i, "cortos.json"); N.update(json.load(open(q)) if os.path.exists(q) else {}); json.dump(N, open(trab(i, "mem.json"), "w"), ensure_ascii=False)
         orig = ruta("pdf", i + ".pdf"); sal = trab(i, "es.pdf")
         print(i, corre("trad_apply.py", orig, trab(i, "bloques.json"), trab(i, "mem.json"), sal).split("|")[-1].strip())
         per = perdidos(orig, sal, N)

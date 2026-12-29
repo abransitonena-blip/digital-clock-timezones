@@ -19,7 +19,8 @@ Todo pasa por `python3 herramientas/biblioteca.py` (sin argumentos muestra la ay
    Al integrar se revisa y corrige sola contra el original (`traducir_pdf/calidad.py`): fórmulas, valores, unidades, cuadritos, ejes, textos encimados, letra chica e inglés que quedó. Lo que imprima es lo que no pudo arreglar.
    - `calidad.py --ver ID` lista lo que queda, `--arregla ID` vuelve a corregir. `taller.py listo` lo hace con las hojas que cambiaron y se detiene si alguna empeora; si a ojo está bien, `calidad.py --nuevas --acepta`. Registro: `herramientas/calidad.json`.
    - Las frases que siempre se traducen igual van en `traducir_pdf/reglas.py` (`FIJAS`, `PAT`); lo que nunca se traduce, en `ENCAPS`. Así ya no salen en `pendientes.txt`.
-3. Mira `hoja.png`: tablas, celdas y encabezados. Las comprobaciones no ven una frase bien escrita en la celda equivocada.
+3. Si un título sale cortado, escribe `cortos.json` (`{"texto original": "título corto"}`) junto a `es.txt` y repite `traducir`: vale solo para esa hoja.
+4. Mira `hoja.png`: tablas, celdas y encabezados. Las comprobaciones no ven una frase bien escrita en la celda equivocada.
 
 Los trozos de frase no se guardan en la memoria de traducción, porque en otra hoja cambian de sentido. `corrige_fragmentos.py --ver ID` lista los que quedaran en hojas viejas.
 
