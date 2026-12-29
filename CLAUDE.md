@@ -16,7 +16,7 @@ python3 herramientas/taller.py listo          revisa, prueba, arma y da la lista
 - `public/cautin/`: `cautin.js` (leer y armar), `motor.js` (correr), `arduino.js`, `pantalla.js`, `ejemplos.js`, `index.html` (editor y manual).
 - `herramientas/biblioteca.py`: piezas, fotos y traducciones. Los pasos están en la guía `datasheet-ap` (`.claude/skills/datasheet-ap/SKILL.md`); lee solo el apartado que toque.
 - `public/datasheets/librerias.json` y `man/`: canales, menús y manuales oficiales de SteelPro. Los arma `herramientas/librerias.py` desde los ZIP de su página; no se editan a mano.
-- En `index.html`: `MEDIR` son las guías que piden cada dato y lo anotan en la hoja; `montarPorModelo` junta por modelo fallas y medidas (tipo `modelo` en `cfg`).
+- En `index.html`: `MEDIR` son las guías que piden cada dato y lo anotan en la hoja; `MED_FIG` y `RUTA_FIG` dicen qué dibujo lleva cada dato y `FGP` lo dibuja (toda medida nueva lleva el suyo); `montarPorModelo` junta por modelo fallas y medidas (tipo `modelo` en `cfg`).
 - `herramientas/pruebas/`: pruebas del navegador; usan `equipo.json`, un equipo inventado.
 - `herramientas/publicado.json`: identificador, versión y contenido de lo último subido a cada Artifact.
 
