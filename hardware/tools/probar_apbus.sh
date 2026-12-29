@@ -52,5 +52,5 @@ cmp ../APLink/ap_link.h ../APRack/ap_link.h && echo "ap_link.h: la copia de AP R
 cmp ../APControl/logica.h ../APRack/logica.h && echo "logica.h: la copia de AP Rack es la misma"
 cmp ../APControl/logica.h ../../../ap1-prog/firmware/LetreroLabAP1/logica.h && echo "logica.h: la copia de AP Control es la misma"
 cmp ../APRack/modbus.h ../../../ap1-prog/firmware/LetreroLabAP1/modbus.h && echo "modbus.h: la copia de AP Rack es la misma"
-# AP Laboratorio: 26 pruebas del equipo simulado con el programa real
+# AP Laboratorio: 29 pruebas del equipo simulado con el programa real
 g++ -std=c++17 -O2 -DPC -o /tmp/prueba_lab ../../laboratorio/lab.cpp && /tmp/prueba_lab

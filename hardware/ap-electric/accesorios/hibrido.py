@@ -296,9 +296,10 @@ def tablero(con_plc=True, grande=False):
     x0, x1, y, z = bloque(e, "desconectador", XP + 14, 1, 72, 90, 62, "gris"); e.add("perilla", cyl(17, 8, (x0 + x1) / 2, y, z) + box(9, 40, 18, (x0 + x1) / 2, y, z), "rojo")
     x0, x1, y, z = bloque(e, "interruptor_ca", XP + 104, 1, 36, 84, 60, "claro"); e.add("palanca", bb(x0 + 6, x1 - 6, y - 5, y + 6, z, z + 9), "negro")
     x0, x1, y, z = bloque(e, "supresor", XP + 152, 1, 36, 90, 60, "naranja"); e.add("visor", bb(x0 + 8, x0 + 14, y - 3, y + 3, z, z + .6) + bb(x1 - 14, x1 - 8, y - 3, y + 3, z, z + .6), "verde")
-    x0, x1, y, z = bloque(e, "fuente", XP + 250, 1, 85.5, 125.2, 128.5, "zinc")                                                      # NDR-480-24: 85.5 x 125.2 x 128.5 mm [C]
+    x0, x1, y, z = bloque(e, "fuente", XP + 262, 1, 48, 125.2, 125, "zinc")                                                      # XDR-480-24: 48 x 125.2 x 125 mm [C]
     fr = bb(x0 + 3, x1 - 3, y - 58, y + 58, z, z + 1.2)
-    e.add("fuente_frente", fr, "grafito"); e.add("fuente_bornes", bb(x0 + 12, x1 - 12, y + 44, y + 58, z, z + 6) + bb(x0 + 12, x1 - 12, y - 58, y - 44, z, z + 6), "verde"); e.add("fuente_led", cyl(2, 2.2, x1 - 14, y - 30, z), "verde")
+    e.add("fuente_frente", fr, "grafito"); e.add("fuente_bornes", bb(x0 + 4, x1 - 4, y + 44, y + 58, z, z + 6) + bb(x0 + 4, x1 - 4, y - 58, y - 44, z, z + 6), "verde"); e.add("fuente_led", cyl(2, 2.2, x1 - 14, y - 30, z), "verde")
+    x0, x1, y, z = bloque(e, "fuente2", XP + 322, 1, 35, 90, 54.5, "claro"); e.add("fuente2_led", cyl(1.6, 1.2, x1 - 8, y - 12, z), "verde"); e.add("fuente2_marco", bb(x0 + 5, x1 - 5, y - 6, y + 20, z, z + .6), "gris")      # HDR-30-24: 35 x 90 x 54.5 mm [C]
     x0, x1, y, z = bloque(e, "interruptor_cc", XP + 372, 1, 36, 84, 60, "claro"); e.add("palanca", bb(x0 + 6, x1 - 6, y - 5, y + 6, z, z + 9), "azul")
     x0, x1, y, z = bloque(e, "tierra", XP + 424, 1, 60, 52, 42, "verde")
     # fila 2: los dos PLC
@@ -326,14 +327,16 @@ def tablero(con_plc=True, grande=False):
     def cab(n, pts, r, mat): e.add("cable_" + n, tubo(redondear(pts), r, 10), mat)
     for i, (m, dx) in enumerate((("negro", 0), ("blanco", 9))):
         cab("red", [(XP + 38 + dx * 2, F1 - 44, 60), (XP + 38 + dx * 2, d2 + 6 * i, 60), (XP + 38 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, z1), (XP + 113 + dx * 2, d2 + 6 * i, 58), (XP + 113 + dx * 2, F1 - 41, 58)], 1.8, m)
-    zb = lambda n: BORNAS[n][0] + BORNAS[n][1] / 2 - .15; ps = lambda k: XP + 268 + 14 * k                                     # bornes de la fuente: +V, +V, -V, -V
+    zb = lambda n: BORNAS[n][0] + BORNAS[n][1] / 2 - .15; ps = lambda k: XP + 271 + 10 * k                                     # bornes de la fuente: +V, +V, -V, -V
     baja = lambda x, xr, x1, k, z=74.0: [(xr, d2 - 12 + k, z), (xr, d3 + 12 - k, z - 12), (x1, d3 + 12 - k, z - 12)]
     for i in range(2):
         x = ps(i); xq = XP + 382 + 14 * i; cab("cc", [(x, F1 - 51, 152), (x, F1 - 51, 160), (x, F1 - 72, 160), (x, d2 + 4 * i, 100), (x, d2 + 4 * i, z1 + 12), (xq, d2 + 4 * i, z1 + 12), (xq, d2 + 4 * i, 62), (xq, F1 - 41, 62)], 2.6, "rojo")
     x = FUERZA[0] + 69.9; cab("fuerza", [(XP + 382, F1 - 41, 74), (XP + 382, d2 + 9, 74), (x, d2 + 9, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, "rojo")
     x = FUERZA[0] + 80.1; cab("fuerza", [(ps(2), F1 - 51, 152), (ps(2), F1 - 51, 160), (ps(2), F1 - 72, 160), (ps(2), d2 + 13, 100), (ps(2), d2 + 13, 74), (x, d2 + 13, 74), (x, F2 + 72, 74), (x, F2 + 47, 74)], 2.6, "negro")
     cab("control", [(ps(3), F1 - 51, 152), (ps(3), F1 - 51, 160), (ps(3), F1 - 72, 160), (ps(3), d2 + 2, 100), (ps(3), d2 + 2, 66), (XP + 286, d2 + 2, 66), (XP + 286, d3 + 2, 60), (zb("X0:1"), d3 + 2, 60), (zb("X0:1"), F3 + 21, 58)], 2.4, "negro")
-    cab("control", [(XP + 388, F1 - 41, 74), (XP + 388, d2 + 4, 70), (XP + 280, d2 + 4, 70), (XP + 280, d3 + 6, 66), (zb("X0:F1"), d3 + 6, 66), (zb("X0:F1"), F3 + 21, 70)], 2.0, "rojo")
+    cab("control", [(XP + 388, F1 - 41, 74), (XP + 388, d2 + 4, 70), (XP + 280, d2 + 4, 70), (XP + 280, d3 + 6, 66), (zb("X0:F2"), d3 + 6, 66), (zb("X0:F2"), F3 + 21, 70)], 2.0, "rojo")
+    for i, (n, m) in enumerate((("X0:F1", "rojo"), ("X0:2", "negro"))):                                                          # fuente propia del Cerebro
+        x, xr = XP + 332 + 14 * i, XP + 290 + 4 * i; b = zb(n) + 1.6 * i; cab("cerebro", [(x, F1 - 43, 50), (x, d2 + 16 - 5 * i, 50), (xr, d2 + 16 - 5 * i, 50), (xr, d3 + 10 - 5 * i, 50), (b, d3 + 10 - 5 * i, 50), (b, F3 + 21, 58)], 1.2, m)
     for i, (n, m) in enumerate((("X0:F1", "rojo"), ("X0:2", "negro"))):                                                          # alimentación del Cerebro
         x = CEREBRO[0] + 13.5 + 5.1 * i; xr = XP + 240 - 4 * i; cab("cerebro", [(zb(n), F3 + 21, 64), (zb(n), d3 - 2 - 4 * i, 64), (xr, d3 - 2 - 4 * i, 64), (xr, d2 - 6 - 4 * i, 64), (x, d2 - 6 - 4 * i, 54), (x, F2 + 47, 54)], 1.2, m)
     JQ = (12, 28, 44, 60, 99, 115, 131, 147)                                                                                     # bornas Q1 a Q8 en la placa del Fuerza

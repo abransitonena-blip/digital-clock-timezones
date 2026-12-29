@@ -66,7 +66,10 @@ Son modelos con valores supuestos. Un horno real tiene otros números.
 - Relé 16: 0.13 A son las bobinas; el módulo completo pide cerca de 0.23 A.
 - El RS-485 del Cerebro ya puede preguntar; antes solo respondía, aunque se decía que recibía equipos de otras marcas.
 - Una sola regla de 3 s para todas las alarmas, y 21 mA leídos como 106 %.
-- El laboratorio decía 15 pruebas en un lugar y 21 en otro. Hoy son 26.
+- El laboratorio decía 15 pruebas en un lugar y 21 en otro. Hoy son 29.
+
+- El Cerebro colgaba del mismo ramal que el Fuerza: un corto lo apagaba y nadie avisaba. Ahora tiene su propia fuente.
+- Dos interruptores de 20 A tras una fuente de 20 A se daban por protección contra cortos. Sirven para separar; ver [COMPARACION.md](COMPARACION.md#fuentes).
 
 ## Lo que no se integró
 

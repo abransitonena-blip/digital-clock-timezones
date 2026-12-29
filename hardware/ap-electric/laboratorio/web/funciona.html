@@ -1,0 +1,71 @@
+<title>Cómo funciona AP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="eco.css">
+<style>
+.casos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.casos button[aria-pressed=true]{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.fl{display:block;width:100%;max-width:600px;height:auto}.eco svg.fl .b{font-size:18px}.fl rect{fill:var(--hun);stroke:var(--mut);stroke-width:2;transition:opacity .25s}.fl path{stroke:var(--mut);stroke-width:4;fill:none;transition:opacity .25s}.fl .dat{stroke-dasharray:3 7;stroke-linecap:round}
+.fl .off rect{stroke-dasharray:6 5;opacity:.55}.fl .off .b{fill:var(--mut)}.fl path.off{opacity:.25}.fl .avisa rect{stroke:var(--mk);stroke-width:4}.fl .corto rect{stroke:var(--mal);stroke-width:4}.eco svg.fl .e{font-size:16px;fill:var(--mut);font-weight:500}.eco svg.fl .avisa .e,.eco svg.fl .corto .e{fill:var(--fg)}
+#que{min-height:4.6em;margin:12px 0 0}#que b{display:block}.paso{counter-reset:p;list-style:none;padding:0!important}.paso li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;gap:2px 10px}.paso li::before{content:counter(p);grid-row:span 2;font-weight:600;color:var(--acc);font-size:1.3rem}.paso span{color:var(--mut)}
+@media(max-width:620px){.eco table{min-width:0;font-size:.92rem}th,td{padding-right:8px}}
+@media(prefers-reduced-motion:reduce){.fl *{transition:none!important}}
+</style>
+<header><div class="w"><div class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e2600f"/><text x="20" y="27" text-anchor="middle" font-family="Inter, Arial" font-size="18" font-weight="700" fill="#fff">AP</text></svg><h1>Cómo funciona</h1></div><a class="ir" href="index.html">Volver al laboratorio</a></div></header>
+<main class="w eco">
+  <p class="nota">El Cerebro decide, el Fuerza actúa y cada uno se cuida solo. Es diseño y simulación: nada está fabricado, medido ni certificado.</p>
+
+  <section class="t"><h2>Elige qué pasa</h2><div class="casos" id="casos" role="group" aria-label="Situación"></div>
+    <svg class="fl" id="fl" viewBox="0 0 480 540" role="img" aria-labelledby="que">
+      <path id="r1" d="M105 88V130"/><path id="r2" d="M375 88V130"/><path id="c1" d="M105 208V256"/><path id="p1" d="M375 208V256"/><path id="p2" d="M270 188H240V432H200"/><path id="d1" class="dat" d="M200 295H270"/><path id="s1" class="dat" d="M105 334V382"/><path id="q1" d="M375 334V382"/>
+      <g id="red"><rect x="10" y="10" width="460" height="78" rx="10"/><text x="240" y="44" text-anchor="middle" class="b">Red eléctrica</text><text x="240" y="68" text-anchor="middle" class="e"></text></g>
+      <g id="f1"><rect x="10" y="130" width="190" height="78" rx="10"/><text x="105" y="164" text-anchor="middle" class="b">Fuente chica</text><text x="105" y="188" text-anchor="middle" class="e"></text></g>
+      <g id="f2"><rect x="270" y="130" width="200" height="78" rx="10"/><text x="370" y="164" text-anchor="middle" class="b">Fuente grande</text><text x="370" y="188" text-anchor="middle" class="e"></text></g>
+      <g id="ce"><rect x="10" y="256" width="190" height="78" rx="10"/><text x="105" y="290" text-anchor="middle" class="b">PLC Cerebro</text><text x="105" y="314" text-anchor="middle" class="e"></text></g>
+      <g id="fz"><rect x="270" y="256" width="200" height="78" rx="10"/><text x="370" y="290" text-anchor="middle" class="b">PLC Fuerza</text><text x="370" y="314" text-anchor="middle" class="e"></text></g>
+      <g id="se"><rect x="10" y="382" width="190" height="78" rx="10"/><text x="105" y="416" text-anchor="middle" class="b">Sensores</text><text x="105" y="440" text-anchor="middle" class="e"></text></g>
+      <g id="ca"><rect x="270" y="382" width="200" height="78" rx="10"/><text x="370" y="416" text-anchor="middle" class="b">Cargas</text><text x="370" y="440" text-anchor="middle" class="e"></text></g>
+      <path d="M20 505H70"/><text x="80" y="510" class="e">corriente</text><path class="dat" d="M220 505H270"/><text x="282" y="510" class="e">información</text>
+    </svg><p id="que" role="status"></p></section>
+
+  <section class="t"><h2>El recorrido normal</h2><ol class="paso">
+    <li><b>Llega la luz</b><span>Pasa por el desconectador, el interruptor y el supresor de picos.</span></li>
+    <li><b>Dos fuentes la bajan a 24 V</b><span>Una chica solo para el Cerebro. Una grande para lo que consume.</span></li>
+    <li><b>El Cerebro revisa</b><span>Arranca con todo apagado, numera los módulos y comprueba que haya 24 V.</span></li>
+    <li><b>Los sensores informan</b><span>Nivel, temperatura, presión, peso, botones o equipos por Modbus.</span></li>
+    <li><b>El programa decide</b><span>Siempre en el mismo orden: leer, decidir y escribir.</span></li>
+    <li><b>El Fuerza actúa</b><span>Enciende cargas y contactores, y mide la corriente de cada salida.</span></li>
+    <li><b>La persona ve y ajusta</b><span>En la pantalla, en la red local o desde un sistema de planta.</span></li></ol></section>
+
+  <section class="t"><h2>Qué fuente conviene</h2><p>Elegimos la XDR-480-24 de MEAN WELL para la fuerza y una HDR-30-24 para el Cerebro. Falta comprarlas y medirlas.</p>
+    <div class="rueda"><table><thead><tr><th></th><th>Antes: NDR-480-24</th><th>Ahora: XDR-480-24</th></tr></thead><tbody>
+      <tr><td>Reserva para arrancar</td><td>105 a 130 %</td><td><b>Hasta 200 % por 5 s</b></td></tr><tr><td>Después de un corto</td><td>Se apaga; hay que cortar la luz</td><td><b>Reintenta sola</b></td></tr><tr><td>Contacto «24 V bien»</td><td>No aparece</td><td><b>Sí</b>, va a la entrada I10</td></tr><tr><td>Eficiencia</td><td>92.5 %</td><td><b>95.5 %</b></td></tr><tr><td>Ancho en el riel</td><td>85.5 mm</td><td><b>48 mm</b></td></tr></tbody></table></div>
+    <p class="chica">Datos de catálogo leídos en buscador. A 120 V la reserva puede ser menor. Falta confirmar el listado UL del modelo exacto.</p></section>
+
+  <section class="t"><h2>Frente a otros PLC</h2><div class="rueda"><table><thead><tr><th>Equipo</th><th>Entradas y salidas base</th><th>Estado</th></tr></thead><tbody>
+      <tr><td><b>Cerebro + Fuerza</b></td><td>20 digitales, 16 salidas, 4 analógicas</td><td>Diseño, sin fabricar ni certificar</td></tr><tr><td>Siemens S7-1200 G2 (1212C)</td><td>8 digitales, 6 salidas, 2 analógicas</td><td>A la venta</td></tr><tr><td>Siemens LOGO! 8.4</td><td>8 digitales; crece a 24 y 20 salidas</td><td>A la venta</td></tr><tr><td>CLICK PLUS</td><td>Por módulos</td><td>A la venta</td></tr><tr><td>Arduino / Finder Opta</td><td>8 entradas, 4 relés de 10 A</td><td>A la venta, CE y cULus</td></tr></tbody></table></div>
+    <div class="dos"><div><h3>Lo que proponemos distinto</h3><ul><li>Pantalla incluida</li><li>Corriente medida y corte en cada salida de potencia</li><li>Tarjetas de sensor que se reconocen solas</li></ul></div><div><h3>Lo que ellos ya tienen</h3><ul><li>Certificación y repuestos</li><li>Soporte y años en planta</li><li>Los lenguajes completos de la norma</li></ul></div></div>
+    <p>Para una planta que arranca mañana, conviene comprar uno de ellos. El nuestro sirve hoy para simular y preparar pilotos.</p></section>
+
+  <section class="t"><h2>Qué sensores entran</h2><div class="rueda"><table><thead><tr><th>Sensor</th><th>¿Entra?</th><th>Detalle</th></tr></thead><tbody>
+      <tr><td>PNP de 3 hilos, 24 V</td><td><b>Directo</b></td><td>Es el más fácil</td></tr><tr><td>0-10 V y 4-20 mA</td><td><b>Directo</b></td><td>El de 4-20 mA lleva su puente cerrado</td></tr><tr><td>Modbus RTU</td><td><b>Directo</b></td><td>El Cerebro le pregunta</td></tr><tr><td>PT100, peso, agua, pulso, corriente</td><td><b>Con tarjeta</b></td><td>AP Sense</td></tr><tr><td>De 2 hilos</td><td><b>Con resistencia</b></td><td>2.2 kΩ, 1 W, entre la entrada y COM; si no, puede leerse encendido estando apagado</td></tr><tr><td>IO-Link</td><td><b>En parte</b></td><td>Como encendido o apagado; sus datos piden un maestro</td></tr><tr><td>NPN</td><td><b>No directo</b></td><td>Con un relé intermedio</td></tr><tr><td>Termopar</td><td><b>No directo</b></td><td>Con un transmisor de 4-20 mA</td></tr></tbody></table></div></section>
+
+  <section class="t"><h2>Lo que falta</h2><ul><li>Un corto en el cable baja la fuente grande, pero no garantiza que se dispare su interruptor. El taller debe decir si pone protección electrónica por ramal.</li><li>Un corto en la lámpara de la puerta todavía puede apagar el Cerebro.</li><li>Nada de esto protege a personas. Un paro de emergencia va aparte y lo diseña alguien calificado.</li></ul>
+    <p><a href="planos_es.html">Ver los planos</a> · <a href="ecosistema.html">Fuente, cable y tablero</a></p></section>
+</main>
+<footer class="w"><p>Página privada. Comparación con datos públicos de diciembre de 2026; las marcas son de sus dueños y no participan en este proyecto.</p></footer>
+<script>
+(() => {
+  const E = "encendido", A = "apagado", $ = i => document.getElementById(i), T = {red: "con luz", f1: "24 V", f2: "24 V", ce: "decide", fz: "actúa", se: "informan", ca: "trabajan"};
+  const C = [
+    {n: "Normal", t: "Todo trabaja.", x: "Los sensores informan al Cerebro, él decide y el Fuerza enciende las cargas."},
+    {n: "Corto en una carga", g: {ca: ["corto", "una en corto"], fz: ["avisa", "corta solo esa"], ce: ["avisa", "muestra cuál"]}, t: "Se apaga solo esa salida.", x: "Las demás siguen. La salida cortada no vuelve sola: hay que apagarla y encenderla."},
+    {n: "Corto en el cable del Fuerza", g: {f2: ["corto", "sin voltaje"], fz: ["off", A], se: ["off", "sin corriente"], ca: ["off", "apagadas"], ce: ["avisa", "sigue y avisa"]}, o: ["p1", "p2", "q1", "d1", "s1"], t: "La fuerza se apaga y el Cerebro avisa.", x: "Por eso tiene su propia fuente. Antes compartían una y se apagaban los dos."},
+    {n: "Cable de datos cortado", g: {fz: ["off", "se apaga en 1 s"], ca: ["off", "apagadas"], ce: ["avisa", "sin respuesta"]}, o: ["d1", "q1"], t: "Sin órdenes, el Fuerza se apaga.", x: "No se queda encendido por su cuenta. Al reconectar, el Cerebro vuelve a numerar los equipos."},
+    {n: "Sensor roto", g: {se: ["corto", "uno sin señal"], ce: ["avisa", "para ese proceso"]}, t: "Una señal rota no se toma como medida.", x: "Con 4-20 mA, 3.6 mA o menos es falla. El programa detiene lo que dependa de ese sensor."},
+    {n: "Se va la luz", g: {red: ["off", "sin luz"], f1: ["off", A], f2: ["off", A], ce: ["off", A], fz: ["off", A], se: ["off", "apagados"], ca: ["off", "apagadas"]}, o: ["r1", "r2", "c1", "p1", "p2", "d1", "s1", "q1"], t: "Todo se apaga.", x: "Al volver, el Cerebro arranca, revisa los equipos y continúa con su programa."}];
+  const ver = i => { const c = C[i]; for (const k in T) { const [cl, tx] = (c.g || {})[k] || ["", T[k]]; $(k).setAttribute("class", cl); $(k).querySelector(".e").textContent = tx; }
+    for (const p of ["r1", "r2", "c1", "p1", "p2", "d1", "s1", "q1"]) $(p).classList.toggle("off", (c.o || []).includes(p));
+    const b = document.createElement("b"); b.textContent = c.t; $("que").replaceChildren(b, c.x); [...$("casos").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); };
+  C.forEach((c, i) => { const b = document.createElement("button"); b.textContent = c.n; b.onclick = () => ver(i); $("casos").append(b); }); ver(0);
+})();
+</script>

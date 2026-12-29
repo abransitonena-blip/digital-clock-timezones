@@ -42,7 +42,7 @@ for k in ORDEN:
         n = "%s%d" % (c, j + 1); P.REDES[n] = red; let = letra if isinstance(letra, tuple) else (letra, letra); W.append(("%s:%s" % (c, t), tuple(campo[l] + ":" + let[l] for l in (0, 1)) + ("",), 22, BL if let[0] == "malla" else G, n, None))
 P.PUENTES += [("X4:%d" % i, "X4:%d" % (i + 1), "0V") for i in range(1, 11)]
 P.UNIDOS += [("%s:JL1:%d" % (m, i), "%s:JL2:%d" % (m, i)) for m in ("RL", "SE") for i in (2, 3, 4)]
-P.CARGA = {"QF2": 13.0, "QF3": 3.0}                                                               # [H]: 9 A de cargas del Fuerza, 1 A de control, 3 A de módulos y válvulas, 3 A por el puerto
+P.CARGA = {"QF2": 13.0, "QF3": 3.0}                                                               # [H]: 10 A de cargas del Fuerza, 3 A de módulos y válvulas, 3 A por el puerto
 P.MAS_CALOR["ampliacion"] = 8.0                                                                    # 3.2 W de bobinas (calculado) y lo demás supuesto [H]
 P.CAL["ampliacion"] = X("Relé 16, Sense 8 y tarjetas, supuesto en parte", "Relé 16, Sense 8 and cards, partly assumed")
 F2 = {"6 sensores PNP": .18, "botones": .02, "Relé 16": .23, "Sense 8": .10, "8 puertos de sensor": .80}; VALV = .20      # amperes; [H] salvo las bobinas y el tope de los puertos
@@ -111,8 +111,8 @@ P.PREG.insert(5, X("Los módulos usan clips impresos en prototipo. ¿Qué clip m
 P.NOM.update({"rl16": "AP Relé 16", "sen8": "AP Sense 8"}); P.NOM.update({"sense_" + k: TARJ[k][0] for k in TARJ})
 P.PREG[1] = X("Los dos PLC, los módulos y las tarjetas son prototipos sin certificar. ¿Cómo los tratarían dentro del tablero?", "Both PLCs, the modules and the cards are uncertified prototypes. How would you treat them in the panel?")
 P.C.update(refs=X("Los números junto a los hilos son el calibre AWG, todos de cobre. CB, FZ, RL y SE son el Cerebro, el Fuerza, el Relé 16 y el Sense 8; SL, SA, SP, ST y SC son las tarjetas. Lo que sigue es la borna de cada placa.", "Numbers next to wires are AWG sizes, all copper. CB, FZ, RL and SE are the Cerebro, Fuerza, Relé 16 and Sense 8; SL, SA, SP, ST and SC are the cards. What follows is the terminal on each board."), grande=True, archivo="planos_ampliado", pestana=X("Planos del tablero ampliado", "AP Large Panel Drawings"), titulo=X("Tablero AP ampliado, planos para cotizar", "AP large control panel, drawings for quotation"), gabinete="600 × 1000 × 250 mm",
-           reparto=X("9 A para cargas del Fuerza, 1 A de control, 3 A para módulos y válvulas, 3 A para el puerto", "9 A Fuerza loads, 1 A control, 3 A modules and valves, 3 A port"),
-           libres=X("Cerebro I3, I10 a I12, AI3 y AI4; Fuerza I1 a I8; Relé 16 I1 a I8; puertos 6 a 8 del Sense 8", "Cerebro I3, I10 to I12, AI3 and AI4; Fuerza I1 to I8; Relé 16 I1 to I8; Sense 8 ports 6 to 8"),
+           reparto=X("10 A para cargas del Fuerza, 3 A para sensores, módulos y válvulas, 3 A para el puerto", "10 A Fuerza loads, 3 A sensors, modules and valves, 3 A port"),
+           libres=X("Cerebro I3, I11, I12, AI3 y AI4; Fuerza I1 a I8; Relé 16 I1 a I8; puertos 6 a 8 del Sense 8", "Cerebro I3, I11, I12, AI3 and AI4; Fuerza I1 to I8; Relé 16 I1 to I8; Sense 8 ports 6 to 8"),
            puentes=X("Puentes: X0 1 a 4, X2 1 a 3, X2 12 a 14, X3 1 a 4 y X4 1 a 11. X4:11 queda libre.", "Jumpers: X0 1-4, X2 1-3, X2 12-14, X3 1-4 and X4 1-11. X4:11 is spare."))
 P.C["hojas"][3:3] = [(X("Relés", "Relays"), d_reles), (X("Sensores", "Sensors"), d_sensores), (X("Datos y direcciones", "Data and addresses"), d_datos)]
 revisar0 = P.revisar

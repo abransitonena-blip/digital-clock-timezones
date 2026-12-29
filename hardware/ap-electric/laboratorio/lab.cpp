@@ -91,13 +91,14 @@ struct Lab {
   int esc = 0, nF = 1; uint32_t nace0 = 0; std::string prog, pts[4]; bool correr = true; uint16_t segura = 0, botones = 0, sensores = 0; bool ultimoOk = true;
   bool red = true, dosF, roto = false, falla = false, tapado = false, ceroViva = false; float imax = 20, vFuente = 24, iFuente = 0, amb = 35, param = 30, metros = 3, mOhm = 3.28f; float x[4] = {}; uint32_t tSeg = 0, horaBase = 36000;
   bool energiaMod[4] = {true, true, true, true}, viva3[4] = {};                              // [2] y [3]: AP Sense 8 y AP Relé 16
+  bool aparte = true, cortoF = false, xdr = true, bloq = false; float vCtl = 24, tSobre = 0, tHipo = 0;        // fuente propia del Cerebro; corto en el cable al Fuerza; fuente de 20 A tipo XDR o NDR
   bool ext = false; Falso bus; std::unique_ptr<sense::Modulo> sen; uint16_t reles = 0; int quitada = 0; double pul = 0;
 
   explicit Lab(int e = 0, bool dos = false) : s(4), dosF(dos) { s.semilla = 12345; escena(e); }
   void escena(int e) {
     esc = e; const Escena& E = ESC[e]; for (int i = 0; i < 4; i++) apagar(i); ext = E.tar[0]; quitada = 0; pul = 0; bus = Falso();
     for (int i = 0; i < 3; i++) if (E.tar[i]) { bus.c[i].ficha(sense::deFabrica(E.tar[i], (uint16_t)(101 + i))); }
-    prog = E.prog; correr = true; botones = E.entradas; sensores = 0; param = E.p0; roto = falla = tapado = false; red = true; vFuente = 24;
+    prog = E.prog; correr = true; botones = E.entradas; sensores = 0; param = E.p0; roto = falla = tapado = cortoF = bloq = false; red = true; vFuente = vCtl = 24; tSobre = tHipo = 0;
     for (auto& p : pts) p.clear(); if (*E.pt) pts[E.pt[0] - '1'] = E.pt;
     for (auto& a : f) a = Fza(); int k = atoi(E.fu); f[0].lim[k - 1] = (uint16_t)atoi(E.fu + 2);
     static const float X0[N_ESC] = {25, 12, 0, 38, 10, 0, 0, 60, 25, 25, 0}; x[0] = X0[e]; x[1] = e == 7 ? 70 : 0; x[2] = e == 9 ? 25 : 0; x[3] = 0; var = Variador(); ords.clear(); for (auto o : E.campo) if (o) ords.push_back(o); for (bool&& c : s.cable) c = true; for (auto& a : f) a.tCu = amb;
@@ -142,18 +143,24 @@ struct Lab {
     return in * (ESC[esc].q[m * 8 + c].tipo == MOTOR ? 1 + 4 * expf(-(float)t / 60.0f) : 1);
   }
   void electrico(float dt) {
-    float vs = red ? 24 : 0, G[2] = {}, R = 2 * metros * mOhm / 1000, gt = 0.3f / 24;
-    for (int m = 0; m < 2; m++) { if (!puesto(m + 1) || !energiaMod[m + 1] || (ext && m)) continue; G[m] = 0.1f / 24; if (f[m].viva) for (int c = 0; c < 8; c++) if (f[m].aplicadas >> c & 1) G[m] += nominal(m, c) / 24; gt += G[m] / (1 + G[m] * R); }
+    if (!red) { bloq = false; tSobre = tHipo = 0; }
+    float vs = red && !bloq ? 24 : 0, G[2] = {}, R = 2 * metros * mOhm / 1000, gt = (aparte ? 0.1f : 0.3f) / 24;
+    for (int m = 0; m < 2; m++) { if (!puesto(m + 1) || !energiaMod[m + 1] || (ext && m)) continue; G[m] = 0.1f / 24; if (f[m].viva) for (int c = 0; c < 8; c++) if (f[m].aplicadas >> c & 1) G[m] += nominal(m, c) / 24; if (!m && cortoF) G[m] += 50; gt += G[m] / (1 + G[m] * R); }
     if (ext) gt += (0.15f + 0.0083f * __builtin_popcount(reles)) / 24;        // Sense 8 y Relé 16: 8.3 mA por bobina
-    float tope = imax * 1.15f; iFuente = vs * gt; if (iFuente > tope) { vs = tope / gt; iFuente = tope; }
+    // Catálogo: la NDR limita al 105-130 % y se apaga a los ~3 s hasta quitarle la red; la XDR da hasta 200 % unos 5 s y vuelve sola. Tiempos de reintento, supuestos. La de 40 A solo limita.
+    bool de20 = imax < 30; float tope = imax * (!de20 || !xdr ? 1.15f : tSobre < 5 ? 2.0f : 1.05f); iFuente = vs * gt; tSobre = iFuente > imax * 1.02f ? tSobre + dt : fmaxf(0, tSobre - dt);
+    if (iFuente > tope) { vs = tope / gt; iFuente = tope; }
+    if (de20 && !xdr && tSobre > 3) { bloq = true; vs = iFuente = 0; }
+    if (de20 && xdr && red && vs < 7.2f) { tHipo += dt; if (tHipo > 1) tHipo = 0; if (tHipo > 0.05f) vs = iFuente = 0; } else tHipo = 0;
     vFuente += (vs - vFuente) * fminf(1, dt / 0.02f);                        // la fuente sostiene ~20 ms
+    vCtl = aparte ? vCtl + ((red ? 24 : 0) - vCtl) * fminf(1, dt / 0.02f) : vFuente;
     for (int m = 0; m < 2; m++) {
       Fza& a = f[m]; a.v = energiaMod[m + 1] && puesto(m + 1) && !(ext && m) ? vFuente / (1 + G[m] * R) : 0; a.amp = 0; a.tope = 0; float w = 0;
       for (int c = 0; c < 8; c++) { float i = a.viva && (a.aplicadas >> c & 1) ? nominal(m, c) * a.v / 24 : 0; a.amp += i; w += i * i * 0.026f; if (i > 12.6f) { a.tope |= 1 << c; i = 12.8f; } a.mA[c] = (uint16_t)(i * 1000); }
       a.tCu += (amb + w * (tapado ? 16.0f : 2.1f) - a.tCu) * dt / 240;       // 2.1 K/W: cálculo de tools/revisar_calor_fuerza.py; 240 s y «tapado» son supuestos
     }
     for (int i = 0; i < 4; i++) {
-      bool mod = i == 3 || (ext && i == 2); float v = !energiaMod[i] ? 0 : mod ? vFuente : i ? f[i - 1].v : vFuente; bool viva = mod ? viva3[i] : i ? f[i - 1].viva : ceroViva;
+      bool mod = i == 3 || (ext && i == 2); float v = !energiaMod[i] ? 0 : mod ? vFuente : i ? f[i - 1].v : vCtl; bool viva = mod ? viva3[i] : i ? f[i - 1].viva : ceroViva;
       if (viva && v < (i ? 7.0f : 6.3f)) apagar(i); else if (!viva && puesto(i) && energiaMod[i] && v > 8.5f) encender(i); else if (viva && !puesto(i)) apagar(i);
     }
   }
@@ -182,7 +189,8 @@ struct Lab {
     if (roto || esc == 5 || esc == 6 || esc == 8 || esc == 9) return 0; float p = esc == 10 ? x[0] / 10 : esc == 1 ? (x[0] + 10) / 50 : esc == 4 ? x[0] / 60 : x[0] / 100; p = fminf(1, fmaxf(0, p));
     return (uint16_t)(ESC[esc].modoAna ? 4000 + 16000 * p : 10000 * p);
   }
-  uint16_t entradas() const { return (uint16_t)((botones | sensores) & 0xFFF); }
+  bool bien24() const { return aparte && vFuente > 21.6f; }                  // contacto «24 V bien» de la fuente de fuerza, en I10
+  uint16_t entradas() const { return (uint16_t)((botones | sensores | bien24() << 9) & 0xFFF); }
 
   void paso() {                                                              // 1 ms, en el mismo orden que loop() de APRack.ino
     s.ahora++; uint32_t t = s.ahora;
@@ -190,7 +198,7 @@ struct Lab {
     size_t m = s.cola.size();
     for (size_t k = 0; k < m; k++) { Trafico q = s.cola.front(); s.cola.pop_front(); for (int j = 0; j < 4; j++) if (j != q.de && s.n[j]->e && s.mismoTramo(q.de, j)) for (uint8_t b : q.b) s.n[j]->e->recibir(b); }
     if (ceroViva) {
-      Enlace& e = *s.n[0]->e; uint16_t v = (uint16_t)(vFuente * 1000), an[8] = {analogica()}; e.ponerLocales(entradas(), v < 9500 ? 2 : v > 31000 ? 4 : 0, v); e.ponerAnalogicas(an, 4, (uint8_t)ESC[esc].modoAna); e.tick();
+      Enlace& e = *s.n[0]->e; uint16_t v = (uint16_t)(vCtl * 1000), an[8] = {analogica()}; e.ponerLocales(entradas(), v < 9500 ? 2 : v > 31000 ? 4 : 0, v); e.ponerAnalogicas(an, 4, (uint8_t)ESC[esc].modoAna); e.tick();
       var.ahora = t; if (!var.cola.empty() && t >= var.sale) { for (uint8_t b : var.cola) cam->mb.recibir(b); var.cola.clear(); } cam->paso(t);
       plc->paso(t); if (s.n[0]->e->salidas() != e.salAplicadas()) e.aplicadas(e.salidas());
       if (t - tSeg >= 1000) { tSeg += 1000; if (e.rol() == Rol::CABEZA) { pr->segundo(e, horaBase + t / 1000); cam->segundo(horaBase + t / 1000); } }
@@ -226,7 +234,7 @@ struct Lab {
   const char* json() {
     static char api[9000]; std::string o = "{\"api\":"; if (ceroViva) { aprack::json(api, sizeof api, *s.n[0]->e, "lab", "SIMULADO", s.ahora / 1000, plc.get()); o += api; } else o += "null";
     char b[400]; auto p = [&](const char* fm, auto... a) { snprintf(b, sizeof b, fm, a...); o += b; };
-    p(",\"t\":%u,\"vf\":%.2f,\"if\":%.2f,\"viva\":[%d,%d,%d],\"ent\":%u,\"ana\":%u,\"x\":[%.3f,%.3f],\"tramas\":%u,\"fz\":[", s.ahora, vFuente, iFuente, ceroViva, f[0].viva, f[1].viva, entradas(), analogica(), x[0], x[1], s.tramas);
+    p(",\"t\":%u,\"vc\":%.2f,\"ap\":%d,\"bien\":%d,\"bloq\":%d,\"vf\":%.2f,\"if\":%.2f,\"viva\":[%d,%d,%d],\"ent\":%u,\"ana\":%u,\"x\":[%.3f,%.3f],\"tramas\":%u,\"fz\":[", s.ahora, vCtl, aparte, bien24(), bloq, vFuente, iFuente, ceroViva, f[0].viva, f[1].viva, entradas(), analogica(), x[0], x[1], s.tramas);
     for (int m = 0; m < 2; m++) { Fza& a = f[m]; p("%s{\"v\":%.2f,\"a\":%.2f,\"tc\":%.1f,\"s\":%u,\"d\":%u,\"ct\":%d,\"m\":[", m ? "," : "", a.v, a.amp, a.tCu, a.aplicadas, a.fus.disparos, a.fus.corteTemp);
       for (int c = 0; c < 8; c++) p("%s%u", c ? "," : "", a.mA[c]); o += "],\"l\":["; for (int c = 0; c < 8; c++) p("%s%u", c ? "," : "", a.fus.limite[c]); o += "],\"q\":["; for (int c = 0; c < 8; c++) p("%s%.2f", c ? "," : "", a.fus.calor[c]); o += "]}"; }
     o += "]"; if (ext) { p(",\"v2\":[%d,%d],\"rel\":%u,\"sen\":[", viva3[2], viva3[3], reles); for (int k = 0; k < 3; k++) if (ESC[esc].tar[k]) { bool h = sen && sen->p[k].hay; const sense::Puerto* q = h ? &sen->p[k] : nullptr;
@@ -277,6 +285,12 @@ static const Prueba PR[] = {
    snprintf(o, n, "3 bar: se mueve %.2f bar en el cambio y vuelve a %.2f; de %.0f a %.0f Hz", peor, fin, v0, v1); return peor < 1.5f && fin < 0.1f && v1 > v0 + 5; }},
  {"El variador deja de contestar: avisa y para", P() { Lab l(10); l.ms(40000); bool a = l.var.hz > 20; l.falla = true; uint32_t t = 0; while (t < 20000 && !l.con(0)) { l.ms(10); t += 10; } l.ms(6000); bool b = l.var.hz < 0.1f && alarma(l, proceso::EQUIPO_MODBUS); l.falla = false; l.ms(30000); snprintf(o, n, "Avisa en %.1f s; el variador para por su propia vigilancia; al volver: %.1f bar", t / 1000.0, l.x[0]); return a && b && fabsf(l.x[0] - 3) < 0.2f; }},
  {"Se acaba el agua o se rompe el sensor: para", P() { Lab l(10); l.ms(40000); l.roto = true; l.ms(8000); bool a = l.var.hz < 0.1f && alarma(l, proceso::CABLE_ROTO); l.roto = false; l.ms(30000); bool b = fabsf(l.x[0] - 3) < 0.2f; l.botones &= ~4; l.ms(8000); bool c = l.var.hz < 0.1f; snprintf(o, n, "Sensor roto: %s; sin agua: %s", a ? "para y avisa" : "NO para", c ? "para" : "NO para"); return a && b && c; }},
+ {"Corto en el cable, una sola fuente: se apaga todo", P() { Lab l(5); l.aparte = l.xdr = false; l.botones = 1; l.ms(6000); bool a = l.ceroViva && l.con(0); l.cortoF = true; uint32_t t = 0; while (t < 9000 && l.ceroViva) { l.paso(); t++; } l.ms(5000); l.cortoF = false; l.ms(20000); bool b = !l.ceroViva; l.red = false; l.ms(2000); l.red = true; l.ms(9000);
+   snprintf(o, n, "El Cerebro se apaga en %.2f s y nada vuelve hasta cortar la red", t / 1000.0); return a && t < 200 && b && l.con(0); }},
+ {"Corto en el cable, dos fuentes: el Cerebro avisa", P() { Lab l(5); l.botones = 1; l.ms(6000); bool a = l.con(0) && (l.entradas() & 512), viva = true; l.cortoF = true; for (int i = 0; i < 20000; i++) { l.paso(); viva &= l.ceroViva; } bool b = !l.f[0].aplicadas && !l.bien24() && alarma(l, proceso::SIN_ENLACE); l.cortoF = false; uint32_t t = 0; while (t < 20000 && !l.con(0)) { l.ms(10); t += 10; }
+   snprintf(o, n, "Cerebro encendido, Fuerza apagado y aviso; sin el corto vuelve en %.1f s", t / 1000.0); return a && viva && b && t < 15000; }},
+ {"Arranque pesado, 1.5 veces durante 2 s", P() { float v[2]; for (int x = 0; x < 2; x++) { Lab l(5); l.xdr = x; l.botones = 7; l.ms(6000); v[x] = 24; l.botones = 63; for (int i = 0; i < 2000; i++) { l.paso(); v[x] = fminf(v[x], l.vFuente); } }
+   snprintf(o, n, "30 A a una fuente de 20 A: la NDR baja a %.1f V y la XDR queda en %.1f V (modelo)", v[0], v[1]); return v[0] < 20 && v[1] > 23.5f; }},
  {"Un programa mal escrito no entra", P() { Lab l(0); l.ms(6000); bool a = l.orden("PLC TXT LD I1|OUT I2"), b = l.orden("PLC TXT OUT Q9"); snprintf(o, n, "Rechazados los dos; el anterior sigue en %s", l.plc->run ? "RUN" : "STOP"); return !a && !b && l.plc->run && l.plc->prog.n > 5; }},
 };
 constexpr int N_PR = sizeof PR / sizeof *PR;
@@ -299,7 +313,7 @@ X const char* lab_error() { return L.plc ? L.plc->prog.error : "sin energía"; }
 X const char* lab_programa() { return L.prog.c_str(); }
 X void lab_poner(int q, float v) {
   switch (q) { case 0: L.red = v; break; case 1: L.dosF = v; break; case 2: L.roto = v; break; case 3: L.falla = v; break; case 4: L.tapado = v; break; case 5: L.imax = v; break; case 6: L.amb = v; break; case 7: L.param = v; break;
-    case 8: L.metros = v; break; case 9: L.mOhm = v; break; case 10: L.s.cable[0] = v; break; case 11: L.s.cable[1] = v; break; case 12: L.s.pPerder = L.s.pDanar = v; break; case 13: L.botones = (uint16_t)v; break; case 14: L.energiaMod[1] = !v; break; case 15: L.quitada = v ? 1 : 0; break; case 16: L.s.cable[2] = v; break; } }
+    case 8: L.metros = v; break; case 9: L.mOhm = v; break; case 10: L.s.cable[0] = v; break; case 11: L.s.cable[1] = v; break; case 12: L.s.pPerder = L.s.pDanar = v; break; case 13: L.botones = (uint16_t)v; break; case 14: L.energiaMod[1] = !v; break; case 15: L.quitada = v ? 1 : 0; break; case 16: L.s.cable[2] = v; break; case 17: L.xdr = v; break; case 18: L.aparte = v; break; case 19: L.cortoF = v; break; } }
 X void lab_carga(int ch, int e) { if (ch >= 0 && ch < 16) L.f[ch / 8].estado[ch % 8] = (uint8_t)e; }
 X const char* lab_escenas() { std::string o = "["; for (int e = 0; e < N_ESC; e++) { const Escena& E = ESC[e]; char b[300]; snprintf(b, sizeof b, "%s{\"n\":\"%s\",\"p\":\"%s\",\"f\":\"%s\",\"cf\":%d,\"b\":%d,\"p0\":%g,\"e\":[", e ? "," : "", E.nombre, E.param, E.falla, E.chFalla, E.entradas, E.p0); o += b;
     for (int i = 0; i < 12; i++) { o += i ? ",\"" : "\""; o += E.ent[i] ? E.ent[i] : ""; o += "\""; } o += "],\"q\":["; for (int i = 0; i < 16; i++) { snprintf(b, sizeof b, "%s{\"n\":\"%s\",\"a\":%g}", i ? "," : "", E.q[i].n ? E.q[i].n : "", E.q[i].a); o += b; } o += "],\"r\":["; if (E.tar[0]) for (int i = 0; i < 16; i++) { o += i ? ",\"" : "\""; o += E.rel[i] ? E.rel[i] : ""; o += "\""; } o += "]}"; } o += "]"; static std::string r; r = o; return r.c_str(); }

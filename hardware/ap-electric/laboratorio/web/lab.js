@@ -4,7 +4,7 @@ let M; try { M = await Motor(); } catch (e) { $("cargando").textContent = "No se
 const N = "number", S = "string", C = (n, r, t = [], a = []) => M.ccall("lab_" + n, r, t, a);
 const poner = (q, v) => C("poner", null, [N, N], [q, +v]), orden = o => C("orden", N, [S], [o]);
 const ESC = JSON.parse(C("escenas", S)), NF = ["Normal", "Sobrecarga", "Corto", "Desconectada"];
-let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, suelto = 0, quitada = 0, corte2 = 0, previo = {};
+let esc = 0, vel = 1, bot = 0, j = null, red = 1, cables = [1, 1], atasco = 0, roto = 0, tapa = 0, suelto = 0, quitada = 0, corte2 = 0, cortoF = 0, previo = {};
 const fmt = (v, d = 1) => v.toFixed(d), hora = t => { t = Math.floor(t / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 const guardar = (k, v) => { try { localStorage.setItem("aplab_" + k, v); } catch (e) {} }, leer = k => { try { return localStorage.getItem("aplab_" + k); } catch (e) { return null; } };
 const nota = x => { const li = el("li"); li.append(el("time", hora(j ? j.t : 0)), el("span", x)); $("bit").prepend(li); while ($("bit").children.length > 40) $("bit").lastChild.remove(); };
@@ -12,7 +12,7 @@ const nota = x => { const li = el("li"); li.append(el("time", hora(j ? j.t : 0))
 ESC.forEach((e, i) => { const b = el("button", e.n); b.onclick = () => elegir(i); $("escenas").append(b); });
 const FALLAS = [["Se va la luz", () => red = 1 - red, () => !red, () => poner(0, red)], ["Cortar cable de datos", () => cables[0] = 1 - cables[0], () => !cables[0], () => poner(10, cables[0])],
   ["Sensor con cable roto", () => roto = 1 - roto, () => roto, () => poner(2, roto)], ["", () => atasco = 1 - atasco, () => atasco, () => poner(3, atasco)], ["Soltar el 0 V del Fuerza", () => suelto = 1 - suelto, () => suelto, () => poner(14, suelto)], ["Tapar el disipador", () => tapa = 1 - tapa, () => tapa, () => poner(4, tapa)],
-  ["Quitar la tarjeta del puerto 1", () => quitada = 1 - quitada, () => quitada, () => poner(15, quitada)], ["Cortar el cable antes del Relé 16", () => corte2 = 1 - corte2, () => corte2, () => poner(16, !corte2)]];
+  ["Quitar la tarjeta del puerto 1", () => quitada = 1 - quitada, () => quitada, () => poner(15, quitada)], ["Cortar el cable antes del Relé 16", () => corte2 = 1 - corte2, () => corte2, () => poner(16, !corte2)], ["Corto en el cable del Fuerza", () => cortoF = 1 - cortoF, () => cortoF, () => poner(19, cortoF)]];
 FALLAS.forEach((f, i) => { const b = el("button", f[0]); b.setAttribute("aria-pressed", "false"); b.onclick = () => { f[1](); f[3](); b.setAttribute("aria-pressed", String(!!f[2]())); nota((f[2]() ? "Falla puesta: " : "Falla quitada: ") + b.textContent); }; $("fallas").append(b); });
 
 for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
@@ -21,7 +21,7 @@ for (const m of [0, 1]) for (let c = 0; c < 8; c++) {
   const b = el("div", null, "barra"); b.append(el("i"), el("u")); d.append(el("span", "Q" + (9 + m * 8 + c), "q"), el("span", "", "n"), b, el("span", "", "a"), s); $("fz" + m).append(d);
 }
 function elegir(i) {
-  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = suelto = quitada = corte2 = 0; previo = {}; hist = []; tH = -1;
+  esc = i; const e = ESC[i]; C("escena", null, [N], [i]); bot = e.b; red = 1; cables = [1, 1]; atasco = roto = tapa = suelto = quitada = corte2 = cortoF = 0; previo = {}; hist = []; tH = -1;
   [...$("escenas").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); [...$("fallas").children].forEach(b => b.setAttribute("aria-pressed", "false"));
   $("fallas").children[3].textContent = e.f; $("fallas").children[2].hidden = i === 5; const ext = e.r.length > 0; $("fallas").children[6].hidden = !ext; $("fallas").children[7].hidden = !ext || i === 9; $("tSense").hidden = !ext; $("tRele").hidden = !e.r.some(x => x); $("cSp").value = i === 10 ? 3 : 120; $("tLazo").hidden = i < 9; $("tVari").hidden = i !== 10; $("notaL").textContent = i === 10 ? "La bomba sube y baja de velocidad para sostener la presión." : "Autoajustar mueve la salida 25 % arriba y abajo unas cuantas veces, mide el retraso y calcula las constantes. Hazlo cerca de la temperatura; a 20× tarda menos."; $("lDos").hidden = ext; $("nParam").textContent = e.p; $("lParam").hidden = i === 5; $("param").value = e.p0; $("oParam").textContent = e.p0 + " %"; $("ruido").value = 0; $("oRuido").textContent = "0 %";
   $("botones").replaceChildren(); const sens = i === 2 ? [2] : [];
@@ -31,10 +31,10 @@ function elegir(i) {
   $("prog").value = leer("p" + i) || C("programa", S); if (leer("p" + i)) cargar(true); $("mProg").textContent = ""; ajustes(); $("bit").replaceChildren(); dibujar(); guardar("e", i);
 }
 function ajustes() {
-  poner(1, $("dosF").checked); $("caja2").hidden = !$("dosF").checked || ESC[esc].r.length > 0; poner(5, $("imax").value); poner(9, $("awg").value);
+  poner(1, $("dosF").checked); $("caja2").hidden = !$("dosF").checked || ESC[esc].r.length > 0; poner(5, parseInt($("imax").value)); poner(17, $("imax").value !== "20n"); poner(18, $("aparte").checked); poner(9, $("awg").value);
   const lim = (i, a, b, d) => { const v = parseFloat($(i).value); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; }; poner(8, lim("metros", .3, 60, 3)); poner(6, lim("amb", 0, 70, 35));
 }
-for (const i of ["dosF", "imax", "awg", "metros", "amb", "red"]) $(i).onchange = ajustes;
+for (const i of ["dosF", "imax", "aparte", "awg", "metros", "amb", "red"]) $(i).onchange = ajustes;
 $("param").oninput = e => { poner(7, e.target.value); $("oParam").textContent = e.target.value + " %"; };
 $("ruido").oninput = e => { poner(12, e.target.value / 100); $("oRuido").textContent = e.target.value + " %"; };
 document.querySelectorAll(".vel button").forEach(b => b.onclick = () => { vel = +b.dataset.v; document.querySelectorAll(".vel button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
@@ -148,9 +148,9 @@ function ver() {
     $("sen").replaceChildren(...j.sen.map((t, k) => { const d = el("div", null, "tarj" + (t.ok ? "" : " mal")); d.append(el("span", "Puerto " + (k + 1) + ", A" + (13 + k)), el("b", t.m), el("strong", t.ok ? fmt(t.v) + " " + t.u : t.u ? "Falla" : "Sin tarjeta")); return d; }));
     $("reles").replaceChildren(...ESC[esc].r.map((n, k) => { const d = el("div", null, "tarj" + (j.rel >> k & 1 ? " on" : "")); d.append(el("span", "Q" + (17 + k)), el("b", n), el("strong", j.rel >> k & 1 ? "Cerrado" : "Abierto")); return d; }).filter((_, k) => ESC[esc].r[k]));
   }
-  const [V, fa] = $("red").value.split(",").map(Number), P = j.vf * j.if, I = P / .93 / .95 / V / (fa === 3 ? Math.sqrt(3) : 1), im = +$("imax").value, sin = im === 40 && V < 130, dl = $("datosF");
-  dl.replaceChildren(); for (const [x, y] of [["Sale de la fuente", fmt(j.vf) + " V, " + fmt(j.if) + " A"], ["Llega al Fuerza", fmt(j.fz[0].v) + " V"], ["Se pierde en el cable", j.viva[1] ? fmt(Math.max(0, j.vf - j.fz[0].v), 2) + " V" : "sin medir"], ["Potencia en 24 V", fmt(P, 0) + " W"], ["Toma de la red (estimado)", fmt(I, 2) + " A"]]) dl.append(el("dt", x), el("dd", y));
-  const av = sin ? "La fuente de 40 A que elegimos no trabaja con 120 ni 127 V. Usa la de 20 A o una red de 208 V o más." : j.if > im ? "La carga pide más de lo que da la fuente: el voltaje baja." : im === 20 && fa === 3 && V > 220 ? "Para 440 y 480 V la fuente que elegimos es la de 40 A." : ""; $("avF").hidden = !av; $("avF").textContent = av;
+  const [V, fa] = $("red").value.split(",").map(Number), P = j.vf * j.if, I = P / .93 / .95 / V / (fa === 3 ? Math.sqrt(3) : 1), im = parseInt($("imax").value), sin = im === 40 && V < 130, dl = $("datosF");
+  dl.replaceChildren(); for (const [x, y] of [["Sale de la fuente", fmt(j.vf) + " V, " + fmt(j.if) + " A"], ["Llega al Cerebro", fmt(j.vc) + " V, " + (j.ap ? "fuente aparte" : "misma fuente")], ...(j.ap ? [["Aviso «24 V bien», en I10", j.bien ? "encendido" : "apagado"]] : []), ["Llega al Fuerza", fmt(j.fz[0].v) + " V"], ["Se pierde en el cable", j.viva[1] ? fmt(Math.max(0, j.vf - j.fz[0].v), 2) + " V" : "sin medir"], ["Potencia en 24 V", fmt(P, 0) + " W"], ["Toma de la red (estimado)", fmt(I, 2) + " A"]]) dl.append(el("dt", x), el("dd", y));
+  const av = j.bloq ? "La fuente se protegió y quedó apagada. Quita el corto y corta la luz un momento para que vuelva." : cortoF ? (j.ap ? "Hay un corto en el cable: el Fuerza está apagado, pero el Cerebro sigue y avisa." : "Hay un corto en el cable: al bajar el voltaje también se apagó el Cerebro.") : sin ? "La fuente de 40 A que elegimos no trabaja con 120 ni 127 V. Usa la de 20 A o una red de 208 V o más." : j.if > im ? "La carga pide más de lo que da la fuente: el voltaje baja." : im === 20 && fa === 3 && V > 220 ? "Para 440 y 480 V la fuente que elegimos es la de 40 A." : ""; $("avF").hidden = !av; $("avF").textContent = av;
   if (esc >= 9) verLazo(); if (esc === 10) verModbus();
   mover(); pintar(); tendencia(); practica();
 }
