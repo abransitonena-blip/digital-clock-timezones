@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lenguaje Cautín</title>
+<meta name="claude:search" content="Editor y manual de Cautín, un lenguaje de programación en español con unidades eléctricas. Se escribe un programa, se ejecuta y el resultado sale en una pantalla que parece la de un multímetro rojo. Incluye ejemplos de diagnóstico y cálculo, simula pines y genera código para Arduino Uno. También: playground, intérprete, lenguaje para electrónica.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1112);--ink:light-dark(#241315,#f6ecec);--sua:light-dark(#6d5557,#c0a9ab);--lin:light-dark(#e3d5d6,#46302f);--rojo:#b9142c;--ed:light-dark(#fbf6f6,#241718);--lcd:light-dark(#cfd8bd,#b4bfa0);--lt:#1c2415;
+--c1:light-dark(#b9142c,#ff8d98);--c2:light-dark(#0b5f73,#78cfe2);--c3:light-dark(#7a4a00,#e9bd6e);--c4:light-dark(#7b686a,#a28c8e);--m:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+pre,textarea{font-variant-ligatures:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.top{background:var(--rojo);color:#fff}
+h1,h2{font-family:'Barlow Semi Condensed',Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:30px;margin-bottom:16px}
+.top p{margin:6px 0 20px;max-width:60ch}
+.taller{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.pieza{background:var(--ed);color:var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.fila{display:flex;flex-wrap:wrap;gap:8px;padding:10px;align-items:center}
+button,select,input{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--lin);background:var(--bg);color:var(--ink);padding:0 14px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}select{flex:1 1 180px}
+:focus-visible{outline:3px solid light-dark(#0b5f73,#78cfe2);outline-offset:2px}
+#corre{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.ed{display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr);height:470px;border-top:1px solid var(--lin);overflow:hidden}
+.ed pre,.ed textarea{font:15px/1.6 var(--m);margin:0;padding:12px 10px;tab-size:2}
+#nums{color:var(--c4);text-align:right;overflow:hidden;user-select:none;border-right:1px solid var(--lin)}#nums b{color:#fff;background:var(--rojo);border-radius:4px;padding:0 3px;margin-right:-3px}
+.capa{position:relative;overflow:hidden}.capa pre,.capa textarea{position:absolute;inset:0;width:100%;height:100%;white-space:pre;border:0;border-radius:0}
+.capa pre{overflow:hidden;pointer-events:none}
+.capa textarea{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:auto;font-size:16px;outline-offset:-3px}.capa pre,#nums{font-size:16px!important}
+.cl{color:var(--c1);font-weight:600}.num{color:var(--c2)}.txt{color:var(--c3)}.com{color:var(--c4);font-style:italic}.fn{color:var(--c2)}
+.met{background:#8f0d20;padding:16px;border-radius:14px;display:flex;flex-direction:column;gap:12px}
+.met header{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+#sale{background:var(--lcd);color:var(--lt);border-radius:8px;box-shadow:inset 0 3px 10px #0005;font:16px/1.55 var(--m);padding:14px;flex:1;min-height:300px;max-height:470px;overflow:auto;overflow-wrap:anywhere}
+#sale div{padding:2px 0}#sale .al,#sale .er{background:var(--lt);color:#e6efd3;padding:5px 9px;margin:4px 0;border-radius:4px}#sale .no{color:#3f4b30}
+#sale form{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-items:center}#sale form label{flex:1 1 100%}
+#sale input,#sale button{background:#eef3e2;color:var(--lt);border-color:#6d7a58}#sale input{width:9em;font-family:var(--m)}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.ref+h2{margin-top:44px}.ref h3{margin:0 0 4px;font-size:18px}.ref p{margin:0 0 8px;color:var(--sua)}
+.ref pre{margin:0;background:var(--ed);border:1px solid var(--lin);border-radius:9px;padding:12px;font:14px/1.6 var(--m);overflow-x:auto}
+.js{background:var(--rojo);color:#fff}.js .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.js pre{margin:8px 0 0;background:#8f0d20;border-radius:9px;padding:14px;font:14px/1.6 var(--m);overflow-x:auto}.js p{max-width:65ch}
+#avisos{margin:0;padding:10px 14px;border-top:1px solid var(--lin);white-space:pre-line;font-size:15px}#caja{margin-top:16px}#caja b{flex:1 1 220px}#inoMsg{flex:1 1 100%}#ino{margin:0;border-top:1px solid var(--lin);padding:14px;font:14px/1.6 var(--m);max-height:420px;overflow:auto}
+.pines{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:-14px;background:var(--lcd);padding:4px 0 8px!important}.pin{display:flex;align-items:center;gap:8px;border:1px solid #6d7a58;border-radius:7px;padding:4px 10px;min-height:44px}.pin i{width:18px;height:18px;border-radius:50%;background:#b9142c;box-shadow:0 0 0 2px var(--lt)}
+#sale .pin input[type=range]{width:130px;padding:0;accent-color:var(--lt)}#sale .pin input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--lt)}[hidden]{display:none!important}
+@media(max-width:860px){.taller{grid-template-columns:minmax(0,1fr)}.ed{height:360px}#sale{min-height:220px}.ref{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ref,.js .g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="band top"><div class="in">
+<h1>Cautín</h1><p>Un lenguaje de programación en español que entiende volts, amperes y ohms.</p>
+<div class="taller">
+<div class="pieza">
+<div class="fila"><label for="ej">Ejemplo</label><select id="ej"></select><button id="corre">Ejecutar</button><button id="para" disabled>Detener</button><button id="copia">Copiar</button><button id="aIno">Pasar a Arduino</button></div>
+<div class="ed"><pre id="nums" aria-hidden="true"></pre><div class="capa"><pre id="tinta" aria-hidden="true"></pre><textarea id="codigo" aria-label="Programa" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div><p id="avisos" role="status" hidden></p>
+</div>
+<div class="met"><header><span>Resultado</span><span id="estado">Listo</span></header><div id="sale" role="log" aria-live="polite"></div></div>
+</div>
+<div class="pieza" id="caja" hidden><div class="fila"><b>Código para Arduino Uno</b><button id="inoCopia">Copiar</button><span id="inoMsg" role="status"></span></div><pre id="ino" tabindex="0"></pre></div>
+</div></section>
+<section class="band"><div class="in"><div id="ref"></div></div></section>
+<section class="band js"><div class="in"><h2>Lo que JavaScript deja pasar</h2>
+<div class="g"><div><b>JavaScript</b><pre>let v = 5      // volts
+let i = 20     // ¿mA o A?
+v + i          // 25, sin avisar</pre></div><div><b>Cautín</b><pre>sea v = 5V
+sea i = 20mA
+v + i   # No se puede sumar 5 V con 20 mA</pre></div></div>
+<p>Es la versión 0.4. Corre dentro de esta página: sirve para calcular y para guiar mediciones. También se convierte en código para Arduino Uno, con listas de tamaño fijo y sin fichas, «intenta» ni datos guardados. La tarjeta la grabas tú con el Arduino IDE.</p></div></section>
+<script src="cautin.js"></script><script src="motor.js"></script><script src="arduino.js"></script><script src="ejemplos.js"></script><script src="pantalla.js"></script>
+<script>{
+const REF=[
+['Valores',[
+['Guardar un valor','Se crea con «sea» y se cambia con «=».','sea v = 5V\nv = v / 2\nv += 1V'],
+['Unidades','V, A, ohm, W, Hz, s, F, H y J, con p, n, u, m, k, M o G.','sea r = 4.7kohm\nsea c = 100nF\nescribe r * c   # 470 µs'],
+['Elegir la unidad','«en» escribe el valor en la unidad que quieras.','escribe 3300mV en V\nescribe 0.02A en mA'],
+['Operaciones','«mod» es el residuo y «^» la potencia.','escribe 7 mod 3, 2 ^ 8\nescribe (12V - 2V) / 20mA\nescribe 5 == 5, 5 != 4'],
+['Listas','El primer lugar es el 1.','sea m = [5V, 12V, 28V]\nagrega(m, 36V)\nescribe m[1], largo(m), suma(m)\npara cada x en m { escribe x }'],
+['Fichas','Varios datos juntos, cada uno con su nombre.','sea p = {marca: "L298", v: 46V}\np.canales = 2\nescribe p.marca, p.v / 2'],
+['Textos','Se unen con «+».','escribe mayus("hall") + "!"\nescribe parte("a,b,c", ",")\nescribe contiene("L298N", "298")'],
+['Notas','Lo que sigue a # no se ejecuta.','# Esto es una nota\nescribe "ok"   # y esto']]],
+['Decidir y repetir',[
+['Decidir','Une condiciones con «y», «o» y «no».','sea v = 3.1V\nsi v < 3.2V {\n  escribe "Bajo"\n} sino si v > 3.4V {\n  escribe "Alto"\n} sino {\n  escribe "Bien"\n}'],
+['Medir contra un rango','Con límites o con tolerancia.','sea v = 5.1V\nescribe v dentro de 4.75V a 5.25V\nescribe v dentro de 5V ± 5%'],
+['Repetir','«sal» termina el ciclo y «sigue» pasa a la vuelta siguiente.','repite 3 { escribe "hola" }\npara i de 1 a 5 {\n  si i == 3 { sigue }\n  escribe i\n}\npara v de 0V a 12V por 3V {\n  escribe v\n}'],
+['Seguir aunque falle','«error» trae la explicación.','intenta {\n  escribe 5V / 0\n} sino {\n  escribe error\n}'],
+['Comprobar','Detiene el programa si algo no se cumple.','comprueba 2V + 3V == 5V\ncomprueba 1 < 2, "orden"\nescribe "Todo bien"']]],
+['Funciones',[
+['Crear una','Con «=» si es una sola cuenta, o con un bloque y «regresa».','funcion doble(x) = x * 2\nfuncion potencia(v, i) {\n  regresa v * i\n}\nescribe potencia(28V, doble(1A))'],
+['Trabajar con listas','La función puede ir sin nombre.','sea m = [3V, 9V, 5V]\nescribe filtra(m, funcion(x) = x > 4V)\nescribe transforma(m, funcion(x) = x / 2)\nescribe ordena(m), promedio(m)'],
+['Cuentas ya incluidas','Listas para usar.','escribe paralelo(1kohm, 1kohm)\nescribe raiz(16), abs(-3V), pi\nescribe redondea(3.14159, 2)\nescribe piso(2.7), techo(2.1)\nescribe min(3V, 5V), max([1, 8, 4])'],
+['Conversiones','«numero» entiende la unidad escrita.','escribe numero("4.7k")\nescribe tipo(5V), texto(5V) + "!"']]],
+['Taller',[
+['Mostrar','«alerta» lo resalta.','escribe "Voltaje:", 3.3V\nalerta "Apaga la main"'],
+['Preguntar','Pide una medida, un texto, o un sí o no.','sea v = pregunta("¿Cuánto da?", V)\nsea m = pregunta("¿Qué dice?", texto)\nsi confirma("¿Pita?") {\n  escribe "Corto", v, m\n}'],
+['Guardar para después','Se queda en este aparato aunque cierres la página.','guarda("riel", 5.02V)\nescribe recuerda("riel")'],
+['Hojas de datos','Solo dentro de HAZ AP: trae la ficha del catálogo.','sea h = hoja("L298")\nescribe h.nombre\npara cada d en h.datos {\n  escribe d + ":", h.datos[d]\n}'],
+['Pines de Arduino Uno','Aquí se simulan. En la tarjeta funcionan de verdad.','siempre {\n  si lee(A0) > 2.5V { prende(13) }\n  sino { apaga(13) }\n  espera(500ms)\n}'],
+['Más pines','«pulso» regula la potencia y «entrada» lee un botón.','pulso(9, 50%)\nescribe entrada(2)\nescribe tiempo()'],
+['Escuchar una señal','Vigila el pin y guarda lo que un multímetro no alcanza a ver.','escucha(A0, 1s)\nescribe minimo(A0), maximo(A0)\nescribe cambios(A0)']]]];
+const $=i=>document.getElementById(i),C=Cautin,cod=$('codigo'),sal=$('sale'),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let mio='',malo=0;
+const memo={lee(){try{return JSON.parse(localStorage.getItem('cautin'))}catch{return null}},pon(v){try{localStorage.setItem('cautin',JSON.stringify(v))}catch{}}};
+function tinta(s){let r='',u=0;for(const t of C.leer(s,true)){if(t.t==='fin'||t.t==='nl'||t.t==='op')continue;r+=esc(s.slice(u,t.a));const b=t.b;
+ const k=t.t==='id'?(C.FUNCIONES.includes(t.v)?'fn':''):t.t;r+=k?`<span class="${k}">${esc(s.slice(t.a,b))}</span>`:esc(s.slice(t.a,b));u=b}return r+esc(s.slice(u))}
+function pinta(){const s=cod.value;$('tinta').innerHTML=tinta(s)+'\n';$('nums').innerHTML=s.split('\n').map((_,i)=>i+1===malo?`<b>${i+1}</b>`:i+1).join('\n')+'\n\n';rueda()}
+let tr;function revisa(){clearTimeout(tr);tr=setTimeout(()=>{let t='';try{t=C.analiza(C.armar(cod.value)).slice(0,3).map(a=>`Línea ${a.l}: ${a.m}`).join('\n')}catch(e){if(!(e instanceof C.Falla))throw e;t=`Línea ${e.linea}: ${e.message}`}$('avisos').textContent=t;$('avisos').hidden=!t},500)}
+function rueda(){$('tinta').scrollTop=$('nums').scrollTop=cod.scrollTop;$('tinta').scrollLeft=cod.scrollLeft}
+C.memoria={lee(k){try{return localStorage.getItem('cautin:'+k)}catch{return null}},pon(k,v){try{localStorage.setItem('cautin:'+k,v);return true}catch{return false}}};
+const P=C.pantalla(sal,{estado(t){$('estado').textContent=t;$('para').disabled=!/^(Corr|Esp)/.test(t)}}),linea=P.linea;
+async function ejecuta(){malo=0;pinta();const r=await P.corre(cod.value);if(r&&r.falla){malo=r.falla.linea;pinta()}}
+function hazArduino(){const c=$('ino'),m=$('inoMsg');malo=0;try{c.textContent=C.arduino(C.armar(cod.value));c.hidden=false;$('inoCopia').hidden=false;m.textContent='Pégalo en el Arduino IDE, elige Arduino Uno y abre el monitor serie a 9600.'}
+ catch(e){if(!(e instanceof C.Falla))throw e;malo=e.linea;c.hidden=true;$('inoCopia').hidden=true;m.textContent=`Línea ${e.linea}: ${e.message}`}pinta();$('caja').hidden=false;$('caja').scrollIntoView({block:'nearest'})}
+function guarda(){memo.pon({c:cod.value,e:$('ej').value,m:mio})}
+$('ej').innerHTML=EJEMPLOS.map((e,i)=>`<option value="${i}">${esc(e.n)}</option>`).join('')+'<option value="mio">Mi programa</option>';
+$('ref').innerHTML=REF.map(([g,l])=>`<h2>${esc(g)}</h2><div class="ref">${l.map(r=>`<div><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p><pre>${tinta(r[2])}</pre></div>`).join('')}</div>`).join('');
+$('ej').onchange=()=>{const v=$('ej').value;cod.value=v==='mio'?(mio||'# Escribe aquí tu programa\nescribe "Hola"\n'):EJEMPLOS[v].c;malo=0;cod.scrollTop=0;pinta();guarda();revisa();ejecuta()};
+cod.oninput=()=>{$('ej').value='mio';mio=cod.value;malo=0;pinta();guarda();revisa()};
+cod.onscroll=rueda;
+cod.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();ejecuta()}};
+$('corre').onclick=()=>{ejecuta();if(innerWidth<=860)document.querySelector('.met').scrollIntoView({block:'nearest'})};$('para').onclick=P.para;$('aIno').onclick=hazArduino;
+const copia=(b,texto,plan)=>b.onclick=async()=>{let t='Copiado';try{await navigator.clipboard.writeText(texto())}catch{plan();t='Seleccionado'}b.textContent=t;setTimeout(()=>b.textContent='Copiar',1500)};
+copia($('copia'),()=>cod.value,()=>cod.select());copia($('inoCopia'),()=>$('ino').textContent,()=>getSelection().selectAllChildren($('ino')));
+const g=memo.lee();if(g&&typeof g.c==='string'){cod.value=g.c;$('ej').value=g.e;mio=g.m||'';if(!$('ej').value)$('ej').value='mio'}else cod.value=EJEMPLOS[0].c;
+pinta();if($('ej').value==='mio')linea('Presiona Ejecutar.','no');else ejecuta();
+}</script></body></html>

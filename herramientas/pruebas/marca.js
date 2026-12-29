@@ -1,0 +1,8 @@
+/* HAZ AP: la pantalla que explica la app, sus seis partes y la marca del taller junto a la nuestra */
+const {chromium}=require('playwright');const S=process.argv[2];let mal=0;const ok=(c,t)=>{console.log((c?'ok ':'MAL ')+t);if(!c)mal++};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844}}),U='http://localhost:8123/',er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(6000);
+const abre=async n=>{await p.goto(U+'?'+n);await p.waitForTimeout(500);await p.click('#btnMas');await p.locator('#masTal button',{hasText:'Qué es HAZ AP'}).click();await p.waitForSelector('.hzg')};
+try{for(const [i,[n,t]] of [['Haz Hojas',''],['Haz Diagnóstico','Bot'],['Haz Taller','Bitácora'],['Haz Inventario','cajón'],['Haz DMX','DMX'],['Haz Cuentas','VREF']].entries()){await abre(i);await p.locator('.hzg button',{hasText:n}).click();await p.waitForTimeout(200);const h=await p.evaluate(()=>document.querySelector('#detalle').hidden?'':document.querySelector('#hojaDetalle h2').textContent);ok(t?h.includes(t):h==='',n+' abre '+(h||'el catálogo'))}
+await abre('m');await p.screenshot({path:S+'/marca-0.png',fullPage:true});await p.getByText('Poner mi logo y taller').click();await p.fill('input[placeholder="Nombre de tu taller"]','Taller X');ok(/HAZ AP[\s\S]*Taller X/.test(await p.innerText('.hzj')),'las dos marcas juntas');
+const l=await p.evaluate(()=>{const r=document.querySelector('#btnLogo svg').getBoundingClientRect();return r.width>25&&r.height>40});ok(l,'logo del encabezado completo');ok(await p.evaluate(()=>!document.documentElement.innerHTML.includes('DATASHEET AP')),'sin el nombre viejo');ok(!er.length,'sin errores '+er)}catch(e){ok(false,e.message.slice(0,200))}
+await b.close();process.exit(mal?1:0)})()
