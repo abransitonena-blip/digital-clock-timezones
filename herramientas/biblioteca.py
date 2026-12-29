@@ -322,13 +322,18 @@ def paquete():
     """Catálogo e índice para el Artifact, y los archivos que necesita."""
     c, *_ = lee(); env = json.load(open(ENVIADO)) if os.path.exists(ENVIADO) else {}
     fotos = [{}]  # la foto original de las que tienen portada con fondo blanco: se pide al abrir la ficha
-    minis = [{}]  # fotos de portada aparte, en el orden de la lista: el catálogo abre sin esperarlas
-    orden = lambda e: (e.get("categoria") == "Equipo", [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", e["parte"].lower())])
+    minis = [{}]  # fotos de portada aparte, en el orden de la lista: cada parte se pide cuando alguien usa una de sus fotos
+    feq = [{}]; fq = json.loads(open(ruta("fotos-equipos.js"), encoding="utf8").read().split("=", 1)[1].strip().rstrip(";")) if os.path.isfile(ruta("fotos-equipos.js")) else {}  # las de equipos, igual, de 36 en 36
+    orden = lambda e: (e.get("categoria") == "Equipo", (e.get("tipoEquipo") != "Cabeza móvil", e.get("tipoEquipo") or "") if e.get("categoria") == "Equipo" else (False, ""), [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", e["parte"].lower())])
     for e in sorted(c, key=orden):
         if e.get("traduccion") and e.get("archivo") != e["traduccion"]: e["archivo"] = None  # el original queda en el repositorio
         if e.get("limpia") and e.get("foto"):
             if len(fotos[-1]) >= 24: fotos.append({})
             fotos[-1][e["id"]] = "data:image/jpeg;base64," + base64.b64encode(open(ruta(e["foto"]), "rb").read()).decode(); e["foto"] = None; e["mf"] = len(fotos)
+        if e.get("auto") and e["id"] in fq:
+            if len(feq[-1]) >= 36: feq.append({})
+            feq[-1][e["id"]] = fq[e["id"]]; e["feq"] = len(feq)
+        elif e.get("auto"): e["feq"] = 0  # equipo sin foto: no se pide nada
         p = e.get("imagen")
         if p and e.get("credito") and p not in env:
             if len(minis[-1]) >= MINIS[min(len(minis), len(MINIS)) - 1]: minis.append({})
@@ -339,14 +344,13 @@ def paquete():
     html = re.sub(r'<script src="catalog\.js[^"]*"></script>\s*', "", head + b).strip() + "\n"
     usa = {p for p in re.findall(r"(?<![\w/])(?:pdf_es|pdf|img|ficha)/[\w.\-]+\.\w+", txt + html) if os.path.isfile(ruta(p))}
     cautin(); usa.add("cautin.js")
-    if os.path.isfile(ruta("fotos-equipos.js")): usa.add("fotos-equipos.js")
     if os.path.isfile(ruta("librerias.json")): usa |= {"librerias.json", *(o["man"] for o in json.load(open(ruta("librerias.json"), encoding="utf8"))["l"] if o.get("man") and os.path.isfile(ruta(o["man"])))}  # canales y manuales de SteelPro
     nb = {p: v for p, v in lee_nube().items() if p in usa and v["sha"] == sha(ruta(p))}  # si el PDF cambió, vuelve a la página hasta subirlo otra vez
     if nb:
         html = html.replace("window.CATALOGO = window.CATALOGO || [];", "window.CATALOGO = window.CATALOGO || []; window.NUBE = " + json.dumps({p: v["id"] for p, v in nb.items()}, separators=(",", ":")) + ";", 1)
         if "window.NUBE = {" not in html: sys.exit("no encontré dónde poner window.NUBE en index.html")
         usa -= {p for p, v in nb.items() if v.get("solo")}
-    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"{k}-{n}.json": json.dumps(m) for k, g in (("minis", minis), ("fotos", fotos)) for n, m in enumerate(g, 1) if m}
+    return txt, html, {p: sha(ruta(p)) for p in sorted(usa)}, env, {f"{k}-{n}.json": json.dumps(m) for k, g in (("minis", minis), ("fotos", fotos), ("equipos", feq)) for n, m in enumerate(g, 1) if m}
 
 def armar(sal):
     import pymupdf
