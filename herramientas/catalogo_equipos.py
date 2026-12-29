@@ -41,6 +41,7 @@ PREMIATA = [  # modelo, tipo, nombre, página, datos tal como los publica
 MANO = [  # modelos del taller que hoy no están en los sitios oficiales
   ("FORZA-8R", "Premiata", "Cabeza móvil", "Cabeza robótica beam", "Premiata nombra este modelo en su sitio, pero ya no publica sus datos."),
   ("MACCHIA-2R", "Premiata", "Cabeza móvil", "Cabeza robótica beam", "Este modelo ya no aparece en el sitio de Premiata. La tarjeta principal sí está en la biblioteca: busca «Macchia» en Tarjetas."),
+  ("2R SM-H", "Steelpro", "Cabeza móvil", "Cabeza robótica beam con prisma y arcoíris", "Steelpro ya no lo publica. Su caja dice «Prism & Rainbow». El modelo actual parecido es 2R-SM-GOLD; no se sabe si comparten piezas."),
   ("7R-TOUR", "Steelpro", "Cabeza móvil", "Cabeza robótica beam", "Steelpro ya no lo publica. El modelo actual parecido es 7RH-TOUR; no se sabe si comparten piezas."),
   ("7R STUDIO", "", "Cabeza móvil", "Cabeza robótica", "No aparece en los sitios oficiales de Steelpro ni de Premiata."),
   ("8R 2P", "", "Cabeza móvil", "Cabeza robótica", "No aparece en los sitios oficiales de Steelpro ni de Premiata."),
