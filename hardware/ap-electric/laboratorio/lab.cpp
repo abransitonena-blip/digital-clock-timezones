@@ -1,6 +1,6 @@
 // AP Laboratorio: PLC Cerebro + hasta dos PLC Fuerza (o Fuerza + AP Sense 8 + AP Relé 16) con el MISMO programa de las placas (firmware/APRack/*.h) y un modelo simple de lo de afuera:
-// fuente, cable, cargas, calor, tarjetas de sensor y ocho procesos. Corre en el navegador (construir.sh) y en la PC (con -DPC hace las mismas pruebas).
-// Lo que es real: AP LINK, AP LÓGICA, fusible electrónico, alarmas, tendencias y pantalla. Lo que es modelo: todo lo eléctrico y los procesos. Nada de esto es una medición.
+// fuente, cable, cargas, calor, tarjetas de sensor y diez procesos. Corre en el navegador (construir.sh) y en la PC (con -DPC hace las mismas pruebas).
+// Lo que es real: AP LINK, AP LÓGICA, lazo PID, maestro Modbus, fusible electrónico, alarmas, tendencias y pantalla. Lo que es modelo: todo lo eléctrico y los procesos. Nada de esto es una medición.
 #include <cstdio>
 #include <string>
 #include <cmath>
@@ -8,13 +8,14 @@
 #include "../firmware/pruebas/sim_sense.h"
 #include "../firmware/APRack/ap_rack.h"
 #include "../firmware/APRack/pantalla.h"
+#include "../firmware/APRack/campo.h"
 
 enum { RES, MOTOR };
 struct Carga { const char* n; float a; int tipo; };
 struct Escena {
   const char *nombre, *param, *falla; int chFalla; uint16_t entradas; float p0; int modoAna;
   const char* ent[12]; Carga q[16]; const char* pt; const char* fu; const char* prog;
-  uint8_t tar[3] = {}; const char* rel[16] = {}; const char* ficha[3] = {};      // con tarjetas: la cadena lleva Fuerza, AP Sense 8 (A13 a A20) y AP Relé 16 (Q17 a Q32)
+  uint8_t tar[3] = {}; const char* rel[16] = {}; const char* ficha[3] = {}; const char* campo[6] = {};      // con tarjetas: la cadena lleva Fuerza, AP Sense 8 (A13 a A20) y AP Relé 16 (Q17 a Q32)
 };
 static const Escena ESC[] = {
  {"Cisterna y bomba", "Consumo de agua", "Bomba atascada", 0, 0b101, 30, 1,
@@ -54,8 +55,31 @@ static const Escena ESC[] = {
   {"Paro (suelto = 1)", "Marcha", "Puerta abierta"}, {{"Ventilador", 3, MOTOR}, {"Aviso", .3f, RES}},
   "1 Horno|°C|0|200|0|140|13", "1 5000",
   "// A13 = temperatura: 0 a 10 es 0 a 200 °C\n// Resistencia 1: mantiene 118 a 122 °C\nLD A13 < 5.9\nOR M1\nAND A13 < 6.1\nAND I1\nAND I2\nANDN I3\nANDN S5\nOUT M1\nOUT Q17\n// Resistencia 2: ayuda hasta 110 °C\nLD A13 < 5.0\nOR M2\nAND A13 < 5.5\nAND M1\nOUT M2\nOUT Q18\n// El ventilador enfría hasta 60 °C\nLD M1\nOR A13 > 3.0\nOR S5\nOUT Q9\n// Contactor cerrado sin corriente 5 s: avisa\nLD M1\nAND A14 < 1\nTON T1 5000\nLD T1\nOR S5\nOUT Q10",
-  {sense::TEMP, sense::CORRIENTE}, {"Contactor resistencia 1", "Contactor resistencia 2"}, {"1 ALCANCE 0 200", "2 ALCANCE 0 30 A"}}};
+  {sense::TEMP, sense::CORRIENTE}, {"Contactor resistencia 1", "Contactor resistencia 2"}, {"1 ALCANCE 0 200", "2 ALCANCE 0 30 A"}},
+ {"Horno con PID", "Carga de material", "Relé sólido pegado abierto", 0, 0b011, 40, 0,
+  {"Paro (suelto = 1)", "Marcha", "Puerta abierta"}, {{"Relé sólido", .1f, RES}, {"Ventilador", 3, MOTOR}, {"Aviso", .3f, RES}},
+  "1 Horno|°C|0|200|0|140|13", "2 5000",
+  "// Lazo 1: 120 °C (orden PID). El programa da el permiso\n// y conserva los paros; el lazo solo calcula\nLD I1\nAND I2\nANDN I3\nAND A13 < 7       // corte a 140 °C\nANDN S5\nOUT M1\n// S31 = salida del lazo repartida en ciclos de 10 s\nLD S31\nAND M1\nOUT Q9\n// El ventilador enfría hasta 60 °C\nLD M1\nOR A13 > 3.0\nOR S5\nOUT Q10\n// Lazo al tope 3 min: el calor no alcanza\nLD A221 > 99\nTON T1 180000\nLD T1\nOR S5\nOUT Q11",
+  {sense::TEMP}, {}, {"1 ALCANCE 0 200"}, {"PID 1 120|3.2|270|0|10|M1"}},
+ {"Presión constante", "Consumo de agua", "Variador sin comunicación", -1, 0b101, 40, 1,
+  {"Paro (suelto = 1)", "Rearmar", "Agua en cisterna"}, {{"Alarma", .3f, RES}},
+  "1 Presión|bar|0|10|2|5", "1 1000",
+  "// Variador por Modbus: M5 marcha, P1 velocidad\n// A201 = frecuencia real en Hz\nLD I1\nAND I3           // hay agua\nANDN M6\nOUT M5\n// Presión baja 10 s con el variador al tope: bloqueo\nLD A221 > 98\nAND A1 < 7.2     // menos de 2 bar\nTON T1 10000\nLD T1\nSET M6\nLD I2\nRST M6\n// Alarma: bloqueo, variador mudo o sin medida\nLD M6\nOR S8\nOR S5\nOUT Q9",
+  {}, {}, {}, {"PID 1 3|0.8|1.5|0|1|M5|20|100", "MB 1 1|3|110|U16|0.00366211|0|0.5", "MB 2 1|6|99|M5|1150|1151|1", "MB 3 1|6|100|P1|0|16384|1"}}};
 constexpr int N_ESC = sizeof ESC / sizeof *ESC;
+
+// Variador simulado en el RS-485. Usa los cuatro registros del SINAMICS V20 (40100 marcha, 40101 velocidad, 40110 estado, 40111 velocidad real): sirve para probar la conversación, no es ese equipo
+struct Variador : maestro::Hilo {
+  uint16_t stw = 1150, hsw = 0; float hz = 0; bool mudo = false; std::vector<uint8_t> cola; uint32_t ahora = 0, sale = 0, oido = 0;
+  void enviar(const uint8_t* d, uint8_t n) override {
+    cola.clear(); if (mudo || n != 8 || d[0] != 1) return; int reg = d[2] << 8 | d[3], v = d[4] << 8 | d[5]; oido = ahora;
+    if (d[1] == 6 && (reg == 99 || reg == 100)) { (reg == 99 ? stw : hsw) = (uint16_t)v; cola.assign(d, d + 6); }
+    else if (d[1] == 3 && v == 1 && reg >= 99 && reg <= 110) { uint16_t x = reg == 99 ? stw : reg == 100 ? hsw : reg == 110 ? (uint16_t)(hz / 60 * 16384) : 0; cola = {1, 3, 2, (uint8_t)(x >> 8), (uint8_t)x}; }
+    else cola = {1, (uint8_t)(d[1] | 0x80), 2};
+    uint16_t c = mbCrc(cola.data(), (uint16_t)cola.size()); cola.push_back(c & 255); cola.push_back(c >> 8); sale = ahora + 20;
+  }
+  void paso(float dt) { if (ahora - oido > 2000) stw = 1150; float m = stw == 1151 ? hsw / 16384.0f * 60 : 0, d = 12 * dt; hz += fminf(d, fmaxf(-d, m - hz)); }      // rampa de 5 s y paro a los 2 s sin que le hablen
+};
 
 struct Fza {                                   // lo que lleva dentro cada PLC Fuerza además de AP LINK
   fuerza::Fusible fus; uint16_t mA[8] = {}; uint8_t tope = 0, aplicadas = 0, permit = 0; float tCu = 30, v = 24, amp = 0; uint32_t desde[8] = {}, nace = 0, tFus = 0; bool viva = false;
@@ -63,7 +87,7 @@ struct Fza {                                   // lo que lleva dentro cada PLC F
 };
 
 struct Lab {
-  Sim s; std::unique_ptr<aprack::PlcRack> plc; std::unique_ptr<proceso::Proceso> pr; pantalla::Vista vista; Fza f[2];
+  Sim s; std::unique_ptr<aprack::PlcRack> plc; std::unique_ptr<proceso::Proceso> pr; std::unique_ptr<campo::Campo> cam; Variador var; std::vector<std::string> ords; pantalla::Vista vista; Fza f[2];
   int esc = 0, nF = 1; uint32_t nace0 = 0; std::string prog, pts[4]; bool correr = true; uint16_t segura = 0, botones = 0, sensores = 0; bool ultimoOk = true;
   bool red = true, dosF, roto = false, falla = false, tapado = false, ceroViva = false; float imax = 20, vFuente = 24, iFuente = 0, amb = 35, param = 30, metros = 3, mOhm = 3.28f; float x[4] = {}; uint32_t tSeg = 0, horaBase = 36000;
   bool energiaMod[4] = {true, true, true, true}, viva3[4] = {};                              // [2] y [3]: AP Sense 8 y AP Relé 16
@@ -76,7 +100,7 @@ struct Lab {
     prog = E.prog; correr = true; botones = E.entradas; sensores = 0; param = E.p0; roto = falla = tapado = false; red = true; vFuente = 24;
     for (auto& p : pts) p.clear(); if (*E.pt) pts[E.pt[0] - '1'] = E.pt;
     for (auto& a : f) a = Fza(); int k = atoi(E.fu); f[0].lim[k - 1] = (uint16_t)atoi(E.fu + 2);
-    static const float X0[N_ESC] = {25, 12, 0, 38, 10, 0, 0, 60, 25}; x[0] = X0[e]; x[1] = e == 7 ? 70 : 0; x[2] = x[3] = 0; for (bool&& c : s.cable) c = true; for (auto& a : f) a.tCu = amb;
+    static const float X0[N_ESC] = {25, 12, 0, 38, 10, 0, 0, 60, 25, 25, 0}; x[0] = X0[e]; x[1] = e == 7 ? 70 : 0; x[2] = e == 9 ? 25 : 0; x[3] = 0; var = Variador(); ords.clear(); for (auto o : E.campo) if (o) ords.push_back(o); for (bool&& c : s.cable) c = true; for (auto& a : f) a.tCu = amb;
     if (ext) { medirSensores(); sense::Modulo m(bus); for (int i = 0; i < 4000; i++) { bus.ms++; m.paso(bus.ms); } for (auto o : E.ficha) if (o) m.orden(o);
       if (e == 6) { auto mide = [&]() { medirSensores(); for (int i = 0; i < 2000; i++) { bus.ms++; m.paso(bus.ms); } }; mide(); m.orden("1 CERO"); x[0] = 20; mide(); m.orden("1 PATRON 20"); x[0] = 0; medirSensores(); } }     // cero y peso patrón de 20 kg. Deja calibradas las tarjetas, como saldrían de fábrica
     for (bool& b : energiaMod) b = true; vista = pantalla::Vista(); s.pPerder = s.pDanar = 0;
@@ -88,10 +112,11 @@ struct Lab {
     auto ohm = [](float t) { return 100 * (1 + 3.9083e-3f * t - 5.775e-7f * t * t); };
     Tarjeta* c = bus.c; float k = param / 100;
     if (esc == 6) c[0].cruda = roto ? 8388607 : (int32_t)(42000 + x[0] * 13000);                                          // celda de 100 kg: 13000 cuentas por kg
+    if (esc == 9) c[0].cruda = roto ? 8000000 : crudoOhm(ohm(x[2]));
     if (esc == 7) { for (int i = 0; i < 4; i++) c[0].volt[i] = x[1] > 25 * i + 2 ? 0.7f : 4.5f; bool b = (cerrado(0) || cerrado(1)); c[2].ca = b ? (falla ? 5.5f : 9.0f) / 30 : 0; (void)k; }
     if (esc == 8) { c[0].cruda = roto ? 8000000 : crudoOhm(ohm(x[0])); c[1].ca = (cerrado(0) * (falla ? 0 : 10) + cerrado(1) * 10) / 30.0f; }
   }
-  void apagar(int i) { s.energia(i, false); if (i == 0) { plc.reset(); pr.reset(); ceroViva = false; } else if (i == 1 || fz2(i)) { f[i - 1].viva = false; f[i - 1].aplicadas = 0; } viva3[i] = false; if (i == 2) sen.reset(); if (i == 3) reles = 0; }
+  void apagar(int i) { s.energia(i, false); if (i == 0) { cam.reset(); plc.reset(); pr.reset(); ceroViva = false; } else if (i == 1 || fz2(i)) { f[i - 1].viva = false; f[i - 1].aplicadas = 0; } viva3[i] = false; if (i == 2) sen.reset(); if (i == 3) reles = 0; }
   void encender(int i) {
     viva3[i] = true;
     if (ext && i == 2) { s.energia(2, true, true, Caps{11, 0, 8, VERSION, 8}); sen.reset(new sense::Modulo(bus)); uint8_t m = 0; for (int k = 0; k < 3; k++) if (ESC[esc].tar[k]) m |= 1 << k; sen->recordar(m); return; }
@@ -99,6 +124,7 @@ struct Lab {
     if (i == 0) {
       s.energia(0, true, true, Caps{9, 8, 12, VERSION, 4}); plc.reset(new aprack::PlcRack(s.n[0]->e.get())); pr.reset(new proceso::Proceso()); nace0 = s.ahora; tSeg = s.ahora;
       for (auto& p : pts) if (!p.empty()) pr->configurar(p.c_str());
+      cam.reset(new campo::Campo(plc.get(), pr.get())); cam->mb.h = &var; cam->esMaestro = true; for (auto& o : ords) cam->orden(o.c_str());
       if (plc->cargar(prog.c_str()) && correr) plc->modo(true); s.n[0]->e->maskSegura(segura); ceroViva = true;
     } else {
       s.energia(i, true, true, Caps{8, 8, 8, VERSION, 8}); Fza& a = f[i - 1]; a.fus = fuerza::Fusible(); for (int k = 0; k < 8; k++) a.fus.ponerLimite(k + 1, a.lim[k]);
@@ -143,13 +169,17 @@ struct Lab {
       case 7: { bool b = (cerrado(0) || cerrado(1)) && !falla && x[1] > 1; pul += b ? dt * 45 * 450 / 60.0 : 0; bus.ms += 0;                   // 45 L/min, 450 pulsos por litro
         x[0] += dt * ((b ? 0.9f : 0) - 0.7f * k * (x[0] > 0)); x[1] += dt * ((con(0) ? 0.8f : 0) - (b ? 0.5f : 0)); if (x[1] < 0) x[1] = 0; if (x[1] > 100) x[1] = 100; } break;
       case 8: { float w = (cerrado(0) && !falla) + cerrado(1); x[0] += dt * (w * (1.6f - 0.9f * k) - (x[0] - amb) / ((botones & 4) ? 60 : gira(0) ? 260 : 420)); } break;
+      // horno: la resistencia tarda 25 s en soltar el calor y el sensor 15 s en sentirlo; de ahí sale el retraso que el lazo tiene que manejar
+      case 9: { x[1] += ((con(0) && !falla ? 1.0f : 0.0f) - x[1]) * dt / 25; x[0] += dt * (x[1] * (1.6f - 0.9f * k) - (x[0] - amb) / ((botones & 4) ? 60 : con(1) ? 260 : 420)); x[2] += (x[0] - x[2]) * dt / 15; } break;
+      // bomba de 6 bar a caudal cero y 60 L/min a 3 bar; leyes de afinidad: la presión va con el cuadrado de la velocidad. Red de 1 L por bar; consumo como una válvula (raíz de la presión)
+      case 10: { var.paso(dt); var.mudo = falla; float n = var.hz / 60, qb = (botones & 4) ? sqrtf(fmaxf(0, (6 * n * n - x[0]) * 1200)) : 0, qc = 65 * k * sqrtf(fmaxf(0, x[0]) / 3); x[0] += (qb - qc) / 60 * dt; if (x[0] < 0) x[0] = 0; x[1] = var.hz; x[2] = qc; } break;
       case 4: x[0] += dt * (1.2f * k - 0.5f * gira(0) - 0.5f * gira(1)); if (x[0] > 60) x[0] = 60; break;
     }
-    if (x[0] < (esc == 1 ? -10 : 0)) x[0] = esc == 1 ? -10 : 0; if (esc != 1 && x[0] > (esc == 8 ? 300 : 100)) x[0] = esc == 8 ? 300 : 100;
+    if (x[0] < (esc == 1 ? -10 : 0)) x[0] = esc == 1 ? -10 : 0; if (esc != 1 && x[0] > (esc == 8 || esc == 9 ? 300 : 100)) x[0] = esc == 8 || esc == 9 ? 300 : 100;
     if (ext) medirSensores();
   }
   uint16_t analogica() const {
-    if (roto || esc == 5 || esc == 6 || esc == 8) return 0; float p = esc == 1 ? (x[0] + 10) / 50 : esc == 4 ? x[0] / 60 : x[0] / 100; p = fminf(1, fmaxf(0, p));
+    if (roto || esc == 5 || esc == 6 || esc == 8 || esc == 9) return 0; float p = esc == 10 ? x[0] / 10 : esc == 1 ? (x[0] + 10) / 50 : esc == 4 ? x[0] / 60 : x[0] / 100; p = fminf(1, fmaxf(0, p));
     return (uint16_t)(ESC[esc].modoAna ? 4000 + 16000 * p : 10000 * p);
   }
   uint16_t entradas() const { return (uint16_t)((botones | sensores) & 0xFFF); }
@@ -161,8 +191,9 @@ struct Lab {
     for (size_t k = 0; k < m; k++) { Trafico q = s.cola.front(); s.cola.pop_front(); for (int j = 0; j < 4; j++) if (j != q.de && s.n[j]->e && s.mismoTramo(q.de, j)) for (uint8_t b : q.b) s.n[j]->e->recibir(b); }
     if (ceroViva) {
       Enlace& e = *s.n[0]->e; uint16_t v = (uint16_t)(vFuente * 1000), an[8] = {analogica()}; e.ponerLocales(entradas(), v < 9500 ? 2 : v > 31000 ? 4 : 0, v); e.ponerAnalogicas(an, 4, (uint8_t)ESC[esc].modoAna); e.tick();
+      var.ahora = t; if (!var.cola.empty() && t >= var.sale) { for (uint8_t b : var.cola) cam->mb.recibir(b); var.cola.clear(); } cam->paso(t);
       plc->paso(t); if (s.n[0]->e->salidas() != e.salAplicadas()) e.aplicadas(e.salidas());
-      if (t - tSeg >= 1000) { tSeg += 1000; if (e.rol() == Rol::CABEZA) pr->segundo(e, horaBase + t / 1000); }
+      if (t - tSeg >= 1000) { tSeg += 1000; if (e.rol() == Rol::CABEZA) { pr->segundo(e, horaBase + t / 1000); cam->segundo(horaBase + t / 1000); } }
     }
     if (ext && viva3[2]) {                                                                   // AP Sense 8: sense.h real contra tarjetas simuladas
       Enlace& e = *s.n[2]->e; bus.ms = t; bus.c[0].puesta = ESC[esc].tar[0] && !(quitada & 1); sen->contar(1, (uint32_t)pul); sen->paso(t);
@@ -186,6 +217,7 @@ struct Lab {
     if (!strncmp(o, "S ", 2)) { long m = strtol(o + 2, nullptr, 0); if (m < 0 || m > 255) return false; segura = (uint16_t)m; if (ceroViva) s.n[0]->e->maskSegura(segura); return true; }
     if (!ceroViva) return false;
     if (!strncmp(o, "PT ", 3)) { int k = atoi(o + 3); if (!pr->configurar(o + 3)) return false; pts[k - 1] = o + 3; return true; }
+    if (!strncmp(o, "PID ", 4) || !strncmp(o, "MB ", 3)) { if (!cam->orden(o)) return false; if (!strstr(o, "AUTO")) ords.push_back(o); return true; }
     if (!strcmp(o, "AL")) { pr->reconocer(); return true; }
     bool ok = aprack::orden(*s.n[0]->e, o, &segura, plc.get());
     if (ok && !strncmp(o, "PLC ", 4)) { correr = plc->run; prog = plc->texto; }
@@ -235,6 +267,16 @@ static const Prueba PR[] = {
  {"Enciende sin la tarjeta: no llena a ciegas", P() { Lab l(6); l.quitada = 1; l.ms(30000); snprintf(o, n, "En 30 s: %.1f kg, tornillo %s", l.x[0], l.con(0) ? "encendido" : "apagado"); return l.x[0] < 0.1f && !l.con(0); }},
  {"Cable cortado antes de los relés: se abren", P() { Lab l(8); l.ms(9000); bool a = l.reles & 1; l.s.cable[2] = false; uint32_t t = 0; while (t < 5000 && l.reles) { l.paso(); t++; } l.ms(2000); snprintf(o, n, "Relés abiertos en %.2f s", t / 1000.0); return a && t <= 1100 && !l.reles && alarma(l, proceso::SIN_ENLACE); }},
  {"Bomba sin caudal: se bloquea y avisa", P() { Lab l(7); l.param = 80; l.x[0] = 35; l.ms(15000); bool a = l.reles != 0; l.falla = true; uint32_t t = 0; while (t < 30000 && l.reles) { l.ms(10); t += 10; } l.ms(20000); snprintf(o, n, "Paró en %.1f s y sigue parada", t / 1000.0); return a && t < 10000 && !l.reles && l.con(1); }},
+ {"Horno: PID contra todo o nada", P() {
+   float an[2], er[2]; int ci[2]; for (int m = 0; m < 2; m++) { Lab l(9); l.ms(6000); if (!m && !l.orden("PLC TXT LD A13 < 5.9|OR M1|AND A13 < 6.1|AND I1|AND I2|ANDN I3|OUT M1|OUT Q9|LD S3|OUT Q10")) return false;
+     l.ms(1500000); float a = 999, b = 0, s = 0; ci[m] = 0; bool p = l.con(0); for (int i = 0; i < 18000; i++) { l.ms(100); a = fminf(a, l.x[0]); b = fmaxf(b, l.x[0]); s += fabsf(l.x[0] - 120); if (l.con(0) && !p) ci[m]++; p = l.con(0); } an[m] = b - a; er[m] = s / 18000; }
+   snprintf(o, n, "Todo o nada: varía %.1f °C. PID: %.1f °C, con %d y %d encendidos en 30 min", an[0], an[1], ci[0], ci[1]); return an[1] < an[0] / 3 && er[1] < 1.5f; }},
+ {"El horno se autoajusta solo", P() { Lab l(9); l.ms(6000); l.orden("PID 1 120|1|900|0|10|M1"); l.ms(1200000); bool a = l.orden("PID 1 AUTO 25"); uint32_t t = 0; while (t < 7200 && l.cam->l[0].c.aj == regula::EN_CURSO) { l.ms(1000); t++; } auto& c = l.cam->l[0].c; float b = 0; for (int i = 0; i < 2400; i++) { l.ms(1000); if (i > 1500) b = fmaxf(b, fabsf(l.x[0] - 120)); }
+   snprintf(o, n, "En %.0f min: Kc %.1f, Ti %.0f s; después se aparta %.1f °C como máximo", t / 60.0, c.kc, c.ti, b); return a && c.aj == regula::LISTO && b < 3; }},
+ {"Presión constante al cambiar el consumo", P() { Lab l(10); l.ms(40000); float v0 = l.var.hz, peor = 0, fin = 0, v1 = 0; for (float p : {80.0f, 15.0f, 40.0f}) { l.param = p; for (int i = 0; i < 300; i++) { l.ms(100); peor = fmaxf(peor, fabsf(l.x[0] - 3)); if (i > 200) fin = fmaxf(fin, fabsf(l.x[0] - 3)); } if (p == 80) v1 = l.var.hz; }
+   snprintf(o, n, "3 bar: se mueve %.2f bar en el cambio y vuelve a %.2f; de %.0f a %.0f Hz", peor, fin, v0, v1); return peor < 1.5f && fin < 0.1f && v1 > v0 + 5; }},
+ {"El variador deja de contestar: avisa y para", P() { Lab l(10); l.ms(40000); bool a = l.var.hz > 20; l.falla = true; uint32_t t = 0; while (t < 20000 && !l.con(0)) { l.ms(10); t += 10; } l.ms(6000); bool b = l.var.hz < 0.1f && alarma(l, proceso::EQUIPO_MODBUS); l.falla = false; l.ms(30000); snprintf(o, n, "Avisa en %.1f s; el variador para por su propia vigilancia; al volver: %.1f bar", t / 1000.0, l.x[0]); return a && b && fabsf(l.x[0] - 3) < 0.2f; }},
+ {"Se acaba el agua o se rompe el sensor: para", P() { Lab l(10); l.ms(40000); l.roto = true; l.ms(8000); bool a = l.var.hz < 0.1f && alarma(l, proceso::CABLE_ROTO); l.roto = false; l.ms(30000); bool b = fabsf(l.x[0] - 3) < 0.2f; l.botones &= ~4; l.ms(8000); bool c = l.var.hz < 0.1f; snprintf(o, n, "Sensor roto: %s; sin agua: %s", a ? "para y avisa" : "NO para", c ? "para" : "NO para"); return a && b && c; }},
  {"Un programa mal escrito no entra", P() { Lab l(0); l.ms(6000); bool a = l.orden("PLC TXT LD I1|OUT I2"), b = l.orden("PLC TXT OUT Q9"); snprintf(o, n, "Rechazados los dos; el anterior sigue en %s", l.plc->run ? "RUN" : "STOP"); return !a && !b && l.plc->run && l.plc->prog.n > 5; }},
 };
 constexpr int N_PR = sizeof PR / sizeof *PR;
@@ -242,7 +284,7 @@ constexpr int N_PR = sizeof PR / sizeof *PR;
 #ifdef PC
 int main() { int mal = 0; for (auto& p : PR) { char o[160] = ""; bool ok = p.f(o, sizeof o); mal += !ok; printf("  %s  %s: %s\n", ok ? "bien " : "FALLA", p.n, o); } 
   for (int e = 0; e < N_ESC; e++) { Lab l(e, true); l.ms(9000); std::string j = l.json(); const char* tot = l.ext ? "\"total\":4" : "\"total\":3"; static uint8_t px[320 * 240 * 4]; l.pintar(px); if (j.find(tot) == std::string::npos) { mal++; printf("  FALLA proceso %d\n", e); } }
-  printf(mal ? "Laboratorio: %d fallas\n" : "Laboratorio: todo bien (21 pruebas del equipo simulado)\n", mal); return mal != 0; }
+  printf(mal ? "Laboratorio: %d fallas\n" : "Laboratorio: todo bien (%d pruebas del equipo simulado)\n", mal ? mal : N_PR); return mal != 0; }
 #else
 #include <emscripten.h>
 static Lab L; static uint8_t PX[320 * 240 * 4]; static char T[4096];

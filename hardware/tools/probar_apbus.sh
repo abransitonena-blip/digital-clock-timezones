@@ -25,6 +25,10 @@ g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_cerebro prueba_cerebro.cpp  
 /tmp/prueba_cerebro
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_sense prueba_sense.cpp      # AP Sense 8 y sus tarjetas, AP Relé 16 y la cadena combinada
 /tmp/prueba_sense
+g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_regula prueba_regula.cpp      # lazo PID, anti-saturación y autoajuste contra plantas conocidas
+/tmp/prueba_regula
+g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_campo prueba_campo.cpp        # maestro Modbus RTU y lazos con el programa del PLC
+/tmp/prueba_campo
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_modbus_tcp prueba_modbus_tcp.cpp
 /tmp/prueba_modbus_tcp
 g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/prueba_ejemplos_plc prueba_ejemplos_plc.cpp
@@ -47,5 +51,6 @@ python3 probar_json.py
 cmp ../APLink/ap_link.h ../APRack/ap_link.h && echo "ap_link.h: la copia de AP Rack es la misma"
 cmp ../APControl/logica.h ../APRack/logica.h && echo "logica.h: la copia de AP Rack es la misma"
 cmp ../APControl/logica.h ../../../ap1-prog/firmware/LetreroLabAP1/logica.h && echo "logica.h: la copia de AP Control es la misma"
-# AP Laboratorio: 15 pruebas del equipo simulado con el programa real
+cmp ../APRack/modbus.h ../../../ap1-prog/firmware/LetreroLabAP1/modbus.h && echo "modbus.h: la copia de AP Rack es la misma"
+# AP Laboratorio: 26 pruebas del equipo simulado con el programa real
 g++ -std=c++17 -O2 -DPC -o /tmp/prueba_lab ../../laboratorio/lab.cpp && /tmp/prueba_lab

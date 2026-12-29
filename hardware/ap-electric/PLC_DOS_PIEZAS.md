@@ -63,6 +63,25 @@ Las imágenes de `web/img/pantallas/` las dibujó el programa real en la computa
 
 Órdenes nuevas (USB o red): `PT k nombre|unidad|en 0 %|en 100 %|bajo|alto[|canal]` define una medida, `FU canal mA` pone el límite de una salida del Fuerza (500 a 9000), `AL` reconoce alarmas y `HUSO minutos` ajusta la hora.
 
+### Lazos y equipos por Modbus
+
+| Orden | Qué hace |
+|---|---|
+| `PID k consigna\|Kc\|Ti s\|Td s\|ciclo s\|permiso[\|mín\|máx]` | Regula la medida `k` (1 a 4). El permiso es una marca del programa, por ejemplo `M1`: sin ella, la salida es 0 |
+| `PID k AUTO [mitad]` | Se autoajusta: mueve la salida arriba y abajo y mide el proceso |
+| `PID k -` | Quita el lazo |
+| `MBM baudios 8N1\|8E1\|8O1\|8N2` | El RS-485 pasa a maestro; `MBM 0` lo regresa a esclavo. Reinicia el equipo |
+| `MB k esclavo\|3 o 4\|registro\|tipo\|escala\|suma\|cada s` | Lee un registro |
+| `MB k esclavo\|6\|registro\|origen\|en 0\|en 100\|cada s` | Escribe un registro desde una marca (`M5`), un lazo (`P1`) o un valor (`R1`) |
+
+El número de registro empieza en 0: el 40100 de un manual es el 99.
+
+En el programa: `S31` a `S34` es la salida del lazo repartida en su ciclo, `S41` a `S44` dice si el lazo tiene medida, `A221` a `A224` es la salida en %, `A201` a `A216` son los valores leídos, `S51` a `S66` dice si cada punto contesta y `S8` avisa si alguno falla.
+
+`PT` acepta un campo más al final: `T`, `P`, `F`, `N` o `segundos,zona` para el retardo y la zona muerta de la alarma. Sin él se eligen por la unidad.
+
+**Límites:** nunca se ha probado con un variador ni un sensor Modbus real. No es una función de seguridad: el horno necesita su termostato de corte aparte. Las bases están en [BASE_CIENTIFICA.md](BASE_CIENTIFICA.md).
+
 ## Qué falta antes de confiar en ellas
 
 1. Que una persona de electrónica revise los dos esquemas.

@@ -23,14 +23,21 @@ let mal = 0; const ok = (c, m) => { if (!c) { mal++; console.log("  FALLA: " + m
       await p.check("#dosF"); await espera(() => LAB.estado().api.total === 3, "segundo Fuerza"); await p.selectOption("#red", "127,1"); await p.selectOption("#imax", "40"); await espera(() => !document.getElementById("avF").hidden, "aviso de 127 V");
       const c = await p.$("#pantalla"), b = await c.boundingBox(); await p.mouse.click(b.x + b.width * .5, b.y + b.height * .93); await p.fill("#orden", "XX"); await p.press("#orden", "Enter"); ok(/rechazada/.test(await p.textContent("#bit")), "orden mala aceptada");
     }
+    if (nombre === "lazo") {                                                      // lazo PID y variador por Modbus
+      await p.click("#escenas button:nth-child(10)"); await p.click("[data-v='20']"); await espera(() => { const a = LAB.estado().api, l = a && a.pid && a.pid[0]; return l && l.e === 1 && Math.abs(l.pv - 120) < 3; }, "el horno no llegó a 120 °C", 60000);
+      await p.click("#autoL"); await espera(() => LAB.estado().api.pid[0].e === 3, "autoajuste no empezó"); if (SAL) await p.screenshot({ path: `${SAL}/lab_horno.png`, fullPage: true }); await espera(() => LAB.estado().api.pid[0].aj === 2, "autoajuste no terminó", 90000);
+      await p.fill("#cSp", "90"); await p.click("#ponSp"); await espera(() => LAB.estado().api.pid[0].sp === 90, "consigna"); await p.fill("#cSp", "500"); await p.click("#ponSp"); ok(/va de 30/.test(await p.textContent("#bit")), "consigna fuera de rango aceptada");
+      await p.click("#escenas button:nth-child(11)"); await espera(() => { const s = LAB.estado(); return s.api && Math.abs(s.x[0] - 3) < .1 && s.x[1] > 20; }, "la presión no llegó a 3 bar", 30000); if (SAL) await p.screenshot({ path: `${SAL}/lab_presion.png`, fullPage: true });
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "celular: los paneles nuevos se desbordan"); await p.click("text=Variador sin comunicación"); await espera(() => LAB.estado().al.some(a => a.on && /Modbus 1 sin/.test(a.x)) && LAB.estado().x[1] < 1, "variador mudo sin aviso"); ok(await p.textContent("#eVar") === "No contesta", "estado del variador");
+    }
     if (nombre === "oscuro") {                                                       // la práctica guiada completa, con las acciones que pide
       const P = n => espera(new Function(`return document.getElementById("gN").textContent.startsWith("${n}")`), "práctica: no llegó a " + n, 30000), par = v => p.evaluate(v => { const e = document.getElementById("param"); e.value = v; e.dispatchEvent(new Event("input")); }, v);
       await p.click("#gIr"); await p.click("[data-v='20']"); await P("2 de"); await par(100); await P("3 de"); await p.click("[data-v='1']"); await p.click("text=Cortar cable de datos"); await P("4 de"); await p.click("text=Cortar cable de datos"); await p.waitForTimeout(5000); await p.click("#recon"); await P("5 de");
       await par(30); await p.waitForTimeout(500); await p.selectOption("[aria-label='Estado de la carga Q9']", "2"); await P("6 de"); await p.selectOption("[aria-label='Estado de la carga Q9']", "0"); await p.click("#run"); await p.waitForTimeout(6500); await p.click("#run"); await par(100); await p.click("[data-v='20']"); await P("7 de"); await p.click("[data-v='1']");
       await p.fill("#prog", "LD I1\nOUT Q16"); await p.waitForTimeout(4000); await p.click("#cargar"); await p.click("#botones button:first-child"); await P("Completa"); await p.click("text=Soltar el 0 V"); await espera(() => !LAB.estado().viva[1] && LAB.estado().al.some(a => a.on), "0 V suelto"); if (SAL) await p.screenshot({ path: `${SAL}/lab_guia.png`, fullPage: true });
     }
-    if (nombre !== "oscuro") { await p.click("#probar"); await espera(() => /de 21 bien/.test(document.getElementById("mBat").textContent), "batería", 60000); ok((await p.textContent("#mBat")) === "21 de 21 bien", "batería: " + await p.textContent("#mBat")); }
+    if (nombre === "compu" || nombre === "celular") { await p.click("#probar"); await espera(() => /de 26 bien/.test(document.getElementById("mBat").textContent), "batería", 60000); ok((await p.textContent("#mBat")) === "26 de 26 bien", "batería: " + await p.textContent("#mBat")); }
     ok(!err.length, nombre + ": " + err.join(" | ")); };
-  await Promise.all([uno("compu", 1360, 900, "light"), uno("celular", 390, 844, "light"), uno("oscuro", 1100, 900, "dark")]);
+  await Promise.all([uno("compu", 1360, 900, "light"), uno("celular", 390, 844, "light"), uno("oscuro", 1100, 900, "dark"), uno("lazo", 390, 844, "light")]);
   await nav.close(); srv.close(); console.log(mal ? `Laboratorio en navegador: ${mal} fallas` : "Laboratorio en navegador: todo bien"); process.exit(mal ? 1 : 0);
 })();

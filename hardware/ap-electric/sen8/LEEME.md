@@ -26,7 +26,7 @@ Módulo con **8 puertos para tarjetas AP Sense**: agua, peso, temperatura, pulso
 
 ## Qué es nuestro y qué queda abierto
 
-El conector, la ficha de identidad y la calibración son de AP Electric: el equipo reconoce la tarjeta sin configurar nada y avisa si falta. La memoria **identifica, no es una cerradura**. El PLC sigue hablando Modbus TCP, para que el cliente pueda conectar equipos de otras marcas.
+El conector, la ficha de identidad y la calibración son de AP Electric: el equipo reconoce la tarjeta sin configurar nada y avisa si falta. La memoria **identifica, no es una cerradura**. El PLC sigue hablando Modbus TCP y Modbus RTU, para que el cliente pueda conectar equipos de otras marcas.
 
 ## Límites
 

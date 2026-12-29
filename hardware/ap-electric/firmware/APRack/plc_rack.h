@@ -4,6 +4,8 @@
 //   A1..  entradas analógicas de los módulos AI8 en orden, en V o mA (solo para comparar: LD A3 > 4.5)
 //   R1..R16 consignas que el panel escribe (PLC R n valor); no se recuerdan al apagar. M1..M64 las puede escribir el panel con PLC M n 0|1
 //   S2 pulso de 1 s · S3 siempre 1 · S5 hay falla · S6 falta algún módulo (hay menos que cuando arrancó el programa o uno no contesta) · S7 hay más de un módulo · S11-S26: el módulo n (1-16) está presente
+// En el PLC Cerebro además (campo.h): A201-A216 valor de los puntos Modbus · A221-A224 salida de los lazos PID en % · S8 algún equipo Modbus no contesta
+//   S31-S34 salida repartida en el tiempo del lazo 1-4 · S41-S44 el lazo tiene medida y está regulando · S51-S66 el punto Modbus 1-16 contesta
 // El programa es dueño de las salidas Q que nombra con OUT, SET o RST mientras está en RUN: la consola no las puede cambiar.
 // Al pasar a STOP esas salidas se apagan. Si el cabeza deja de serlo, el programa no corre.
 #pragma once
@@ -13,8 +15,12 @@
 
 namespace aprack {
 
+// Lo que el programa ve pero no es un módulo de la cadena: lazos PID y equipos Modbus (campo.h)
+struct Extra { virtual float valor(int i) = 0; virtual bool marca(int i) = 0; virtual size_t json(char* o, size_t n) const = 0; virtual ~Extra() {} };
+
 struct PlcRack : logica::Entorno {
   aplink::Enlace* e = nullptr;
+  Extra* x = nullptr;                           // PLC Cerebro: lazos y Modbus
   logica::Programa prog;
   bool run = false;
   char texto[2048] = "";
@@ -95,6 +101,7 @@ struct PlcRack : logica::Entorno {
       if (i == 5) return hayFalla();
       if (i == 6) return algunoPerdido();
       if (i == 7) return e->total() > 1;
+      if (i == 8 || i > 30) return x && x->marca(i);
       if (i >= 11 && i <= 26) { const aplink::InfoMod* m = e->modulo(i - 10); return m && !m->perdido; }
     }
     return false;
@@ -102,6 +109,7 @@ struct PlcRack : logica::Entorno {
   float valor(char a, int i) override {
     uint8_t p, l;
     if (a == 'R') return (i >= 1 && i <= 16) ? r[i - 1] : NAN;
+    if (a == 'A' && i > 200) return x ? x->valor(i) : NAN;
     if (a != 'A' || !e->analogicaGlobal(i, &p, &l)) return NAN;
     const aplink::InfoMod* m = e->modulo(p);
     if (!m || m->perdido) return NAN;

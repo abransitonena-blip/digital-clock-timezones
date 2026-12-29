@@ -23,6 +23,7 @@
 #include "fuerza.h"
 #include "proceso.h"
 #include "sense.h"
+#include "campo.h"
 
 #define VERSION "AP Rack 1.1"
 // Pines (ver rack16/gen/make.py)
@@ -53,6 +54,7 @@ inline bool esPlc() { return tipoMod == T_PLC24 || tipoMod == T_CEREBRO; }      
 const uint8_t TMP_A = 0x4A, TMP_B = 0x4B;                                         // PLC Fuerza: TMP1075 junto a las salidas 2-3 y 6-7
 fuerza::Fusible fusible; uint16_t mAcanal[8] = {}; uint8_t topeCanal = 0, vistosAds = 0; float tempC = 0; bool hayTemp = false; uint32_t tFus = 0, tTemp = 0;
 proceso::Proceso* proc = nullptr;                                                 // PLC Cerebro: puntos, alarmas y tendencias
+campo::Campo* cam = nullptr; uint32_t mbBaudios = 0; uint32_t mbFormato = SERIAL_8N1;          // PLC Cerebro: lazos PID y maestro Modbus (mbBaudios = 0: el RS-485 trabaja como esclavo)
 uint16_t anaVal[8] = {}; uint8_t anaMascara = 0;      // anaMascara: bit i = el canal i tiene el puente de 4-20 mA (se informa mA)
 uint8_t adsCanal = 0; uint32_t tAds = 0; bool adsEsperando = false;
 const uint32_t BAUDIOS_LINK = 250000;
@@ -129,7 +131,7 @@ uint32_t uidModulo() { return (uint32_t)(ESP.getEfuseMac() & 0xFFFFFFFFULL); }
 
 // ---------------- JSON, órdenes ----------------
 String estadoJSON() {
-  static char buf[4096];
+  static char buf[6144];
   aprack::json(buf, sizeof buf, *enlace, VERSION, mac6().c_str(), segundos, &plc);
   return String(buf);
 }
@@ -150,6 +152,16 @@ bool ejecutar(String s, bool local) {
   if (s.startsWith("PT ")) {                                             // PT k nombre|unidad|en 0 %|en 100 %|bajo|alto[|canal]  (PT k - lo borra)
     if (!proc || !proc->configurar(s.c_str() + 3)) return false;
     pref.putString((String("pt") + s.substring(3).toInt()).c_str(), s.substring(3)); return true;
+  }
+  if (s.startsWith("PID ") || s.startsWith("MB ")) {                    // lazos y equipos Modbus: ver campo.h y maestro.h
+    if (!cam || !cam->orden(s.c_str())) return false;
+    if (s.indexOf("AUTO") > 0) return true;                              // al terminar se guardan las constantes nuevas
+    int q = s.indexOf(' ') + 1; pref.putString((String(s[0] == 'P' ? "pid" : "mbp") + s.substring(q).toInt()).c_str(), s.substring(q)); return true;
+  }
+  if (s.startsWith("MBM ")) {                                            // MBM baudios 8N1|8E1|8O1|8N2: RS-485 como maestro. MBM 0: como esclavo. Queda guardado y reinicia
+    if (!cam) return false; long b = s.substring(4).toInt(); if (b && (b < 1200 || b > 115200)) return false;
+    int q = s.indexOf(' ', 4); String f = q > 0 ? s.substring(q + 1) : String("8E1"); uint8_t k = f == "8N1" ? 0 : f == "8E1" ? 1 : f == "8O1" ? 2 : f == "8N2" ? 3 : 9; if (k == 9) return false;
+    pref.putUInt("mbm", b); pref.putUChar("mbf", k); delay(100); ESP.restart();
   }
   if (s.startsWith("HUSO ")) { long m = s.substring(5).toInt(); if (m < -720 || m > 840) return false; husoMin = (int16_t)m; pref.putShort("huso", husoMin); return true; }     // minutos respecto a UTC (centro de México: -360)
   if (s.startsWith("AL")) { if (!proc) return false; proc->reconocer(); return true; }                                                     // reconocer las alarmas
@@ -344,8 +356,12 @@ void rtcPaso(uint32_t t) {
 #endif
 }
 // Modbus RTU por el segundo RS-485 (Serial2): la trama termina con un silencio de 5 ms (más de 3.5 caracteres a 9600 baudios o más)
+#if PLC_REV_B
+struct Hilo485 : maestro::Hilo { void enviar(const uint8_t* d, uint8_t n) override { digitalWrite(P_MB_DE, HIGH); delayMicroseconds(100); Serial2.write(d, n); Serial2.flush(); delayMicroseconds(100); digitalWrite(P_MB_DE, LOW); } } hilo485;
+#endif
 void rtuPaso(uint32_t t) {
 #if PLC_REV_B
+  if (mbBaudios) { while (Serial2.available()) { uint8_t d = (uint8_t)Serial2.read(); if (cam) cam->mb.recibir(d); } return; }
   while (Serial2.available() && rtuN < sizeof rtuBuf) { rtuBuf[rtuN++] = (uint8_t)Serial2.read(); tMbRtu = t; }
   if (rtuN && t - tMbRtu >= 5) {
     time_t ahora = time(nullptr); uint32_t epoch = ahora > 1735689600 ? (uint32_t)ahora : 0;
@@ -415,6 +431,7 @@ void setup() {
   if (esPlc()) tcaEscribir(TCA_ENT2, 3, 0xFF);
   anaMascara = pref.getUChar("am", 0);
   tcaEscribir(TCA_LED, 1, 0); tcaEscribir(TCA_LED, 3, 0x00);
+  Serial1.setRxBufferSize(1024);                          // mientras se manda por Modbus la cadena se sigue guardando
   Serial1.begin(BAUDIOS_LINK, SERIAL_8N1, P_RX, P_TX);
   aplink::Caps c; c.tipo = tipoMod; c.nSal = (tipoMod == T_RACK16 || tipoMod == T_RL16) ? 16 : tipoMod == T_PLC24 ? 12 : (tipoMod == T_LED8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) ? 8 : (tipoMod == T_RL4 || tipoMod == T_AO4) ? 4 : 0; c.nEnt = esPlc() ? 12 : (tipoMod == T_RL16 || tipoMod == T_SEN8 || tipoMod == T_FUERZA || tipoMod == T_RACK16 || tipoMod == T_LED8 || tipoMod == T_RL4 || tipoMod == T_AO4) ? 8 : tipoMod == T_IN16 ? 16 : 0; c.nAna = (tipoMod == T_SEN8 || tipoMod == T_AI8 || tipoMod == T_FUERZA) ? 8 : tipoMod == T_CEREBRO ? 4 : 0; c.nPwm = tipoMod == T_LED8 ? 8 : tipoMod == T_AO4 ? 4 : 0;
   enlace = new aplink::Enlace(hal, uidModulo(), c, true);
@@ -428,7 +445,9 @@ void setup() {
     if (rtcHay && rtcLeerRegs(b) && rtc::deRegistros(b, &e) && e > 1735689600UL) { struct timeval tv = {(time_t)e, 0}; settimeofday(&tv, nullptr); }
     mbDir = pref.getUChar("mbdir", 1); if (mbDir < 1 || mbDir > 247) mbDir = 1;
     pinMode(P_MB_DE, OUTPUT); digitalWrite(P_MB_DE, LOW);
-    Serial2.begin(pref.getUInt("mbbaud", 19200), SERIAL_8N1, P_MB_RX, P_MB_TX);
+    if (tipoMod == T_CEREBRO) mbBaudios = pref.getUInt("mbm", 0);
+    const uint32_t FORMATO[4] = {SERIAL_8N1, SERIAL_8E1, SERIAL_8O1, SERIAL_8N2}; if (mbBaudios) mbFormato = FORMATO[pref.getUChar("mbf", 1) & 3];
+    Serial2.begin(mbBaudios ? mbBaudios : pref.getUInt("mbbaud", 19200), mbFormato, P_MB_RX, P_MB_TX);
   }
 #endif
   { String prg = pref.getString("plc", ""); if (prg.length() && plc.cargar(prg.c_str()) && pref.getBool("plcrun", false)) plc.modo(true); }
@@ -436,6 +455,9 @@ void setup() {
   if (tipoMod == T_CEREBRO) {
     proc = new proceso::Proceso();
     for (int k = 1; k <= proceso::N_PUNTOS; k++) { String c = pref.getString((String("pt") + k).c_str(), ""); if (c.length()) proc->configurar(c.c_str()); }
+    cam = new campo::Campo(&plc, proc); cam->mb.h = &hilo485; cam->esMaestro = mbBaudios != 0;
+    for (int k = 1; k <= campo::N_LAZOS; k++) { String c = pref.getString((String("pid") + k).c_str(), ""); if (c.length()) cam->orden((String("PID ") + c).c_str()); }
+    for (int k = 1; k <= maestro::N; k++) { String c = pref.getString((String("mbp") + k).c_str(), ""); if (c.length()) cam->orden((String("MB ") + c).c_str()); }
     pantallaIniciar();
   }
 #endif
@@ -452,6 +474,10 @@ void loop() {
   if (tipoMod == T_AI8 || tipoMod == T_FUERZA || tipoMod == T_CEREBRO) adsPaso(t);
   if (sen) { for (uint8_t i = 0; i < 3; i++) sen->contar(i, pulsos[i]); sen->paso(t); }
   if (t - tEnt >= 5) { tEnt = t; leerEntradas(); }
+  if (cam && enlace->rol() == aplink::Rol::CABEZA) {
+    cam->paso(t);
+    for (int k = 0; k < campo::N_LAZOS; k++) if (cam->cambiados >> k & 1) { char b[96]; cam->texto(k, b, sizeof b); pref.putString((String("pid") + (k + 1)).c_str(), b); cam->cambiados &= ~(1 << k); }
+  }
   plc.paso(t);
   if (esPlc()) { modbusPaso(t); rtuPaso(t); rtcPaso(t); }
   uint16_t s = enlace->salidas();
@@ -459,7 +485,7 @@ void loop() {
   if ((tipoMod == T_RACK16 || tipoMod == T_RL4 || tipoMod == T_RL16 || tipoMod == T_FUERZA || esPlc()) && (s != salidasEscritas || (fallasHw & F_I2C))) aplicarSalidas(s);
   if ((tipoMod == T_LED8 || tipoMod == T_AO4) && (!pwmValido || (s & 0xFF) != salidasEscritas || memcmp(dutyEscrito, enlace->dutyLocal(), 8) || (fallasHw & F_I2C))) aplicarPwm(s & 0xFF, enlace->dutyLocal());
   if (t - tLed >= 50) { tLed = t; ponerLeds(t); }
-  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); if (sen && sen->recordados() != pref.getUChar("sen", 0)) pref.putUChar("sen", sen->recordados()); if (proc && enlace->rol() == aplink::Rol::CABEZA) proc->segundo(*enlace, horaLocal()); }
+  if (t - tSeg >= 1000) { tSeg += 1000; segundos++; wifiSegunRol(); if (sen && sen->recordados() != pref.getUChar("sen", 0)) pref.putUChar("sen", sen->recordados()); if (proc && enlace->rol() == aplink::Rol::CABEZA) { proc->segundo(*enlace, horaLocal()); if (cam) cam->segundo(horaLocal()); } }
 #if PLC_REV_B
   if (tipoMod == T_CEREBRO) pantallaPaso(t);
 #endif

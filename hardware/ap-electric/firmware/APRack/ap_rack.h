@@ -166,6 +166,7 @@ inline size_t json(char* buf, size_t cap, const aplink::Enlace& e, const char* v
     o.s("],\"t\":["); for (int k = 1; k <= logica::N_T; k++) { if (k > 1) o.s(","); o.u(plc->prog.et(k)); }
     o.s("],\"c\":["); for (int k = 1; k <= logica::N_C; k++) { if (k > 1) o.s(","); o.n_((long)plc->prog.cv(k)); }
     o.s("]}");
+    if (plc->x && o.i + 1 < cap) o.i += plc->x->json(buf + o.i, cap - o.i);
   }
   o.s(",\"id\":\""); o.s(id); o.s("\",\"t\":"); o.u(segundos); o.s("}");
   return o.i;

@@ -32,6 +32,8 @@ Desde la versión **2.3** del programa, cada AP UNO, AP CORE, AP NODE o AP GATE 
 | **R** | Puntos Modbus RTU (solo para comparar) | R1-R8 |
 | **S** | Sistema: **S1** primer ciclo, **S2** pulso de 1 s, **S3** siempre 1, **S4** es de noche (horario solar o sensor de luz), **S5** hay falla | S1-S5 |
 
+Estos rangos son los de AP Studio (AP UNO, CORE, NODE y GATE). La cadena AP Rack usa el mismo lenguaje con otros: entradas y salidas en el orden del cable, y en el PLC Cerebro también lazos y Modbus. Están en [PLC_DOS_PIEZAS.md](ap-electric/PLC_DOS_PIEZAS.md).
+
 ## Instrucciones
 
 | Escalera | Lista de instrucciones | Qué hace |

@@ -1,7 +1,9 @@
 // PLC Cerebro: datos de proceso (puntos con unidades y límites), alarmas y tendencias. Portable: sin Arduino, sin memoria dinámica.
 //
 // Punto: una entrada analógica de la cadena (1 = la primera) convertida a su unidad. Orden: PT k nombre|unidad|en 0 %|en 100 %|bajo|alto  (k = 1..4; PT k - lo borra).
-//   La entrada en tensión va de 0 a 10 V y la de corriente de 4 a 20 mA; menos de 3.6 mA se toma como cable roto.
+//   La entrada en tensión va de 0 a 10 V y la de corriente de 4 a 20 mA. Según NAMUR NE 43: 3.6 mA o menos y 21 mA o más son falla, no medida.
+//   Octavo dato opcional: tipo de señal (T temperatura, P presión, F caudal, N nivel) o «segundos,zona %». Sin él, sale de la unidad; si la unidad no lo dice, 3 s y 1 %.
+//   Puntos de partida de EEMUA 191 (se ajustan a cada proceso): T 60 s y 1 % · P 15 s y 2 % · F 15 s y 5 % · N 60 s y 5 %.
 // Alarmas: cada una tiene prioridad (1 = actuar ya, 2 = pronto, 3 = aviso) y pasa por activa -> reconocida -> normal. Una alarma que se quitó sola sigue en la lista hasta reconocerla.
 // Tendencias: 240 muestras por serie en dos ventanas: 8 minutos (cada 2 s) y 1 hora (cada 15 s, promedio).
 #pragma once
@@ -23,9 +25,11 @@ struct Punto {
   bool usado = false, roto = false, valido = false;
   uint8_t canal = 0;                   // analógica global que se muestra (0 = la del mismo número que el punto)
   float valor = NAN;
+  bool pasada = false;                 // la señal dio 21 mA o más: el transmisor avisa falla
+  uint16_t seg = 3; float zona = 1;    // retardo para avisar y zona muerta para quitar el aviso (% del intervalo)
 };
 
-enum Que : uint8_t { NIVEL_BAJO = 1, NIVEL_ALTO, CABLE_ROTO, SIN_ENLACE, TENSION_BAJA, TENSION_ALTA, FALLA_CHIP, TEMPERATURA, DISPARO };
+enum Que : uint8_t { NIVEL_BAJO = 1, NIVEL_ALTO, CABLE_ROTO, SIN_ENLACE, TENSION_BAJA, TENSION_ALTA, FALLA_CHIP, TEMPERATURA, DISPARO, SENAL_FALLA, EQUIPO_MODBUS };
 
 struct Alarma {
   uint8_t que = 0, a = 0, b = 0;      // a = punto o módulo; b = salida
@@ -40,21 +44,28 @@ struct Proceso {
   float corta[N_SERIES][N_MUESTRAS], larga[N_SERIES][N_MUESTRAS];
   int nCorta = 0, iCorta = 0, nLarga = 0, iLarga = 0, kSeg = 0;
   float acum[N_SERIES] = {}; int cuenta[N_SERIES] = {};
-  uint8_t retardo[N_PUNTOS][2] = {};
+  uint16_t retardo[N_PUNTOS][2] = {};
   float totalFuerza = NAN;
   uint8_t maxVisto = 0;                // hasta qué posición ha habido módulos desde que encendió
 
   // ---- configuración ----
   static bool numero(const char* s, float* v) { char* f; double x = strtod(s, &f); while (*f == ' ') f++; if (f == s || *f || !isfinite(x) || fabs(x) > 1e6) return false; *v = (float)x; return true; }
-  bool configurar(const char* s) {                                     // "k nombre|unidad|en0|en100|bajo|alto[|canal]" o "k -"
+  static char tipoDeUnidad(const char* u) {
+    static const char *T[] = {"°C", "°F", "K"}, *P[] = {"bar", "mbar", "psi", "kPa", "MPa", "Pa"}, *F[] = {"L/min", "L/h", "L/s", "m3/h", "m³/h", "gpm", "GPM", "kg/h"};
+    for (auto x : T) if (!strcmp(u, x)) return 'T';
+    for (auto x : P) if (!strcmp(u, x)) return 'P';
+    for (auto x : F) if (!strcmp(u, x)) return 'F';
+    return 0;
+  }
+  bool configurar(const char* s) {                                     // "k nombre|unidad|en0|en100|bajo|alto[|canal[|tipo]]" o "k -"
     char* f; long k = strtol(s, &f, 10);
     if (f == s || k < 1 || k > N_PUNTOS) return false;
     while (*f == ' ') f++;
     if (!strcmp(f, "-")) { pt[k - 1] = Punto(); return true; }
     char b[96]; if (strlen(f) >= sizeof b) return false;
     strcpy(b, f);
-    char* c[7]; int n = 0; char* p = b;
-    while (n < 7) { c[n++] = p; p = strchr(p, '|'); if (!p) break; *p++ = 0; }
+    char* c[8]; int n = 0; char* p = b;
+    while (n < 8) { c[n++] = p; p = strchr(p, '|'); if (!p) break; *p++ = 0; }
     if (n < 6 || p) return false;
     Punto q;
     if (!*c[0] || strlen(c[0]) >= sizeof q.nombre || strlen(c[1]) >= sizeof q.unidad) return false;
@@ -63,7 +74,13 @@ struct Proceso {
     strcpy(q.nombre, c[0]); strcpy(q.unidad, c[1]);
     if (!numero(c[2], &q.en0) || !numero(c[3], &q.en100) || !numero(c[4], &q.bajo) || !numero(c[5], &q.alto)) return false;
     if (q.en0 == q.en100 || q.bajo >= q.alto) return false;
-    if (n == 7) { char* g; long x = strtol(c[6], &g, 10); if (g == c[6] || *g || x < 1 || x > 128) return false; q.canal = (uint8_t)x; }     // 16 módulos x 8
+    char tipo = tipoDeUnidad(q.unidad);
+    if (n == 8) {
+      if (strchr("TPFN", c[7][0]) && c[7][0] && !c[7][1]) tipo = c[7][0];
+      else { char* g; long s = strtol(c[7], &g, 10); float z; if (g == c[7] || *g != ',' || s < 1 || s > 3600 || !numero(g + 1, &z) || z < 0 || z > 20) return false; tipo = 0; q.seg = (uint16_t)s; q.zona = z; }
+    }
+    if (tipo) { q.seg = tipo == 'T' || tipo == 'N' ? 60 : 15; q.zona = tipo == 'T' ? 1 : tipo == 'P' ? 2 : 5; }
+    if (n >= 7 && *c[6]) { char* g; long x = strtol(c[6], &g, 10); if (g == c[6] || *g || x < 1 || x > 128) return false; q.canal = (uint8_t)x; }     // 16 módulos x 8
     q.usado = true; pt[k - 1] = q; return true;
   }
   // ---- alarmas ----
@@ -109,6 +126,8 @@ struct Proceso {
       case NIVEL_BAJO: snprintf(o, n, "%s bajo", np); break;
       case NIVEL_ALTO: snprintf(o, n, "%s alto", np); break;
       case CABLE_ROTO: snprintf(o, n, "%s: cable abierto", np); break;
+      case SENAL_FALLA: snprintf(o, n, "%s: falla del transmisor", np); break;
+      case EQUIPO_MODBUS: snprintf(o, n, "Equipo Modbus %d sin respuesta", x.a); break;
       case SIN_ENLACE: snprintf(o, n, "Módulo %d sin respuesta", x.a); break;
       case TENSION_BAJA: snprintf(o, n, "Módulo %d: tensión baja", x.a); break;
       case TENSION_ALTA: snprintf(o, n, "Módulo %d: tensión alta", x.a); break;
@@ -121,6 +140,8 @@ struct Proceso {
   static const char* accion(const Alarma& x) {                          // qué hacer: una alarma sin acción no sirve
     switch (x.que) {
       case NIVEL_BAJO: case NIVEL_ALTO: return "Revisar el proceso y su límite";
+      case SENAL_FALLA: return "Revisar el transmisor (21 mA o más)";
+      case EQUIPO_MODBUS: return "Revisar cable A/B, dirección y baudios";
       case CABLE_ROTO: return "Revisar cable y transmisor";
       case SIN_ENLACE: return "Revisar cable AP LINK y alimentación";
       case TENSION_BAJA: case TENSION_ALTA: return "Medir la fuente de 24 V";
@@ -128,6 +149,22 @@ struct Proceso {
       case DISPARO: return "Revisar la carga; apagar y encender";
       default: return "Reiniciar; si sigue, revisar la placa";
     }
+  }
+  // convierte la entrada del punto a su unidad; la usan la pantalla (cada segundo) y los lazos (cada 0.1 s)
+  bool leer(const aplink::Enlace& e, int k) {
+    Punto& q = pt[k]; q.valido = q.roto = q.pasada = false; q.valor = NAN; uint8_t mo, lo;
+    if (!q.usado || !e.analogicaGlobal(q.canal ? q.canal : k + 1, &mo, &lo)) return false;
+    const aplink::InfoMod* m = e.modulo(mo); if (m->perdido) return false;
+    float pc;
+    if (m->caps.tipo == T_SENSE) {                                       // 0 a 10 000 = 0 a 100 %; sin tarjeta o con falla = cable abierto
+      if (!(m->anaModo >> (lo - 1) & 1) || m->fallas >> (7 + lo) & 1) { q.roto = true; return false; }
+      pc = m->ana[lo - 1] / 10000.0f;
+    } else {
+      bool ma = m->anaModo >> (lo - 1) & 1; float x = m->ana[lo - 1] / 1000.0f;
+      if (ma && (x <= 3.6f || x >= 21.0f)) { q.roto = true; q.pasada = x >= 21.0f; return false; }
+      pc = ma ? (x - 4.0f) / 16.0f : x / 10.0f;
+    }
+    q.valor = q.en0 + pc * (q.en100 - q.en0); return q.valido = true;
   }
   // ---- cada segundo (solo en el cabeza) ----
   void segundo(const aplink::Enlace& e, uint32_t t) {
@@ -151,27 +188,15 @@ struct Proceso {
     }
     if (hay) totalFuerza = tot;
     for (int k = 0; k < N_PUNTOS; k++) {
-      Punto& q = pt[k]; q.valido = false; q.roto = false; uint8_t mo, lo;
-      if (q.usado && e.analogicaGlobal(q.canal ? q.canal : k + 1, &mo, &lo)) {
-        const aplink::InfoMod* m = e.modulo(mo);
-        if (!m->perdido && m->caps.tipo == T_SENSE) {                    // 0 a 10 000 = 0 a 100 %; sin tarjeta o con falla = cable abierto
-          if (!(m->anaModo >> (lo - 1) & 1) || m->fallas >> (7 + lo) & 1) q.roto = true;
-          else { q.valor = q.en0 + m->ana[lo - 1] / 10000.0f * (q.en100 - q.en0); q.valido = true; }
-        } else if (!m->perdido) {
-          bool ma = m->anaModo >> (lo - 1) & 1; float x = m->ana[lo - 1] / 1000.0f;
-          if (ma && x < 3.6f) q.roto = true;
-          else { float pc = ma ? (x - 4.0f) / 16.0f : x / 10.0f; q.valor = q.en0 + pc * (q.en100 - q.en0); q.valido = true; }
-        }
-      }
-      if (!q.valido) q.valor = NAN;
-      // 3 s fuera del límite para avisar y 1 % del intervalo de regreso para quitarla: sin esto una señal en el borde llena la lista
-      float h = fabsf(q.en100 - q.en0) * 0.01f;
+      Punto& q = pt[k]; leer(e, k);
+      // tiempo fuera del límite para avisar y zona de regreso para quitarla: sin esto una señal en el borde llena la lista
+      float h = fabsf(q.en100 - q.en0) * q.zona / 100;
       bool fuera[2] = {q.valido && q.valor < q.bajo, q.valido && q.valor > q.alto}, dentro[2] = {!q.valido || q.valor > q.bajo + h, !q.valido || q.valor < q.alto - h};
       for (int j = 0; j < 2; j++) {
-        if (fuera[j]) { if (retardo[k][j] < 3) retardo[k][j]++; } else retardo[k][j] = 0;
-        if (retardo[k][j] >= 3) poner(j ? NIVEL_ALTO : NIVEL_BAJO, k + 1, 0, 2, true, t); else if (dentro[j]) poner(j ? NIVEL_ALTO : NIVEL_BAJO, k + 1, 0, 2, false, t);
+        if (fuera[j]) { if (retardo[k][j] < q.seg) retardo[k][j]++; } else retardo[k][j] = 0;
+        if (retardo[k][j] >= q.seg) poner(j ? NIVEL_ALTO : NIVEL_BAJO, k + 1, 0, 2, true, t); else if (dentro[j]) poner(j ? NIVEL_ALTO : NIVEL_BAJO, k + 1, 0, 2, false, t);
       }
-      poner(CABLE_ROTO, k + 1, 0, 2, q.usado && q.roto, t);
+      poner(CABLE_ROTO, k + 1, 0, 2, q.usado && q.roto && !q.pasada, t); poner(SENAL_FALLA, k + 1, 0, 2, q.usado && q.pasada, t);
     }
     kSeg++;
     for (int s = 0; s < N_SERIES; s++) { float v = s < N_PUNTOS ? pt[s].valor : totalFuerza; if (!isnan(v)) { acum[s] += v; cuenta[s]++; } if (kSeg % 2 == 0) corta[s][iCorta] = v; }

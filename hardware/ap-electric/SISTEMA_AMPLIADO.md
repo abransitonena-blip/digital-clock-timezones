@@ -32,7 +32,7 @@ Cada tarjeta guarda en su memoria qué es, su número de serie y su calibración
 ### Depender de la marca sin atrapar al cliente
 
 - **Lo propio:** puerto AP SENSE, ficha de identidad, calibración guardada en la tarjeta, cajas y programa.
-- **Lo abierto:** Modbus TCP y RS-485, entradas de 12-30 V, 0-10 V y 4-20 mA. Entra casi cualquier sensor industrial.
+- **Lo abierto:** Modbus TCP, Modbus RTU por RS-485 (el Cerebro pregunta o responde, según se configure), entradas de 12-30 V, 0-10 V y 4-20 mA. Un sensor NPN no entra directo: pide uno PNP o un relé intermedio. La compatibilidad con cada marca está por probar.
 - La memoria identifica; **no bloquea** tarjetas de otros. El motivo para comprar la nuestra debe ser que se conecta y funciona, no que la otra se niegue.
 
 ## Procesos listos en [AP Laboratorio](laboratorio/LEEME.md)
@@ -40,6 +40,8 @@ Cada tarjeta guarda en su memoria qué es, su número de serie y su calibración
 - **Dosificar por peso:** llena una tolva hasta el peso pedido.
 - **Cuarto de bombas:** nivel, caudal y consumo de dos bombas que se turnan.
 - **Horno de secado:** temperatura con ventilador, resistencias y alarma.
+- **Horno con PID:** temperatura estable y autoajuste.
+- **Presión constante:** bomba con variador por Modbus.
 
 ## Cómo se sostiene en el gabinete
 
@@ -62,7 +64,7 @@ Gabinete de 600 × 1000 × 250 mm con platina de 540 × 940 mm y cinco rieles DI
 
 El clip impreso entra **por la punta del riel**: para sacar un módulo de en medio hay que recorrer los vecinos. Para el producto final conviene un clip metálico con resorte, por elegir y probar con vibración.
 
-Al relé 16 y al Sense 8 los cuida el fusible F2 de 2 A del tablero. Los 16 relés piden cerca de 0.13 A y los ocho puertos hasta 0.8 A en total, por cálculo. El fusible F3, también de 2 A, alimenta ocho válvulas de 24 V de hasta 0.2 A cada una; los otros ocho relés quedan como contactos secos.
+Al relé 16 y al Sense 8 los cuida el fusible F2 de 2 A del tablero. Las 16 bobinas piden cerca de 0.13 A (el módulo completo, con su circuito, cerca de 0.23 A) y los ocho puertos hasta 0.8 A en total, por cálculo. El fusible F3, también de 2 A, alimenta ocho válvulas de 24 V de hasta 0.2 A cada una; los otros ocho relés quedan como contactos secos.
 
 ## Qué revisa el programa
 
