@@ -16,6 +16,7 @@ python3 herramientas/taller.py listo          revisa, prueba, arma y da la lista
 - `public/cautin/`: `cautin.js` (leer y armar), `motor.js` (correr), `arduino.js`, `pantalla.js`, `ejemplos.js`, `index.html` (editor y manual).
 - `herramientas/biblioteca.py`: piezas, fotos y traducciones. Los pasos están en la guía `datasheet-ap` (`.claude/skills/datasheet-ap/SKILL.md`); lee solo el apartado que toque.
 - `public/datasheets/librerias.json` y `man/`: canales, menús y manuales oficiales de SteelPro. Los arma `herramientas/librerias.py` desde los ZIP de su página; no se editan a mano.
+- En `index.html`: `MEDIR` son las guías que piden cada dato y lo anotan en la hoja; `montarPorModelo` junta por modelo fallas y medidas (tipo `modelo` en `cfg`).
 - `herramientas/pruebas/`: pruebas del navegador; usan `equipo.json`, un equipo inventado.
 - `herramientas/publicado.json`: identificador, versión y contenido de lo último subido a cada Artifact.
 
@@ -33,6 +34,7 @@ Vive en la base del Artifact (`taller/datos/eq/<id>`), no aquí. Trae el documen
 - Sigue la cadena: orden (DMX o menú) → main → driver → motor → mecanismo → sensor. Párate en el primer eslabón que no cumple.
 - Si una idea no coincide con el principio o con lo medido, corrígela con respeto y explica por qué. No declares mala una main sin descartar cable, sensor, motor y alimentación.
 - Empieza por lo básico. Especialidad: SteelPro. Lo de otras marcas va aparte y se marca como parecido, no como igual.
+- Guía por pasos: pide el dato, insiste si falta o sale raro y no pases al siguiente sin él. Al cerrar, anota la falla en el modelo.
 
 ## Reglas
 - Ningún valor sin fuente: hoja de datos, rótulo o medida hecha. Lo deducido se marca como probable.
