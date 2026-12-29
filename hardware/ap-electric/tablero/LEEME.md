@@ -1,11 +1,11 @@
 # Planos del tablero AP
 
-> Estos planos son del gabinete de 600 × 600 mm con los dos PLC. El [tablero ampliado](../SISTEMA_AMPLIADO.md) todavía no tiene planos de conexión.
-
 Para pedir cotización a un taller. **Nada está fabricado, medido ni autorizado para construirse.**
 
-- `AP_Tablero_planos_en.pdf` y `AP_Tablero_planos_es.pdf`: los que se entregan.
+- `AP_Tablero_planos_en.pdf` y `_es.pdf`: gabinete de 600 × 600 mm con los dos PLC.
+- `AP_Tablero_planos_ampliado_en.pdf` y `_es.pdf`: el [tablero ampliado](../SISTEMA_AMPLIADO.md) de 600 × 1000 mm, con Relé 16, Sense 8 y cinco tarjetas.
 - `planos.py`: una sola lista de hilos genera dibujos y tablas en `laboratorio/web/planos_es.html` y `planos_en.html`, y se revisa sola. `--revisar` no escribe archivos.
+- `planos_ampliado.py`: toma lo anterior y agrega los módulos.
 - `pdf.cjs`: pasa los planos a PDF y busca textos encimados.
 
 ## Qué revisa
@@ -23,6 +23,14 @@ Para pedir cotización a un taller. **Nada está fabricado, medido ni autorizado
 - **Salidas del Fuerza en 12 AWG.** Es el calibre que corresponde a 20 A.
 - **PARO usa contacto cerrado.** Si se corta el hilo, se lee como paro. No es paro de emergencia.
 - La fuente NDR-480-24 no muestra en su hoja un contacto de «24 V bien», solo una luz. El Cerebro ya mide su propio voltaje.
+
+### Solo en el ampliado
+
+- **F3, de 2 A, alimenta las ocho válvulas** (R1 a R8). R9 a R16 quedan como contactos secos para otro equipo.
+- **X4 junta los 0 V** de módulos y válvulas en el riel 5.
+- **El Pulso va en el puerto 1**, porque solo los puertos 1 a 3 cuentan rápido.
+- **La cadena de datos pasa por los módulos** antes de llegar al puerto AP Híbrido.
+- El reparto cambia: 9 A de cargas, 1 A de control, 3 A de módulos y válvulas y 3 A por el puerto.
 
 ## Supuestos por confirmar
 

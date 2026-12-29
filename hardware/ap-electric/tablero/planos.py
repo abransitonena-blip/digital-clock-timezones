@@ -39,16 +39,22 @@ CARGA = {"QF2": 11.0, "QF3": 5.0}                                               
 EF, KTER, INT_MAX = .925, 5.5, 50.0                                                               # eficiencia [C]; W/m²K de lámina pintada [H]; aire interior que usan los cálculos de las placas
 
 
+PLACAS = {"CB": "plc_cerebro/kicad/AP_PLC_CEREBRO.kicad_pcb", "FZ": "plc_fuerza/kicad/AP_PLC_FUERZA.kicad_pcb"}
+UNIDOS = [("PE:%d" % i, "PE:%d" % (i + 1)) for i in range(1, 7)] + [("PS1:+1", "PS1:+2"), ("PS1:-1", "PS1:-2")] + [("FZ:J1:2", "FZ:J%d:2" % i) for i in range(6, 14)] + [("FZ:JL1:%d" % i, "FZ:JL2:%d" % i) for i in (2, 3, 4)]      # lo que ya viene unido dentro de cada equipo
+CABLES = {NA[0]: ("22 × 4", "1-4", X("datos", "data"))}                                           # cables de varios hilos: una sola línea en la lista
+MAS_CALOR = {}                                                                                    # vatios que agrega planos_ampliado.py
+
+
 def calor(amps):
     """vatios dentro del gabinete y subida media del aire; superficie útil de un gabinete de pared, [H]"""
     w, h, d = (v / 1000 for v in HB.TAB); area = 1.4 * w * (h + d) + 1.8 * d * h
-    p = collections.OrderedDict([("fuente", 24 * amps * (1 / EF - 1)), ("fuerza", 3.8), ("cerebro", 3.0), ("bobinas", 10.0), ("polos", 6.0), ("proteccion", 8.0), ("cableado", 6.0)])
+    p = collections.OrderedDict([("fuente", 24 * amps * (1 / EF - 1)), ("fuerza", 3.8), ("cerebro", 3.0), ("bobinas", 10.0), ("polos", 6.0), ("proteccion", 8.0), ("cableado", 6.0)]); p.update(MAS_CALOR)
     t = sum(p.values()); return p, t, area, t / (area * KTER)
 
 
 def patas():
     r = {}
-    for k, f in (("CB", "plc_cerebro/kicad/AP_PLC_CEREBRO.kicad_pcb"), ("FZ", "plc_fuerza/kicad/AP_PLC_FUERZA.kicad_pcb")):
+    for k, f in PLACAS.items():
         for t in re.split(r"\n\t\(footprint ", open(os.path.join(AP, f)).read())[1:]:
             ref = re.search(r'"Reference" "([^"]+)"', t).group(1)
             for n, red in re.findall(r'\(pad "([^"]*)".*?\(net \d+ "([^"]*)"\)', t, re.S): r["%s:%s:%s" % (k, ref, n)] = red
@@ -61,16 +67,16 @@ def revisar():
         for t in (EXTREMO(a), EXTREMO(b)): en[t].add(pot); usos[t] += 1
     for a, b, pot in PUENTES: en[a].add(pot); en[b].add(pot)
     x = [t for t, s in en.items() if len(s) > 1]; ok(not x, "ningún punto une dos voltajes distintos %s" % (x or ""))
-    x = [t for t in en if t[:3] in ("CB:", "FZ:") and t not in P]; ok(not x, "todas las bornas nombradas existen en las placas %s" % (x or ""))
+    x = [t for t in en if t[:2] in PLACAS and t not in P]; ok(not x, "todas las bornas nombradas existen en las placas %s" % (x or ""))
     x = [(t, P[t], s) for t, s in en.items() if t in P for n in s if P[t] not in ((REDES[n],) if isinstance(REDES[n], str) else REDES[n])]; ok(not x, "cada hilo llega a la señal correcta de la placa (%d puntos) %s" % (sum(t in P for t in en), x or ""))
     x = [t for t, n in usos.items() if n > 2 and t.split(":")[0] != "PE"]; ok(not x, "no hay más de dos hilos por borna %s" % (x or ""))
     x = [(EXTREMO(a), EXTREMO(b)) for a, b, c, _, _, p in W if p and p != "PS1" and PROT[p] > AMP[c]]; ok(not x, "cada hilo aguanta más que su protección %s" % (x or ""))
-    x = [n for n in HB.BORNAS if not any(t == n or t.startswith(n) and t[-1] in "ab" for t in en)]; libres = [n for n in x if not n.startswith("X")]; ok(not x, "las %d bornas del modelo 3D tienen uso %s" % (len(HB.BORNAS), x or "")); ok(all(t.rstrip("ab") in HB.BORNAS for t in en if re.match(r"X[0-3]:", t)), "las bornas de los planos existen en el modelo 3D")
+    x = [n for n in HB.BORNAS if not any(t == n or t.startswith(n) and t[-1] in "ab" for t in en)]; libres = [n for n in x if not n.startswith("X")]; ok(not x, "las %d bornas del modelo 3D tienen uso %s" % (len(HB.BORNAS), x or "")); ok(all(t.rstrip("ab") in HB.BORNAS for t in en if re.match(r"X\d:", t)), "las bornas de los planos existen en el modelo 3D")
     grupo = {}                                                                                    # continuidad: cada potencial es un solo grupo unido
     def raiz(t):
         while grupo.setdefault(t, t) != t: t = grupo[t]
         return t
-    for a, b in [(EXTREMO(a), EXTREMO(b)) for a, b, *_ in W] + [(a, b) for a, b, _ in PUENTES] + [("PE:%d" % i, "PE:%d" % (i + 1)) for i in range(1, 7)] + [("PS1:+1", "PS1:+2"), ("PS1:-1", "PS1:-2")] + [("FZ:J1:2", "FZ:J%d:2" % i) for i in range(6, 14)] + [("FZ:JL1:%d" % i, "FZ:JL2:%d" % i) for i in (2, 3, 4)]: grupo[raiz(a)] = raiz(b)
+    for a, b in [(EXTREMO(a), EXTREMO(b)) for a, b, *_ in W] + [(a, b) for a, b, _ in PUENTES] + UNIDOS: grupo[raiz(a)] = raiz(b)
     pot = collections.defaultdict(set)
     for t, s in en.items(): pot[next(iter(s))].add(raiz(t))
     x = [n for n, s in pot.items() if len(s) > 1]; ok(not x, "cada voltaje es un solo circuito, sin tramos sueltos %s" % (x or ""))
@@ -109,7 +115,7 @@ def d_fuerza(l):
     d.hilo([(580, 200), (580, 490), (660, 490)], "n"); d.tx(586, 482, "0 V, 10", c="m")
     for i in range(4): d.borna(675 + 34 * i, 473, str(i + 1))
     d.tx(660, 462, X("X0, 0 V unido", "X0, common 0 V"), c="b"); d.hilo([(675 + 34 * 2, 507), (743, 545), (1035, 545), (1035, 320), (1000, 320), (1000, 305)], "n"); d.tx(800, 540, X("al puerto, 10", "to port, 10"), c="m")
-    d.hilo([(709, 507), (709, 565)], "n"); d.tx(600, 582, X("al Cerebro, 18", "to Cerebro, 18"), c="m"); d.hilo([(792, 490), (840, 490)], "n"); d.tx(846, 495, X("a sensores, 18", "to sensors, 18"), c="m"); return d.svg()
+    d.hilo([(709, 507), (709, 565)], "n"); d.tx(600, 582, X("al Cerebro, 18", "to Cerebro, 18"), c="m"); d.hilo([(792, 490), (840, 490)], "n"); d.tx(846, 495, X("a sensores, 18", "to sensors, 18"), c="m"); C["grande"] and d.tx(14, 540, X("X0:F2 alimenta también los módulos,", "X0:F2 also feeds the modules,"), c="m"); C["grande"] and d.tx(14, 558, X("y el 24 V de F1 y F2 sigue a F3: hoja 4.", "and F1/F2 supply continues to F3: sheet 4."), c="m"); return d.svg()
 
 
 def d_control(l):
@@ -148,14 +154,15 @@ NOM = {"desconectador": "QS1", "interruptor_ca": "QF1", "supresor": "FV1", "fuen
 
 
 def d_frente(l):
-    HB.tablero(False); w, h = 600, 600; d = D(740, 670, l, X("Vista de frente con medidas", "Front view with dimensions")); Y = lambda y: 630 - y; x0 = 60
-    d.o.append('<rect x="%g" y="30" width="600" height="600" class="gab"/><rect x="%g" y="60" width="540" height="540" class="pla"/>' % (x0, x0 + 30))
+    gr = C["grande"]; HB.tablero(False, gr); h = HB.TAB[1]; HB.medida(False); d = D(740, h + 70, l, X("Vista de frente con medidas", "Front view with dimensions")); Y = lambda y: h + 30 - y; x0 = 60
+    d.o.append('<rect x="%g" y="30" width="600" height="%g" class="gab"/><rect x="%g" y="60" width="540" height="%g" class="pla"/>' % (x0, h, x0 + 30, h - 60))
     for n, (a, b, c, e, _, _) in HB.MODS.items():
         if n.startswith("canaleta"): d.o.append('<rect x="%g" y="%g" width="%g" height="%g" class="can"/>' % (x0 + a, Y(e), b - a, e - c))
-        elif n in NOM and n != "bornas": d.o.append('<rect x="%g" y="%g" width="%g" height="%g" class="eq"/>' % (x0 + a, Y(e), b - a, e - c)); d.tx(x0 + (a + b) / 2, Y((c + e) / 2) + 4, NOM[n].split()[0] if "QF3" in NOM[n] else NOM[n], "middle", "b s"); "QF3" in NOM[n] and d.tx(x0 + (a + b) / 2, Y((c + e) / 2) + 18, "QF3", "middle", "b s")
+        elif n in NOM and n != "bornas": d.o.append('<rect x="%g" y="%g" width="%g" height="%g" class="eq"/>' % (x0 + a, Y(e), b - a, e - c)); d.tx(x0 + (a + b) / 2, Y((c + e) / 2) + 4, NOM[n].split()[0] if "QF3" in NOM[n] else NOM[n], "middle", "b s"); "QF3" in NOM[n] and d.tx(x0 + (a + b) / 2, Y((c + e) / 2) + (24 if gr else 18), "QF3", "middle", "b s")
     for g in ("X0", "X1", "X2", "X3"):
-        q = [b for n, b in HB.BORNAS.items() if n.startswith(g)]; a, b = q[0][0], q[-1][0] + q[-1][1]; y = HB.FILA[3]; d.o.append('<rect x="%g" y="%g" width="%g" height="60" class="bo"/>' % (x0 + a, Y(y + 30), b - a)); d.tx(x0 + (a + b) / 2, Y(y) + 4, g, "middle", "b s")
-    d.hilo([(x0, 645), (x0 + 600, 645)], "co"); d.tx(x0 + 300, 663, "600 mm", "middle", "m"); d.hilo([(45, 30), (45, 630)], "co"); d.tx(6, 334, "600", c="m"); d.tx(x0 + 300, 20, X("fondo 250 mm, platina 540 × 540 mm", "depth 250 mm, back plate 540 × 540 mm"), "middle", "m"); return d.svg()
+        q = [b for n, b in HB.BORNAS.items() if n.startswith(g)]; a, b = q[0][0], q[-1][0] + q[-1][1]; y = HB.FILA[3] + (HB.SUBE if gr else 0); d.o.append('<rect x="%g" y="%g" width="%g" height="60" class="bo"/>' % (x0 + a, Y(y + 30), b - a)); d.tx(x0 + (a + b) / 2, Y(y) + 4, g, "middle", "b s")
+    if gr: a, b, c, e = HB.MODS["bornas4"][:4]; d.o.append('<rect x="%g" y="%g" width="%g" height="%g" class="bo"/>' % (x0 + a, Y(e), b - a, e - c)); d.tx(x0 + (a + b) / 2, Y((c + e) / 2) + 4, "X4", "middle", "b s")
+    d.hilo([(x0, h + 45), (x0 + 600, h + 45)], "co"); d.tx(x0 + 300, h + 63, "600 mm", "middle", "m"); d.hilo([(45, 30), (45, h + 30)], "co"); d.tx(6, h / 2 + 34, "%g" % h, c="m"); d.tx(x0 + 300, 20, X("fondo 250 mm, platina 540 × %g mm" % (h - 60), "depth 250 mm, back plate 540 × %g mm" % (h - 60)), "middle", "m"); return d.svg().replace("<svg ", '<svg class="gr" ' if gr else "<svg ")
 
 
 # ------------------------------------------------ hojas
@@ -181,27 +188,39 @@ def pagina(l):
     hs = []; vistos = set()
     for a, b, c, col, pot, p in W:
         A, B_ = EXTREMO(a, l), EXTREMO(b, l)
-        if col is NA:
-            k = (A.rsplit(":", 1)[0], B_.rsplit(":", 1)[0] if B_.count(":") > 1 else B_.split(":")[0] + ":1-4")
+        if col[0] in CABLES:
+            q = CABLES[col[0]]; k = (A.rsplit(":", 1)[0], B_.rsplit(":", 1)[0] if B_.count(":") > 1 else B_.split(":")[0] + ":" + q[1])
             if k in vistos: continue
-            vistos.add(k); hs.append((k[0], k[1], "22 × 4", col, X("datos", "data"))); continue
+            vistos.add(k); hs.append((k[0], k[1], q[0], col, q[2])); continue
         hs.append((A, B_, str(c), col, pot))
-    p16, t16, area, d16 = calor(16); p20, t20, _, d20 = calor(20); lim = lambda i: .72 / (2 * OHM[12] / 1000 * i)
+    HB.medida(C["grande"]); p16, t16, area, d16 = calor(16); p20, t20, _, d20 = calor(20); HB.medida(False); lim = lambda i: .72 / (2 * OHM[12] / 1000 * i)
     H = ['<section class="j"><p class="av">%s</p><p>%s</p>%s</section>' % (T(X("Prototipo para cotizar. No está autorizado para construirse ni conectarse sin la revisión de un taller calificado y de una persona electricista. Nada está fabricado ni medido.", "Prototype drawing for quotation. Do not build or energize without review by a qualified panel shop and a licensed electrician. Nothing has been built or measured.")),
-         T(X("Los números junto a los hilos son el calibre AWG, todos de cobre. Las referencias CB y FZ son las bornas impresas en cada placa.", "Numbers next to wires are AWG sizes, all copper. CB and FZ references are the terminals printed on each board.")),
-         tabla((X("Dato", "Item"), X("Valor", "Value")), [(X("Red", "Line"), X("120 a 240 V, una fase, 50 o 60 Hz", "120 to 240 V, single phase, 50/60 Hz")), (X("Control", "Control"), X("24 V CC, 20 A de fuente; 16 A continuos como reparto de diseño", "24 V DC, 20 A supply; 16 A continuous as design budget")), (X("Reparto", "Budget"), X("10 A para cargas del Fuerza, 1 A de control, 5 A para el puerto", "10 A Fuerza loads, 1 A control, 5 A port")), (X("Gabinete", "Enclosure"), "600 × 600 × 250 mm"), (X("Lugar", "Location"), X("interior, a la sombra, hasta %d °C con carga completa (calculado)" % (5 * int((INT_MAX - d20) / 5)), "indoors, shaded, up to %d °C at full load (calculated)" % (5 * int((INT_MAX - d20) / 5)))), (X("Entradas libres", "Spare inputs"), X("Cerebro I3, I10 a I12, AI3 y AI4; Fuerza I1 a I8", "Cerebro I3, I10 to I12, AI3 and AI4; Fuerza I1 to I8")), (X("Conductor", "Wire"), X("cobre, aislado a 90 °C, calibrado como de 60 °C", "copper, 90 °C insulation, sized at 60 °C"))]))]
-    for t, f in ((X("1. Energía", "1. Power"), d_fuerza), (X("2. Control", "2. Control"), d_control), (X("3. Cargas", "3. Loads"), d_cargas), (X("4. Acomodo", "4. Layout"), d_frente)): H.append("<section><h2>%s</h2>%s</section>" % (T(t), f(l)))
-    H.append('<section><h2>%s</h2><div class="dos">%s</div><p>%s</p></section>' % (T(X("5. Lista de hilos", "5. Wire list")), tabla((X("De", "From"), X("A", "To"), "AWG", X("Color", "Color"), X("Voltaje", "Net")), hs), T(X("Puentes: X0 1 a 4, X2 1 a 3, X2 12 a 14 y X3 1 a 4.", "Jumpers: X0 1-4, X2 1-3, X2 12-14 and X3 1-4."))))
-    H.append("<section><h2>%s</h2>%s</section>" % (T(X("6. Materiales", "6. Bill of materials")), tabla((X("Ref.", "Ref."), X("Cant.", "Qty"), X("Pieza", "Item"), X("Dato", "Spec")), [(a, str(b), c, e) for a, b, c, e in MAT])))
-    H.append("<section><h2>%s</h2>%s<p>%s</p><h3>%s</h3>%s</section>" % (T(X("7. Calor y distancia", "7. Heat and distance")), tabla((X("Qué calienta", "Heat source"), "16 A", "20 A"), [(CAL[k], "%.0f W" % p16[k], "%.0f W" % p20[k]) for k in p16] + [(X("Total", "Total"), "%.0f W" % t16, "%.0f W" % t20), (X("El aire de adentro sube", "Inside air rises"), "%.0f °C" % d16, "%.0f °C" % d20)]),
+         T(C["refs"]),
+         tabla((X("Dato", "Item"), X("Valor", "Value")), [(X("Red", "Line"), X("120 a 240 V, una fase, 50 o 60 Hz", "120 to 240 V, single phase, 50/60 Hz")), (X("Control", "Control"), X("24 V CC, 20 A de fuente; 16 A continuos como reparto de diseño", "24 V DC, 20 A supply; 16 A continuous as design budget")), (X("Reparto", "Budget"), C["reparto"]), (X("Gabinete", "Enclosure"), C["gabinete"]), (X("Lugar", "Location"), X("interior, a la sombra, hasta %d °C con carga completa (calculado)" % (5 * int((INT_MAX - d20) / 5)), "indoors, shaded, up to %d °C at full load (calculated)" % (5 * int((INT_MAX - d20) / 5)))), (X("Entradas libres", "Spare inputs"), C["libres"]), (X("Conductor", "Wire"), X("cobre, aislado a 90 °C, calibrado como de 60 °C", "copper, 90 °C insulation, sized at 60 °C"))]))]
+    num = lambda t: X(*("%d. %s" % (len(H), x) for x in t))
+    for t, f in C["hojas"]: H.append("<section><h2>%s</h2>%s</section>" % (T(num(t)), f(l)))
+    H.append('<section><h2>%s</h2><div class="dos">%s</div><p>%s</p></section>' % (T(num(X("Lista de hilos", "Wire list"))), tabla((X("De", "From"), X("A", "To"), "AWG", X("Color", "Color"), X("Voltaje", "Net")), hs), T(C["puentes"])))
+    H.append("<section><h2>%s</h2>%s</section>" % (T(num(X("Materiales", "Bill of materials"))), tabla((X("Ref.", "Ref."), X("Cant.", "Qty"), X("Pieza", "Item"), X("Dato", "Spec")), [(a, str(b), c, e) for a, b, c, e in MAT])))
+    H.append("<section><h2>%s</h2>%s<p>%s</p><h3>%s</h3>%s</section>" % (T(num(X("Calor y distancia", "Heat and distance"))), tabla((X("Qué calienta", "Heat source"), "16 A", "20 A"), [(CAL[k], "%.0f W" % p16[k], "%.0f W" % p20[k]) for k in p16] + [(X("Total", "Total"), "%.0f W" % t16, "%.0f W" % t20), (X("El aire de adentro sube", "Inside air rises"), "%.0f °C" % d16, "%.0f °C" % d20)]),
          T(X("Cálculo promedio con %.2f m² de superficie útil y 5.5 W/m²K, valores por confirmar. Arriba, junto a la fuente, hará más calor. Al sol directo este cálculo no vale." % area, "Average estimate with %.2f m² effective surface and 5.5 W/m²K, both to be confirmed. It will be hotter at the top, near the supply. Not valid in direct sun." % area)), T(X("Largo máximo hasta la carga con 12 AWG, para perder 3 %", "Longest 12 AWG run to a load for 3 % drop")), tabla((X("Corriente", "Current"), X("Largo", "Length")), [("%d A" % i, "%.0f m (%.0f ft)" % (int(lim(i)), int(lim(i) * 3.281))) for i in (2, 5, 9)])))
-    H.append('<section class="j"><h2>%s</h2><ol>%s</ol></section>' % (T(X("8. Preguntas para el taller", "8. Questions for the panel shop")), "".join("<li>%s</li>" % T(q) for q in PREG)))
-    nav = '<p class="no"><a href="ecosistema.html">Volver al ecosistema</a> · <a href="planos_en.html">English</a></p>' if l == 0 else '<p class="no"><a href="planos_es.html">Español</a></p>'
-    return '<title>%s</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">\n<style>%s</style>\n<main lang="%s">%s<h1>%s</h1><p>%s</p>%s</main>\n' % (T(X("Planos del tablero AP", "AP Panel Drawings")), CSS, ("es", "en")[l], nav, T(X("Tablero AP, planos para cotizar", "AP control panel, drawings for quotation")), T(X("Revisión A, diciembre de 2026", "Revision A, December 2026")), "".join(H))
+    H.append('<section class="j"><h2>%s</h2><ol>%s</ol></section>' % (T(num(X("Preguntas para el taller", "Questions for the panel shop"))), "".join("<li>%s</li>" % T(q) for q in PREG)))
+    nav = '<p class="no"><a href="ecosistema.html">Volver al ecosistema</a> · <a href="%s_en.html">English</a></p>' % C["archivo"] if l == 0 else '<p class="no"><a href="%s_es.html">Español</a></p>' % C["archivo"]
+    return '<title>%s</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">\n<style>%s</style>\n<main lang="%s">%s<h1>%s</h1><p>%s</p>%s</main>\n' % (T(C["pestana"]), CSS + (".gr .b,.gr .m{font-size:17px}" if C["grande"] else ""), ("es", "en")[l], nav, T(C["titulo"]), T(X("Revisión A, diciembre de 2026", "Revision A, December 2026")), "".join(H))
 
 
-if __name__ == "__main__":
+# lo que cambia entre el tablero de 600 x 600 y el ampliado
+C = dict(refs=X("Los números junto a los hilos son el calibre AWG, todos de cobre. Las referencias CB y FZ son las bornas impresas en cada placa.", "Numbers next to wires are AWG sizes, all copper. CB and FZ references are the terminals printed on each board."),
+         grande=False, archivo="planos", pestana=X("Planos del tablero AP", "AP Panel Drawings"), titulo=X("Tablero AP, planos para cotizar", "AP control panel, drawings for quotation"), gabinete="600 × 600 × 250 mm",
+         reparto=X("10 A para cargas del Fuerza, 1 A de control, 5 A para el puerto", "10 A Fuerza loads, 1 A control, 5 A port"), libres=X("Cerebro I3, I10 a I12, AI3 y AI4; Fuerza I1 a I8", "Cerebro I3, I10 to I12, AI3 and AI4; Fuerza I1 to I8"),
+         puentes=X("Puentes: X0 1 a 4, X2 1 a 3, X2 12 a 14 y X3 1 a 4.", "Jumpers: X0 1-4, X2 1-3, X2 12-14 and X3 1-4."),
+         hojas=[(X("Energía", "Power"), d_fuerza), (X("Control", "Control"), d_control), (X("Cargas", "Loads"), d_cargas), (X("Acomodo", "Layout"), d_frente)])
+
+
+def main():
     mal = revisar()
     if "--revisar" not in sys.argv:
-        for l, n in enumerate(("es", "en")): open(os.path.join(AP, "laboratorio", "web", "planos_%s.html" % n), "w").write(pagina(l))
-    sys.exit(bool(mal))
+        for l, n in enumerate(("es", "en")): open(os.path.join(AP, "laboratorio", "web", "%s_%s.html" % (C["archivo"], n)), "w").write(pagina(l))
+    return bool(mal)
+
+
+if __name__ == "__main__": sys.exit(main())

@@ -208,6 +208,8 @@ def _bornas():
 
 
 BORNAS = _bornas()
+BORNAS_4 = {"X4:%s" % n: (XP + 384 + (8.2 + 6.2 * (n - 1) if n != "F3" else 0), 6.2 if n != "F3" else 8.2, "azul" if n != "F3" else "claro") for n in ("F3",) + tuple(range(1, 12))}      # riel 5 del ampliado: F3 da 24 V a los comunes R1-R8; el resto es 0 V
+PUERTO_SENSE = {"pulso": 1, "agua": 2, "peso": 3, "temp": 4, "corriente": 5}                                                  # la de pulso va en 1, 2 o 3: son los que cuentan rápido
 VENTANA = (CEREBRO[0] + 89.5, CEREBRO[1] + 51.5, 150.0, 110.0)  # centrada en la pantalla del Cerebro
 SUBE = 400.0; GRANDE = False                                    # gabinete ampliado de 600 x 1000: todo lo de arriba sube 400 mm y abajo quedan dos rieles más
 
@@ -229,9 +231,9 @@ def clip_puesto(clip, x, y):
 def ampliacion(e, cab):
     """Dos rieles más: AP Relé 16 y AP Sense 8 arriba, las cinco tarjetas AP Sense abajo, con topes en los extremos."""
     z = PLATINA_Z + RIEL + CLIP_H; F4, F5 = FILA[4], FILA[5]; dA, dB, dC = YP + 28, F4 - 88, F5 - 72; P = A.PLACAS; lib = PLATINA_Z + 34
-    X4 = {"rl16": XP + 34.0, "sen8": XP + 252.0}; X5 = {k: XP + 42.0 + 78 * i for i, k in enumerate(A.SENSE)}
+    X4 = {"rl16": XP + 34.0, "sen8": XP + 252.0}; X5 = {k: XP + 42.0 + 70 * i for i, k in enumerate(A.SENSE)}
     tope = A.a_trimesh(A.tope_riel()); tope.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0])); tope.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1])); tope.apply_translation([0, 0, PLATINA_Z + RIEL + CLIP_H + 24])
-    for f, xs in ((4, (XP + 15, XP + 235, XP + 446)), (5, (XP + 25, XP + 430))):
+    for f, xs in ((4, (XP + 15, XP + 235, XP + 446)), (5, (XP + 25, XP + 467))):
         for x in xs: e.add("tope", tope, "gris", mover(x, FILA[f])); MODS["tope%d_%d" % (f, x)] = (x - 6, x + 6, FILA[f] - 21, FILA[f] + 21, PLATINA_Z, z + 25)
     for k, x in X4.items():
         T = mover(x, F4 - 50, z); alto = A.CAJA_Z0 + A.alto_int(k)
@@ -244,16 +246,27 @@ def ampliacion(e, cab):
         T = mover(x + 50, F5 + 25, z) @ G; e.add("sense_%s_caja" % k, trimesh.load(os.path.join(AQUI, "stl", "caja_sense.stl")), "grafito", T); e.add("sense_%s_tapa" % k, trimesh.load(os.path.join(AQUI, "stl", "tapa_sense.stl")), "naranja", mover(x + 50, F5 + 25, z + alto) @ G)
         e.add("letras", texto({"agua": "AGUA", "peso": "PESO", "temp": "TEMP", "pulso": "PULSO", "corriente": "AMPERES"}[k], 6.5, x + 25, F5 - 4, z + alto + 2.4), "blanco")
         e.add("clip", clip_puesto(A.clip_din_corto, x + 25, F5), "gris"); MODS["sense_" + k] = (x - 8.2, x + 58.2, F5 - 28.2, F5 + 28.2, z, z + alto + 3)
+    for n, (x, w, c) in BORNAS_4.items():
+        t = bb(x, x + w - .3, F5 - 30, F5 + 30, PLATINA_Z + 2, PLATINA_Z + (58 if n == "X4:F3" else 46)); xm = x + w / 2 - .15; e.add("borna", t - cyl(1.9, 60, xm, F5 + 20, 40) - cyl(1.9, 60, xm, F5 - 20, 40), c)
+    MODS["bornas4"] = (XP + 384, max(b[0] + b[1] for b in BORNAS_4.values()), F5 - 30, F5 + 30, PLATINA_Z + 2, PLATINA_Z + 58)
     # cables: cada tarjeta a su puerto; AP LINK sigue del Fuerza al Relé 16 y de ahí al Sense 8
     cj = {k: {c["ref"]: (c["caja"][0] + c["caja"][2]) / 2 for c in P[k]["conectores"]} for k in ("rl16", "sen8")}; zj = z + A.CAJA_Z0 + 9; v = XP + 515
     for i, k in enumerate(A.SENSE):
-        a, b = X4["sen8"] + cj["sen8"]["J%d" % (3 + i)], X5[k] + 25; w = v - 9 + 4.5 * i
+        a, b = X4["sen8"] + cj["sen8"]["J%d" % (2 + PUERTO_SENSE[k])], X5[k] + 25; w = v - 9 + 4.5 * i
         cab("sense", [(a, F4 + 49, zj), (a, dA - 12 + 5 * i, zj), (w, dA - 12 + 5 * i, lib), (w, dB - 10 + 5 * i, lib), (b, dB - 10 + 5 * i, lib), (b, F5 + 24, zj)], 1.9, "naranja")
         for j in (-1, 1): cab("campo", [(b + 5 * j, F5 - 25, z + 16), (b + 5 * j, dC + 6 * j, z + 16), (400 + 9 * i, dC + 6 * j, lib), (385 + 55 * min(i // 2, 2), 26, 120)], 1.3, "blanco" if j < 0 else "gris")
     x0 = FUERZA[0] + 84; r1, r2 = X4["rl16"] + cj["rl16"]["JL1"], X4["rl16"] + cj["rl16"]["JL2"]; s1 = X4["sen8"] + cj["sen8"]["JL1"]
     cab("aplink", [(x0, FILA[2] - 47, 72), (x0, YP + 208, 72), (XP + 503, YP + 208, lib), (XP + 503, dB + 14, lib), (r1, dB + 14, lib), (r1, F4 - 49, zj)], 2.4, "naranja"); cab("aplink", [(r2, F4 - 49, zj), (r2, dB + 9, lib), (s1, dB + 9, lib), (s1, F4 - 49, zj)], 2.4, "naranja")
-    for k in X4:
-        for j, m in enumerate(("rojo", "negro")): x = X4[k] + cj[k]["J1"] - 2 + 4 * j; zb = BORNAS["X0:%s" % ("F2" if m == "rojo" else "4")]; xb = zb[0] + zb[1] / 2; cab("ampliacion", [(xb, FILA[3] - 21, 64), (xb, dA + 14 + 2 * j, 60), (x, dA + 14 + 2 * j, 60), (x, F4 + 49, zj)], 1.4, m)
+    s2 = X4["sen8"] + cj["sen8"]["JL2"]; W = TAB[0]; py, pz = YP + 78.0, 125.0                                                     # el puerto queda al final de la cadena: Sense 8 → puerto
+    cab("puerto_datos", [(s2, F4 - 49, zj), (s2, dB + 4, lib), (XP + 520, dB + 4, lib), (XP + 520, py, 60), (XP + 512, py, 60), (XP + 512, py, 117.5), (W - 54, py, 117.5)], 2.4, "gris")
+    b0 = lambda n: BORNAS[n][0] + BORNAS[n][1] / 2 - .15; b4 = lambda n: BORNAS_4["X4:%s" % n][0] + BORNAS_4["X4:%s" % n][1] / 2 - .15; j1 = {k: X4[k] + cj[k]["J1"] - 2 for k in X4}
+    x = b0("X0:F2"); cab("ampliacion", [(x, FILA[3] - 21, 64), (x, dA + 14, 60), (j1["rl16"], dA + 14, 60), (j1["rl16"], F4 + 49, zj)], 1.4, "rojo"); cab("ampliacion", [(j1["rl16"] + 1.5, F4 + 49, zj), (j1["rl16"] + 1.5, dA + 11, 60), (j1["sen8"], dA + 11, 60), (j1["sen8"], F4 + 49, zj)], 1.4, "rojo")
+    for q, (a, b, m, g) in enumerate((("X0:F2", "F3", "rojo", 2.0), ("X0:1", 1, "negro", 1.7))):                                 # bajan por la canaleta de la derecha
+        xa, xb, w = b0(a) + 1.5, b4(b), XP + 526 + 4 * q; cab("ampliacion", [(xa, FILA[3] - 21, 64), (xa, dA + 7 - 4 * q, 54), (w, dA + 7 - 4 * q, 54), (w, dB - 14 - 4 * q, 54), (xb, dB - 14 - 4 * q, 54), (xb, F5 + 21, 58)], g, m)
+    for q, (k, n) in enumerate((("rl16", 1), ("sen8", 10))):
+        xb, x, w = b4(n) + .8, j1[k] + 4, XP + 499 + 3 * q; cab("ampliacion", [(xb, F5 + 21, 58), (xb, dB - 5 + 3 * q, 58), (w, dB - 5 + 3 * q, 58), (w, dA - 1 - 3 * q, 58), (x, dA - 1 - 3 * q, 58), (x, F4 + 49, zj)], 1.4, "negro")
+    x = X4["rl16"] + cj["rl16"]["J6"]; cab("ampliacion", [(b4("F3") + 1.5, F5 + 21, 70), (b4("F3") + 1.5, dB + 2, 62), (XP + 508, dB + 2, 62), (XP + 508, dA + 3, 62), (x, dA + 3, 62), (x, F4 + 49, z + 18)], 1.4, "rojo")
+    for q in range(8): x = b4(q + 2); cab("campo", [(x, F5 - 21, 58), (x, dC + 8, 58), (330 + 5 * q, dC + 8 - q, 58), (330, 26, 120)], 1.2, "negro")
     for i in range(8):                                                                                                           # contactos del Relé 16 hacia afuera
         x = X4["rl16"] + cj["rl16"]["J%d" % (6 + i)]; w = XP + 11 + 2.2 * i; cab("rele", [(x, F4 + 49, z + 16), (x, dA - 14 + 2 * i, z + 16), (w, dA - 14 + 2 * i, lib), (w, dC - 12 + 2 * i, lib), (330 + 5 * i, dC - 12 + 2 * i, lib), (330, 26, 120)], 1.6, "azul" if i % 2 else "gris")
 
@@ -335,7 +348,7 @@ def tablero(con_plc=True, grande=False):
     cab("aplink", [(CEREBRO[0] + 176, F2 - 47, 50), (CEREBRO[0] + 176, d3 + 14, 50), (FUERZA[0] + 67, d3 + 14, 50), (FUERZA[0] + 67, F2 - 47, 72)], 2.4, "naranja")
     cab("puerto", [(XP + 396, F1 + 41, 66), (XP + 396, F1 + 52, 66), (XP + 512, F1 + 52, 66), (XP + 512, F1 + 30, 60), (XP + 512, py - 8.5, 60), (XP + 506, py - 8.5, 60), (XP + 506, py - 8.5, 131.4), (W - 54, py - 8.5, 131.4)], 2.2, "rojo")
     x = zb("X0:3"); cab("puerto", [(x, F3 + 21, 58), (x, F3 + 21, 66), (x, d3 + 10, 58), (XP + 521, d3 + 10, 58), (XP + 521, py + 8.5, 58), (XP + 506, py + 8.5, 60), (XP + 506, py + 8.5, 131.4), (W - 54, py + 8.5, 131.4)], 2.2, "negro")
-    cab("puerto_datos", [(FUERZA[0] + 84, F2 - 47, 72), (FUERZA[0] + 84, d3 + 4, 72), (XP + 520, d3 + 4, 60), (XP + 520, py, 60), (XP + 512, py, 60), (XP + 512, py, 117.5), (W - 54, py, 117.5)], 2.4, "gris")
+    if not grande: cab("puerto_datos", [(FUERZA[0] + 84, F2 - 47, 72), (FUERZA[0] + 84, d3 + 4, 72), (XP + 520, d3 + 4, 60), (XP + 520, py, 60), (XP + 512, py, 60), (XP + 512, py, 117.5), (W - 54, py, 117.5)], 2.4, "gris")
     if grande: ampliacion(e, cab)
     return e
 
@@ -375,7 +388,7 @@ def revisar():
     for n, p in (("capucha a", a), ("capucha b", b), ("placa", pl), ("caja", cj), ("tapa", tp)): ok(len(p.decompose()) == 1, "%s es una sola pieza imprimible" % n)
     tablero(False); n = list(MODS); q = [(i, j) for k, i in enumerate(n) for j in n[k + 1:] if choca(MODS[i], MODS[j])]; ok(not q, "los %d aparatos del tablero no chocan %s" % (len(n), q or ""))
     ok(BORNAS["X3:4"][0] + 6.2 < XP + 488, "las %d bornas caben en el riel" % len(BORNAS)); dentro = all(m[0] >= 0 and m[1] <= TAB[0] + 6 and m[2] >= 0 and m[3] <= TAB[1] for m in MODS.values()); ok(dentro, "todos caben en la platina de 540 x 540 mm")
-    tablero(False, True); n = list(MODS); q = [(i, j) for k, i in enumerate(n) for j in n[k + 1:] if choca(MODS[i], MODS[j])]; ok(not q, "tablero ampliado: los %d aparatos y topes no chocan %s" % (len(n), q or ""))
+    tablero(False, True); n = list(MODS); q = [(i, j) for k, i in enumerate(n) for j in n[k + 1:] if choca(MODS[i], MODS[j])]; ok(not q, "tablero ampliado: los %d aparatos y topes no chocan %s" % (len(n), q or "")); ok(PUERTO_SENSE["pulso"] <= 3 and sorted(PUERTO_SENSE.values()) == [1, 2, 3, 4, 5], "la tarjeta de pulso queda en un puerto que cuenta rápido")
     ok(all(XP <= m[0] and m[1] <= TAB[0] + 6 and 30 <= m[2] and m[3] <= TAB[1] - 30 + 6 for m in MODS.values()), "tablero ampliado: todo cabe en la platina de 540 x 940 mm"); medida(False)
     fondo = max(m[5] for m in MODS.values()); bot = TAB[2] - 27 - 3; ok(fondo + 15 < bot, "con la puerta cerrada quedan %.0f mm entre lo más saliente (%.0f) y los botones (%.0f)" % (bot - fondo, fondo, bot))
     return mal

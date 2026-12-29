@@ -48,7 +48,7 @@ No apareció un distribuidor MEAN WELL con local en Palm Beach. Venden a todo el
 
 ## Preguntas para la primera llamada
 
-Para el taller de tableros, llevar `tablero/AP_Tablero_planos_en.pdf`: trae sus propias preguntas.
+Para el taller de tableros, llevar `tablero/AP_Tablero_planos_en.pdf` o, para el gabinete grande, `tablero/AP_Tablero_planos_ampliado_en.pdf`. Traen sus propias preguntas.
 
 1. ¿Atienden proyectos chicos, de una a cinco piezas?
 2. ¿Manejan fondo cooperativo o de desarrollo de mercado con sus fabricantes?

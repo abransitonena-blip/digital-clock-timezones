@@ -51,7 +51,7 @@ Gabinete de 600 × 1000 × 250 mm con platina de 540 × 940 mm y cinco rieles DI
 | 2 | PLC Cerebro y PLC Fuerza |
 | 3 | Contactores y bornas |
 | 4 | AP Relé 16 y AP Sense 8 |
-| 5 | Las cinco tarjetas AP Sense |
+| 5 | Las cinco tarjetas AP Sense y la regleta X4 |
 
 1. **Riel atornillado a la platina**, nunca solo a la lámina de la puerta o del fondo.
 2. **Dos clips por módulo**, con 4 tornillos M3 ([AP-ACC-026](accesorios/LEEME.md)). Las tarjetas AP Sense llevan uno corto (AP-ACC-053).
@@ -62,16 +62,16 @@ Gabinete de 600 × 1000 × 250 mm con platina de 540 × 940 mm y cinco rieles DI
 
 El clip impreso entra **por la punta del riel**: para sacar un módulo de en medio hay que recorrer los vecinos. Para el producto final conviene un clip metálico con resorte, por elegir y probar con vibración.
 
-Al relé 16 y al Sense 8 los cuida el fusible F2 de 2 A del tablero. Los 16 relés piden cerca de 0.13 A y los ocho puertos hasta 0.8 A en total, por cálculo.
+Al relé 16 y al Sense 8 los cuida el fusible F2 de 2 A del tablero. Los 16 relés piden cerca de 0.13 A y los ocho puertos hasta 0.8 A en total, por cálculo. El fusible F3, también de 2 A, alimenta ocho válvulas de 24 V de hasta 0.2 A cada una; los otros ocho relés quedan como contactos secos.
 
 ## Qué revisa el programa
 
-`accesorios/hibrido.py` comprueba que los 30 aparatos, canaletas y topes no choquen y quepan en la platina. `accesorios/ensamble.py` comprueba que cada placa entre en su caja y que sus conectores queden libres. No revisan peso, vibración, radios de doblez ni distancias eléctricas de norma.
+`accesorios/hibrido.py` comprueba que los 31 aparatos, canaletas y topes no choquen y quepan en la platina. `accesorios/ensamble.py` comprueba que cada placa entre en su caja y que sus conectores queden libres. No revisan peso, vibración, radios de doblez ni distancias eléctricas de norma.
 
 ## Qué falta
 
 1. Fabricar una de cada placa y probarla.
 2. Calibrar cada sensor con un patrón: los valores de fábrica son solo un punto de partida.
-3. Hacer los planos de conexión del tablero ampliado. Los [planos actuales](tablero/LEEME.md) son del gabinete de 600 × 600 mm.
+3. Cotizar con un taller los [planos del tablero ampliado](tablero/LEEME.md), en español e inglés.
 4. Revisar el calor del gabinete grande con las cargas reales.
 5. Que un taller autorizado confirme montaje, protecciones y calibres.
